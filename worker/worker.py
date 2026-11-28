@@ -345,8 +345,11 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
         return min(m, cap) if (m and cap) else (m or cap)
 
     pngs = []
+    clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
     for k, s in enumerate(scene["slots"]):
         p = work / f"s{idx}_{k}.png"
+        if s.get("type") == "clip":
+            continue
         if s.get("type") == "divider":
             w, h = divider_png(s.get("width", 300), p, style_of(s))
         elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
@@ -378,6 +381,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
             inputs.append(bp)
     for p in inputs:
         cmd += ["-loop", "1", "-framerate", tpl["fps"], "-t", f"{float(dur):.6f}", "-i", str(p)]
+    for s in clips:  # VP9 with transparency needs its own decoder named
+        cmd += ["-c:v", "libvpx-vp9", "-i", str(ROOT / "art" / s["src"])]
     fc = [f"[0:v]fps={tpl['fps']},setpts=PTS-STARTPTS,format=yuv420p[b0]"]
     n, i = 0, 1
     for p, w, h, s in pngs:
@@ -415,6 +420,17 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
             fc.append(f"[b{n}][t{i}]overlay=x={x}:y='{y}+14*max(0,1-(t-{tin:.3f})/{d:.3f})':eval=frame[b{n + 1}]")
             n += 1
             i += 1
+    for s in clips:  # plays once from its "in" frame, then holds its last picture
+        tin = float(s["in"] / fps)
+        tout = float(dur - fo)
+        h = int(s["size"]) // 2 * 2
+        fc.append(f"[{i}:v]fps={tpl['fps']},scale=-2:{h},format=rgba,setpts=PTS-STARTPTS,"
+                  f"tpad=start_duration={tin:.3f}:start_mode=add:color=black@0:stop_mode=clone:stop_duration={float(dur):.3f},"
+                  f"trim=duration={float(dur):.3f},fade=t=in:st={tin:.3f}:d=0.8:alpha=1,"
+                  f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1[c{i}]")
+        fc.append(f"[b{n}][c{i}]overlay=x='{s['x']}-w/2':y='{s['y']}-h/2'[b{n + 1}]")
+        n += 1
+        i += 1
     out = work / f"scene_{idx:02d}.mp4"
     cmd += ["-filter_complex", ";".join(fc), "-map", f"[b{n}]", "-an",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", str(out)]

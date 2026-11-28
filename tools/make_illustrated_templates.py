@@ -98,7 +98,7 @@ for name, (title, dy, width, ink, couple, music, tags, about) in D.items():
 story = json.loads((ROOT / 'il_mughal_courtyard' / 'template.json').read_text(encoding='utf-8'))
 story.update(name='il_wedding_story', title='Illustrated Wedding Story', order=-21,
              description='The whole story in paintings: a different scene for every card, the doors open to welcome '
-                         'guests, and the couple walks in at the Baraat and Valima.',
+                         'guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing.',
              tags=['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated'],
              background='../il_mughal_courtyard/background.mp4', music_id='royal', preview_scene='event',
              preview_events=['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 'Valima Reception'])
@@ -107,6 +107,11 @@ story.update(name='il_wedding_story', title='Illustrated Wedding Story', order=-
 def walking(pic, height, from_x, to_x=540, at=40):
     return {'type': 'image', 'src': f'illustrations/{pic}.png', 'size': height, 'x': to_x, 'y': 1900 - height // 2,
             'in': at, 'dur': 20, 'walk_from_x': from_x, 'walk_frames': 150}
+
+
+def walking_clip(height, at=30):  # the couple really walking towards us, in an arched doorway
+    return {'type': 'clip', 'src': 'clips/couple_walk.webm', 'size': height, 'x': 540,
+            'y': 1930 - height // 2, 'in': at}
 
 
 def card(n, bg_from=None, slots=None):
@@ -125,7 +130,7 @@ per_card = {
     'groom': card('il_moonlit_arch', 300),
     'bride': card('il_rose_courtyard', 500),
     'save': card('il_blush_florals', 700),
-    'closing': card('il_mughal_courtyard', 900, [walking('couple_valima', 600, 1500, 540, 30)]),
+    'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)]),
 }
 for sc in story['scenes']:
     c = per_card.get(sc['id'])
@@ -144,7 +149,7 @@ ev = {
     r'sangeet|sangit|dholki': card('il_dholki_night'),
     r'baraat|barat|shaadi|shadi|wedding': card('il_baraat_entrance', None, [walking('couple_red', 640, -420, 540, 60)]),
     r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('il_rukhsati_doli'),
-    r'valima|walima|reception|dawat': card('il_valima_hall', None, [walking('couple_valima', 600, 1500, 540, 60)]),
+    r'valima|walima|reception|dawat': card('il_valima_hall', None, [walking_clip(620, 50)]),
     r'nikah|nikkah|nikha|nikaah': card('il_mughal_courtyard'),
 }
 for s_ in story['scenes']:
