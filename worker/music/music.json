@@ -6,6 +6,11 @@
       "mood": "Soft and slow, for Nikah and engagements"
     },
     {
+      "id": "guitar",
+      "title": "Acoustic guitar",
+      "mood": "Quick fingerpicked guitar, warm and hopeful"
+    },
+    {
       "id": "acoustic",
       "title": "Soft acoustic",
       "mood": "Fingerpicked guitar and piano, tender and slow"
