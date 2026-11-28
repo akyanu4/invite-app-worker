@@ -94,25 +94,62 @@ for name, (title, dy, width, ink, couple, music, tags, about) in D.items():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'template.json').write_text(json.dumps(t, indent=2, ensure_ascii=False), encoding='utf-8')
 
-# Illustrated Wedding Story: one design, a painted scene per event
+# Illustrated Wedding Story: a painting for every card, so the video tells the whole story
 story = json.loads((ROOT / 'il_mughal_courtyard' / 'template.json').read_text(encoding='utf-8'))
 story.update(name='il_wedding_story', title='Illustrated Wedding Story', order=-21,
-             description='Every event in its own painted scene: Mehndi, Manjha, Dholki, Nikah, Baraat, Valima and Rukhsati.',
+             description='The whole story in paintings: a different scene for every card, the doors open to welcome '
+                         'guests, and the couple walks in at the Baraat and Valima.',
              tags=['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated'],
              background='../il_mughal_courtyard/background.mp4', music_id='royal', preview_scene='event',
-             preview_events=['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Valima Reception'])
-ev = {
-    r'mehndi|mehendi|henna': 'il_mehndi_canopy',
-    r'haldi|ubtan|manjha|manja': 'il_manjha_drapes',
-    r'sangeet|sangit|dholki': 'il_dholki_night',
-    r'baraat|barat|shaadi|shadi|wedding': 'il_baraat_entrance',
-    r'rukhsati|ruksati|rukhsat|vidaai|bidaai': 'il_rukhsati_doli',
-    r'valima|walima|reception|dawat': 'il_valima_hall',
-    r'nikah|nikkah|nikha|nikaah': 'il_mughal_courtyard',
+             preview_events=['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 'Valima Reception'])
+
+
+def walking(pic, height, from_x, to_x=540, at=40):
+    return {'type': 'image', 'src': f'illustrations/{pic}.png', 'size': height, 'x': to_x, 'y': 1900 - height // 2,
+            'in': at, 'dur': 20, 'walk_from_x': from_x, 'walk_frames': 150}
+
+
+def card(n, bg_from=None, slots=None):
+    d = {'background': f'../{n}/background.mp4', 'look': look(n)}
+    if bg_from is not None:
+        d['bg_from'] = bg_from
+    if slots:
+        d['slots'] = slots
+    return d
+
+
+# which painting each card uses (the couple card keeps the courtyard with the couple standing)
+per_card = {
+    'bismillah': card('il_floral_arch', 40),
+    'invite': card('il_royal_doors', 0),
+    'groom': card('il_moonlit_arch', 300),
+    'bride': card('il_rose_courtyard', 500),
+    'save': card('il_blush_florals', 700),
+    'closing': card('il_mughal_courtyard', 900, [walking('couple_valima', 600, 1500, 540, 30)]),
 }
-for s in story['scenes']:
-    if s.get('repeat') == 'events':
-        s['event_backgrounds'] = {p: {'background': f'../{n}/background.mp4', 'look': look(n)} for p, n in ev.items()}
+for sc in story['scenes']:
+    c = per_card.get(sc['id'])
+    if c:
+        sc['background_override'] = c['background']
+        sc['look'] = c['look']
+        sc['bg_from'] = c['bg_from']
+        sc['slots'] = sc['slots'] + c.get('slots', [])
+    if sc['id'] == 'invite':  # the doors open first, then the words appear
+        sc['end_frame'] = 330
+        for x in sc['slots']:
+            x['in'] += 215
+ev = {
+    r'mehndi|mehendi|henna': card('il_mehndi_canopy'),
+    r'haldi|ubtan|manjha|manja': card('il_manjha_drapes'),
+    r'sangeet|sangit|dholki': card('il_dholki_night'),
+    r'baraat|barat|shaadi|shadi|wedding': card('il_baraat_entrance', None, [walking('couple_red', 640, -420, 540, 60)]),
+    r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('il_rukhsati_doli'),
+    r'valima|walima|reception|dawat': card('il_valima_hall', None, [walking('couple_valima', 600, 1500, 540, 60)]),
+    r'nikah|nikkah|nikha|nikaah': card('il_mughal_courtyard'),
+}
+for s_ in story['scenes']:
+    if s_.get('repeat') == 'events':
+        s_['event_backgrounds'] = ev
 out = ROOT / 'il_wedding_story'
 out.mkdir(parents=True, exist_ok=True)
 (out / 'template.json').write_text(json.dumps(story, indent=2, ensure_ascii=False), encoding='utf-8')

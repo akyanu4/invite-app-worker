@@ -1,7 +1,7 @@
 {
   "name": "il_wedding_story",
   "title": "Illustrated Wedding Story",
-  "description": "Every event in its own painted scene: Mehndi, Manjha, Dholki, Nikah, Baraat, Valima and Rukhsati.",
+  "description": "The whole story in paintings: a different scene for every card, the doors open to welcome guests, and the couple walks in at the Baraat and Valima.",
   "order": -21,
   "preview_scene": "event",
   "preview_at": 0.8,
@@ -20,7 +20,7 @@
       "id": "bismillah",
       "start_frame": 0,
       "end_frame": 180,
-      "bg_from": 960,
+      "bg_from": 40,
       "transition_in": "cut",
       "skip_if_empty": [
         "bismillah_line1",
@@ -77,12 +77,39 @@
           "in": 50,
           "dur": 24
         }
-      ]
+      ],
+      "background_override": "../il_floral_arch/background.mp4",
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 720,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      }
     },
     {
       "id": "invite",
       "start_frame": 0,
-      "end_frame": 210,
+      "end_frame": 330,
       "bg_from": 0,
       "transition_in": "fade",
       "skip_if_empty": [
@@ -96,7 +123,7 @@
           "max_width": 760,
           "x": 540,
           "y": 650,
-          "in": 12,
+          "in": 227,
           "dur": 24
         },
         {
@@ -104,7 +131,7 @@
           "width": 280,
           "x": 540,
           "y": 712,
-          "in": 20,
+          "in": 235,
           "dur": 20
         },
         {
@@ -114,7 +141,7 @@
           "max_width": 900,
           "x": 540,
           "y": 820,
-          "in": 26,
+          "in": 241,
           "dur": 24,
           "reveal": "blur"
         },
@@ -125,7 +152,7 @@
           "max_width": 900,
           "x": 540,
           "y": 950,
-          "in": 40,
+          "in": 255,
           "dur": 24
         },
         {
@@ -135,10 +162,37 @@
           "max_width": 900,
           "x": 540,
           "y": 1025,
-          "in": 48,
+          "in": 263,
           "dur": 24
         }
-      ]
+      ],
+      "background_override": "../il_royal_doors/background.mp4",
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 640,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      }
     },
     {
       "id": "couple",
@@ -306,7 +360,35 @@
           "in": 62,
           "dur": 28
         }
-      ]
+      ],
+      "background_override": "../il_moonlit_arch/background.mp4",
+      "look": {
+        "text_dy": 100,
+        "max_text_width": 700,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      },
+      "bg_from": 300
     },
     {
       "id": "bride",
@@ -372,7 +454,35 @@
           "in": 58,
           "dur": 28
         }
-      ]
+      ],
+      "background_override": "../il_rose_courtyard/background.mp4",
+      "look": {
+        "text_dy": 80,
+        "max_text_width": 700,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      },
+      "bg_from": 500
     },
     {
       "id": "event",
@@ -524,7 +634,20 @@
             "text_dy": -60,
             "max_text_width": 560,
             "ink_colors": null
-          }
+          },
+          "slots": [
+            {
+              "type": "image",
+              "src": "illustrations/couple_red.png",
+              "size": 640,
+              "x": 540,
+              "y": 1580,
+              "in": 60,
+              "dur": 20,
+              "walk_from_x": -420,
+              "walk_frames": 150
+            }
+          ]
         },
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../il_rukhsati_doli/background.mp4",
@@ -582,7 +705,20 @@
                 40
               ]
             }
-          }
+          },
+          "slots": [
+            {
+              "type": "image",
+              "src": "illustrations/couple_valima.png",
+              "size": 600,
+              "x": 540,
+              "y": 1600,
+              "in": 60,
+              "dur": 20,
+              "walk_from_x": 1500,
+              "walk_frames": 150
+            }
+          ]
         },
         "nikah|nikkah|nikha|nikaah": {
           "background": "../il_mughal_courtyard/background.mp4",
@@ -669,13 +805,41 @@
           "in": 56,
           "dur": 26
         }
-      ]
+      ],
+      "background_override": "../il_blush_florals/background.mp4",
+      "look": {
+        "text_dy": 40,
+        "max_text_width": 620,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      },
+      "bg_from": 700
     },
     {
       "id": "closing",
       "start_frame": 0,
       "end_frame": 270,
-      "bg_from": 1000,
+      "bg_from": 900,
       "transition_in": "fade",
       "skip_if_empty": [
         "closing_line",
@@ -731,8 +895,46 @@
           "in": 58,
           "dur": 26,
           "reveal": "blur"
+        },
+        {
+          "type": "image",
+          "src": "illustrations/couple_valima.png",
+          "size": 600,
+          "x": 540,
+          "y": 1600,
+          "in": 30,
+          "dur": 20,
+          "walk_from_x": 1500,
+          "walk_frames": 150
         }
-      ]
+      ],
+      "background_override": "../il_mughal_courtyard/background.mp4",
+      "look": {
+        "text_dy": 165,
+        "max_text_width": 700,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      }
     }
   ],
   "defaults": {
@@ -788,6 +990,7 @@
     "Manjha",
     "Dholki Night",
     "Nikah Ceremony",
+    "Baraat",
     "Valima Reception"
   ]
 }

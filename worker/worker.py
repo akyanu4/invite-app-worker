@@ -386,6 +386,18 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
         tout = float(dur - fo)
         x = int(round(s["x"] - w / 2))
         y = int(round(s["y"] + (0 if s.get("type") == "image" else dy) - h / 2))
+        if s.get("walk_from_x") is not None:
+            x0 = int(round(s["walk_from_x"] - w / 2))
+            wd = float(s.get("walk_frames", 150) / fps)
+            u = f"min(1,max(0,(t-{tin:.3f})/{wd:.3f}))"
+            ease = f"(1-pow(1-{u},2))"  # slows down as they arrive
+            fc.append(f"[{i}:v]format=rgba,fade=t=in:st={tin:.3f}:d=0.6:alpha=1,"
+                      f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1[t{i}]")
+            fc.append(f"[b{n}][t{i}]overlay=x='{x0}+({x}-{x0})*{ease}':"
+                      f"y='{y}-7*abs(sin(t*5.5))*(1-{u})':eval=frame[b{n + 1}]")
+            n += 1
+            i += 1
+            continue
         if (s.get("reveal") or reveal) == "blur":
             d2 = d * 1.4
             fc.append(f"[{i + 1}:v]format=rgba,fade=t=in:st={tin:.3f}:d={d2 * 0.45:.3f}:alpha=1,"
@@ -415,8 +427,13 @@ def event_scene(scene, title):
     (e.g. "Haldi Ceremony" -> the Haldi background). Keys are regular expressions."""
     for pattern, bg in (scene.get("event_backgrounds") or {}).items():
         if re.search(pattern, title or "", re.I):
-            if isinstance(bg, dict):  # {"background": ..., "look": {...}}
-                return {**scene, "background_override": bg["background"], "look": bg.get("look")}
+            if isinstance(bg, dict):  # {"background": ..., "look": {...}, "slots": [...], "bg_from": n}
+                out = {**scene, "background_override": bg["background"], "look": bg.get("look")}
+                if bg.get("slots"):
+                    out["slots"] = scene["slots"] + bg["slots"]
+                if "bg_from" in bg:
+                    out["bg_from"] = bg["bg_from"]
+                return out
             return {**scene, "background_override": bg}
     return scene
 
