@@ -329,11 +329,16 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
     fonts = {k: FONTS / v for k, v in tpl["fonts"].items()}
     fmt = defaultdict(str, fields)
 
-    def style_of(s):  # a slot's colour: its own, the design's colour for that font, its ink colour, else gold
-        c = s.get("color") or (tpl.get("ink_colors") or {}).get(s.get("font", "art")) or tpl.get("ink_color")
+    # the "look": text colours, position and width; a scene (e.g. one event's background) can override it
+    look = {k: tpl.get(k) for k in ("ink_colors", "ink_color", "max_text_width", "text_dy")}
+    look.update(scene.get("look") or {})
+    dy = look.get("text_dy") or 0
+
+    def style_of(s):  # a slot's colour: its own, the look's colour for that font, its ink colour, else gold
+        c = s.get("color") or (look.get("ink_colors") or {}).get(s.get("font", "art")) or look.get("ink_color")
         return tuple(c) if c else None
 
-    cap = tpl.get("max_text_width")  # designs with a narrow frame keep text inside it
+    cap = look.get("max_text_width")  # designs with a narrow frame keep text inside it
 
     def mw(s):
         m = s.get("max_width")
@@ -344,6 +349,12 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
         p = work / f"s{idx}_{k}.png"
         if s.get("type") == "divider":
             w, h = divider_png(s.get("width", 300), p, style_of(s))
+        elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
+            im = Image.open(ROOT / "art" / s["src"]).convert("RGBA")
+            sc = s["size"] / im.height
+            im = im.resize((max(1, int(im.width * sc)), s["size"]), Image.LANCZOS)
+            im.save(p)
+            w, h = im.size
         elif s.get("type") == "art":
             if s.get("if") and not fmt[s["if"]].strip():
                 continue
@@ -374,7 +385,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
         d = max(float(s.get("dur", 22) / fps), 0.1)
         tout = float(dur - fo)
         x = int(round(s["x"] - w / 2))
-        y = int(round(s["y"] - h / 2))
+        y = int(round(s["y"] + (0 if s.get("type") == "image" else dy) - h / 2))
         if (s.get("reveal") or reveal) == "blur":
             d2 = d * 1.4
             fc.append(f"[{i + 1}:v]format=rgba,fade=t=in:st={tin:.3f}:d={d2 * 0.45:.3f}:alpha=1,"
@@ -404,6 +415,8 @@ def event_scene(scene, title):
     (e.g. "Haldi Ceremony" -> the Haldi background). Keys are regular expressions."""
     for pattern, bg in (scene.get("event_backgrounds") or {}).items():
         if re.search(pattern, title or "", re.I):
+            if isinstance(bg, dict):  # {"background": ..., "look": {...}}
+                return {**scene, "background_override": bg["background"], "look": bg.get("look")}
             return {**scene, "background_override": bg}
     return scene
 

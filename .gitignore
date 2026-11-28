@@ -22,3 +22,6 @@ worker/templates/**/*.mp3
 !worker/templates/babyshower_blush/music.m4a
 # half-rendered backgrounds
 *.part.mp4
+
+# illustrated backgrounds are large; rebuilt from worker/art/illustration_sources with tools/make_plate_bg.py
+worker/templates/il_*/background.mp4
