@@ -23,3 +23,6 @@ worker/templates/**/*.mp3
 # half-rendered backgrounds
 *.part.mp4
 
+
+# full sample videos, made by the worker
+worker/templates/*/sample.json

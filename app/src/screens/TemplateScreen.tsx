@@ -1,10 +1,27 @@
-import React from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import React, { useEffect, useState } from 'react';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Header } from '../components';
 import { PreviewVideo } from '../PreviewVideo';
-import { C, s } from '../theme';
+import { C, F, s } from '../theme';
 import type { Category, TemplateInfo } from '../types';
+
+/** The full sample video, with sound and the player's controls. */
+function SamplePlayer(props: { uri: string }) {
+  const player = useVideoPlayer(props.uri, (p) => {
+    p.loop = false;
+    p.play();
+  });
+  useEffect(() => {
+    const sub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay' && !player.playing && player.currentTime < 0.5) player.play();
+    });
+    return () => sub.remove();
+  }, [player]);
+  return <VideoView player={player} nativeControls playsInline contentFit="contain" style={{ width: '100%', height: '100%' }} />;
+}
 
 /** Larger preview of one design, with the two ways to continue. */
 export function TemplateScreen(props: {
@@ -16,6 +33,7 @@ export function TemplateScreen(props: {
 }) {
   const t = props.design;
   const cat = props.category;
+  const [watching, setWatching] = useState(false);
   const includes = cat
     ? [...cat.sections.map((sec) => sec.title), `${cat.events.title}: date, time and venue`]
     : ['Names, dates and venue'];
@@ -34,12 +52,42 @@ export function TemplateScreen(props: {
             backgroundColor: C.line,
           }}
         >
-          {t.preview_video_url ? (
+          {watching && t.sample_video_url ? (
+            <SamplePlayer uri={t.sample_video_url} />
+          ) : t.preview_video_url ? (
             <PreviewVideo uri={t.preview_video_url} poster={t.preview_url} style={{ width: '100%', height: '100%' }} />
           ) : t.preview_url ? (
             <Image source={{ uri: t.preview_url }} style={{ width: '100%', height: '100%' }} />
           ) : null}
         </View>
+
+        {t.sample_video_url ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setWatching(!watching)}
+            hitSlop={6}
+            style={({ pressed }) => [
+              s.row,
+              {
+                alignSelf: 'center',
+                marginTop: 14,
+                paddingHorizontal: 16,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: pressed ? C.goldSoft : C.surface,
+                borderWidth: 1,
+                borderColor: C.gold,
+              },
+            ]}
+          >
+            <Ionicons name={watching ? 'close' : 'play'} size={16} color={C.maroon} />
+            <Text style={{ fontFamily: F.semi, fontSize: 14, color: C.maroon, marginLeft: 6 }}>
+              {watching ? 'Close sample' : 'Watch full sample with music'}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text style={[s.small, { textAlign: 'center', marginTop: 10 }]}>Full sample video coming soon</Text>
+        )}
 
         <Text style={[s.title, { marginTop: 22 }]}>{t.title}</Text>
         {!!t.description && <Text style={[s.muted, { marginTop: 6 }]}>{t.description}</Text>}

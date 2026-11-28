@@ -699,6 +699,62 @@ def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work):
     return out
 
 
+def _design_mtime(name, tpl):
+    tdir = TEMPLATES / name
+    newest = max((tdir / f).stat().st_mtime for f in ("template.json", tpl["background"]))
+    for extra in (ROOT / "categories.json", MUSIC_DIR / "music.json"):
+        if extra.exists():
+            newest = max(newest, extra.stat().st_mtime)
+    return newest
+
+
+def sample_info(name):
+    """{"mtime": .., "url": ..} of the design's uploaded full sample video, if any."""
+    p = TEMPLATES / name / "sample.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def sample_is_fresh(name, tpl):
+    info = sample_info(name)
+    return bool(info.get("url")) and info.get("mtime", 0) >= _design_mtime(name, tpl)
+
+
+def make_sample(name):
+    """Renders the whole invitation with the occasion's example details, watermarks it, uploads it and
+    remembers its address in sample.json. Customers watch it before ordering."""
+    import cloudinary.uploader
+    tdir = TEMPLATES / name
+    tpl = json.loads((tdir / "template.json").read_text(encoding="utf-8"))
+    fields, events = sample_fields(tpl.get("category"))
+    if tpl.get("preview_events") and events:  # designs with a scene per event: show several events
+        base_ev = events[-1]
+        events = [dict(base_ev, title=t) for t in tpl["preview_events"][:4]]
+    started = _design_mtime(name, tpl)
+    OUTPUT.mkdir(exist_ok=True)
+    full, wm = OUTPUT / f"sample_{name}.mp4", OUTPUT / f"sample_{name}_wm.mp4"
+    try:
+        render_job({"id": f"sample-{name}", "category": tpl.get("category"), "template": name,
+                    "fields": fields, "events": events}, full, preview_path=wm)
+        base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
+        up = cloudinary.uploader.upload_large(str(wm), resource_type="video", overwrite=True, invalidate=True,
+                                              public_id=f"{base}/templates/{name}_sample")
+        (tdir / "sample.json").write_text(json.dumps({"mtime": started, "url": up["secure_url"]}), encoding="utf-8")
+        log("sample video ready:", name)
+        return up["secure_url"]
+    finally:
+        for f in (full, wm):
+            f.unlink(missing_ok=True)
+
+
+def next_missing_sample():
+    """The first design (in the app's order) whose full sample video is missing or out of date."""
+    todo = [(tpl.get("order", 100), name, tpl) for name, tpl in list_templates() if not sample_is_fresh(name, tpl)]
+    return min(todo)[1] if todo else None
+
+
 def publish_templates():
     """Uploads every template's preview and a catalog.json that the app reads to show the choices."""
     import cloudinary.uploader
@@ -719,6 +775,8 @@ def publish_templates():
                 (t["title"] for t in music_library() if t["id"] == tpl.get("music_id")), ""),
             "preview_url": up["secure_url"],
         }
+        if sample_is_fresh(name, tpl):
+            entry["sample_video_url"] = sample_info(name)["url"]
         clip = prev.with_suffix(".mp4")
         if clip.exists():
             upv = cloudinary.uploader.upload(str(clip), public_id=f"{base}/templates/{name}_preview",
@@ -775,6 +833,7 @@ def mode_api(interval):
     # the database is awake anyway and more orders tend to follow.
     idle = max(1.0, float(os.environ.get("INVITE_IDLE_POLL_MINUTES", "15"))) * 60
     busy_until = time.time() + 300
+    samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0"
     log(f"taking orders from {os.environ['INVITE_API_URL']} (every {interval}s when busy, "
         f"every {idle / 60:g} min when idle)")
     while True:
@@ -785,6 +844,19 @@ def mode_api(interval):
             time.sleep(60)
             continue
         if not job:
+            if time.time() >= busy_until and samples_on:
+                try:
+                    name = next_missing_sample()
+                except Exception:
+                    name = None
+                if name:  # idle: make one design's full sample video, then tell the site
+                    try:
+                        make_sample(name)
+                        publish_templates()
+                    except Exception as e:
+                        log("could not make the sample video for", name, ":", e)
+                        samples_on = False  # don't retry every minute; restart the worker to try again
+                    continue
             wait = interval if time.time() < busy_until else idle
             time.sleep(wait)
             continue

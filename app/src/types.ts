@@ -26,6 +26,8 @@ export type TemplateInfo = {
   description?: string;
   preview_url?: string;
   preview_video_url?: string;
+  /** The whole invitation with example details (watermarked), to watch before ordering. */
+  sample_video_url?: string;
   /** Name of the design's own music, when it is one of the library tracks. */
   music_title?: string;
 };

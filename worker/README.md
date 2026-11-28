@@ -200,3 +200,12 @@ both Bismillah lines to leave the opener out.
   place instead of rising.
 - Light designs: **Ivory Jharokha** and **Golden Doors** (`tools/make_light_templates.py`, styles in
   `tools/wedding_styles.py`). In Golden Doors the doors open during the Bismillah card.
+
+## Full sample videos
+
+When idle (no orders for 5 minutes), the worker renders one design at a time as a full watermarked video
+with the occasion's example details and the design's music, uploads it to
+`invites/templates/<design>_sample`, and adds `sample_video_url` to the design list. Customers watch it
+with **Watch full sample with music** before ordering. A design's sample is redone when its template,
+background, the example details or the music change. Set `INVITE_SAMPLE_VIDEOS=0` in `.env` to turn
+this off.
