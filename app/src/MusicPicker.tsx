@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
-import { useVideoPlayer } from 'expo-video';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { notify } from './platform/notify';
 import { C, F, s } from './theme';
 import type { MusicChoice, MusicTrack } from './types';
@@ -26,16 +26,35 @@ export function MusicPicker(props: {
     p.loop = false;
   });
   const [playing, setPlaying] = useState<string | null>(null);
+  // on the website: the browser's own audio player (reliable, starts on the tap)
+  const audio = React.useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const sub = player.addListener('playToEnd', () => setPlaying(null));
     return () => {
       sub.remove();
       player.pause();
+      audio.current?.pause();
     };
   }, [player]);
 
   function listen(t: MusicTrack) {
+    if (Platform.OS === 'web') {
+      const a = audio.current ?? (audio.current = new Audio());
+      if (playing === t.id) {
+        a.pause();
+        setPlaying(null);
+        return;
+      }
+      a.onended = () => setPlaying(null);
+      a.src = t.url;
+      setPlaying(t.id);
+      a.play().catch(() => {
+        setPlaying(null);
+        notify('Couldn’t play the sample', 'Check that your phone isn’t on silent and try again.');
+      });
+      return;
+    }
     if (playing === t.id) {
       player.pause();
       setPlaying(null);
@@ -56,6 +75,7 @@ export function MusicPicker(props: {
       return;
     }
     player.pause();
+    audio.current?.pause();
     setPlaying(null);
     props.onChange({ kind: 'upload', uri: a.uri, name: a.name, mimeType: a.mimeType });
   }
@@ -67,6 +87,13 @@ export function MusicPicker(props: {
 
   return (
     <View>
+      {/* the listen buttons play through this player; it must be on the page (hidden) to make sound */}
+      <VideoView
+        player={player}
+        nativeControls={false}
+        style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+        pointerEvents="none"
+      />
       <Text style={[s.section, { marginBottom: 4 }]}>Music</Text>
       <Text style={[s.small, { marginBottom: 12 }]}>Choose what plays under your video.</Text>
       <View style={[s.panel, { padding: 0, overflow: 'hidden' }]}>
