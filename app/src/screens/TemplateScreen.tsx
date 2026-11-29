@@ -39,7 +39,7 @@ export function TemplateScreen(props: {
   const cat = props.category;
   const [watching, setWatching] = useState(false);
   const includes = [
-    ...(t.opening ? [`Opening: ${t.opening}`] : []),
+    ...(t.opening ? [`Animated start: ${t.opening}`] : []),
     ...(cat
       ? [...cat.sections.map((sec) => sec.title), `${cat.events.title}: date, time and venue`]
       : ['Names, dates and venue']),
