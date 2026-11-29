@@ -1462,9 +1462,11 @@ def make_sample(name):
 def next_missing_sample(skip=()):
     """The next design whose full sample video is missing or out of date: designs with no sample at all
     first, then those whose sample is older than the design (in the app's order)."""
-    todo = [(bool(sample_info(name).get("url")), tpl.get("order", 100), name)
+    # designs of their own before colour variations (mixes), then in the app's order
+    todo = [(bool(sample_info(name).get("url")), not (TEMPLATES / name / "template.json").exists(),
+             tpl.get("order", 100), name)
             for name, tpl in list_templates() if name not in skip and not sample_is_fresh(name, tpl)]
-    return min(todo)[2] if todo else None
+    return min(todo)[3] if todo else None
 
 
 def style_codes():
