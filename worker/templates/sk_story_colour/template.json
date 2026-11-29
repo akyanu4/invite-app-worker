@@ -1016,7 +1016,7 @@
       "id": "closing",
       "start_frame": 0,
       "end_frame": 270,
-      "bg_from": 900,
+      "bg_from": 700,
       "transition_in": "fade",
       "skip_if_empty": [
         "closing_line",
@@ -1076,18 +1076,18 @@
         {
           "type": "image",
           "src": "illustrations/sk_stage_family.png",
-          "size": 800,
+          "size": 720,
           "x": 540,
-          "y": 1520,
+          "y": 1560,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
         }
       ],
-      "background_override": "../il_mughal_courtyard/background.mp4",
+      "background_override": "../il_blush_florals/background.mp4",
       "look": {
         "text_dy": -330,
-        "max_text_width": 700,
+        "max_text_width": 620,
         "ink_colors": {
           "script": [
             126,

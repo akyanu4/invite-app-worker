@@ -350,7 +350,7 @@ make_story('sk_story_colour', 'Sketch Characters Story', -29, 'il_blush_florals'
             'groom': mix('il_ivory_frame', 200, 'nikah_family', 620, -380),
             'bride': mix('il_blush_florals', 300, 'dholak_women', 560, -380),
             'save': mix('il_moonlit_arch', 500, 'couple_suit', 760, -330),
-            'closing': mix('il_mughal_courtyard', 900, 'stage_family', 800, -330)},
+            'closing': mix('il_blush_florals', 700, 'stage_family', 720, -330)},
            {r'mehndi|mehendi|henna': mix('il_floral_arch', 300, 'dholak_women', 560, -380),
             r'haldi|ubtan|manjha|manja': card('il_blush_florals', 600),
             r'sangeet|sangit|dholki|dholak|geet': mix('il_blush_florals', None, 'dholak_women', 560, -380),

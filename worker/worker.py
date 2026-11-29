@@ -569,7 +569,7 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
         if w - 2 * pad > span >= 0.75 * (w - 2 * pad):
             size = s.get("_big") or s.get("_size") or s["size"]
             nw, nh = text_png(s["_text"], fonts[s["font"]], size, min(span, mw(s) or span), p, style_of(s),
-                              bold=bool(s.get("_big")), wrap=bool(s.get("_big")) and s["font"] != "script")
+                              bold=bool(s.get("_big")), wrap=bool(s.get("_two")))
             pngs[k] = (p, nw, nh, s)
     return dy
 
@@ -733,8 +733,10 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
             if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
                 _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
                 big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
-                w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=s["font"] != "script")
-                s = {**s, "_grow": h - h0, "_text": text, "_big": big}
+                # names of people stay on one line; a hall or a family list may go onto two lines
+                two = s["font"] != "script" or any(k in s["text"] for k in ("{compliments}", "{invite_hosts}"))
+                w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
+                s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
             else:
                 w, h = text_png(text, fp, size, mw(s), p, style_of(s))
                 s = {**s, "_text": text, "_size": size}
