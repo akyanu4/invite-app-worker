@@ -60,7 +60,11 @@ export function HomeScreen(props: {
     () => (templates ? templates.filter((t) => (t.category ?? 'marriage') === cat?.id) : null),
     [templates, cat?.id]
   );
-  const tags = useMemo(() => [...new Set((inCategory ?? []).flatMap((t) => t.tags ?? []))].sort(), [inCategory]);
+  // "Story" (illustrated end to end) comes first, the rest A-Z
+  const tags = useMemo(
+    () => [...new Set((inCategory ?? []).flatMap((t) => t.tags ?? []))].sort((a, b) => Number(b === 'Story') - Number(a === 'Story') || a.localeCompare(b)),
+    [inCategory],
+  );
   const shown = useMemo(() => {
     if (!inCategory) return null;
     const list = tag ? inCategory.filter((t) => t.tags?.includes(tag)) : [...inCategory];

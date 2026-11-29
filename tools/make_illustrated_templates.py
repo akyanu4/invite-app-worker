@@ -99,7 +99,7 @@ story = json.loads((ROOT / 'il_mughal_courtyard' / 'template.json').read_text(en
 story.update(name='il_wedding_story', title='Illustrated Wedding Story', order=-21,
              description='The whole story in paintings: a different scene for every card, the doors open to welcome '
                          'guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing.',
-             tags=['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated'],
+             tags=['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated', 'Story'],
              background='../il_mughal_courtyard/background.mp4', music_id='royal', preview_scene='event',
              preview_events=['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 'Valima Reception'])
 

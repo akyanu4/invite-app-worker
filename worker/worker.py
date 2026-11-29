@@ -319,6 +319,44 @@ def probe_duration(path):
     return float(p.stdout.strip() or 0)
 
 
+_PARENT_OF = re.compile(r"^\s*(?:(?:son|daughter)\s+of|[sd]\s*/\s*o)\b", re.I)
+
+
+def _add_parents_lines(scene, fmt):
+    """Some families print "Ayaan with Daughter of" instead of the bride's name. Then the parents must be
+    named too, so a line with them goes under that name, and the lines around make room for it."""
+    slots = scene.get("slots") or []
+    adds = []
+    for who in ("groom", "bride"):
+        anchor = next((x for x in slots if x.get("text") == "{%s_short}" % who), None)
+        father = fmt[f"{who}_father"].strip()
+        if not anchor or not father or not _PARENT_OF.match(fmt[f"{who}_short"]):
+            continue
+        if father.lower() in fmt[f"{who}_short"].lower():
+            continue  # the parents are already written in
+        small = next((x for x in slots if x.get("text") == "{couple_line}"), None)
+        size = max(30, int((small or {}).get("size", 30) * 1.2))
+        line = {"text": "{%s_parents_label} {%s_father}" % (who, who), "font": "caps", "size": size,
+                "max_width": anchor.get("max_width") or 900, "x": anchor.get("x", 540),
+                "in": anchor.get("in", 0) + 8, "dur": anchor.get("dur", 24)}
+        if small and small.get("color"):
+            line["color"] = small["color"]
+        adds.append((anchor["y"], anchor.get("size", 100), line, int(size * 1.9)))
+    if not adds:
+        return scene
+    total = sum(a[3] for a in adds)
+    moved = []
+    for x in slots:
+        if x.get("type", "text") in ("text", "divider", "art") and "y" in x:
+            below = sum(g for ay, _, _, g in adds if ay < x["y"])
+            x = {**x, "y": int(x["y"] - total / 2 + below)}
+        moved.append(x)
+    for ay, asz, line, g in adds:
+        above = sum(g2 for ay2, _, _, g2 in adds if ay2 < ay)
+        moved.append({**line, "y": int(ay + 0.5 * asz + g / 2 - total / 2 + above)})
+    return {**scene, "slots": moved}
+
+
 def render_scene(tpl, tdir, scene, fields, work, idx):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
@@ -328,6 +366,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
     fo = tpl.get("text_fade_out_frames", 14) / fps
     fonts = {k: FONTS / v for k, v in tpl["fonts"].items()}
     fmt = defaultdict(str, fields)
+    scene = _add_parents_lines(scene, fmt)
 
     # the "look": text colours, position and width; a scene (e.g. one event's background) can override it
     look = {k: tpl.get(k) for k in ("ink_colors", "ink_color", "max_text_width", "text_dy")}
