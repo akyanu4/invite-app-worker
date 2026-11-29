@@ -50,6 +50,13 @@ def piano(freq, dur=3.0, amp=0.12):
     return amp * env * sig
 
 
+def soft_bass(freq, dur, amp):
+    """A round, low bass note (sine + a little second harmonic), no string twang."""
+    t = np.arange(int(SR * dur)) / SR
+    env = np.exp(-t * 1.6) * np.minimum(1, t / 0.02)
+    return amp * env * (np.sin(2 * np.pi * freq * t) + 0.25 * np.sin(4 * np.pi * freq * t))
+
+
 def pad(freqs, dur, amp=0.035):
     t = np.arange(int(SR * dur)) / SR
     env = np.minimum(1, t / 1.2) * np.minimum(1, (dur - t) / 1.2)
@@ -87,8 +94,12 @@ while t < SECS - 2:
     swing = lambda i: i * EIGHTH + (0.018 if i % 2 else 0)  # a little human feel
     for i, idx in enumerate(PATTERN):
         note = root + voice[idx]
-        add(pluck(midi(note), amp=0.2 if i == 0 else 0.14, bright=0.45 + 0.1 * (i % 2)), t + swing(i) + rng.uniform(0, 0.012))
-    add(pluck(midi(root - 12), dur=3.2, amp=0.22, bright=0.3), t)  # bass on the downbeat
+        grow = min(1.0, 0.45 + 0.28 * k)  # the guitar swells in over the first bars
+        add(pluck(midi(note), amp=(0.13 if i == 0 else 0.11) * grow, bright=0.38 + 0.06 * (i % 2)), t + swing(i) + rng.uniform(0, 0.012))
+    if k >= 1:
+        add(soft_bass(midi(root - 24), 3.0, 0.1), t)  # a round bass on the downbeat
+    if k < 4:
+        add(pad([midi(root + v) for v in voice[:3]], bar + 1.0, amp=0.03), t)
     if k >= 4:
         add(pad([midi(root + v) for v in voice[:3]], bar + 1.0), t)
     if k >= 2:  # piano melody enters on bar 3
@@ -111,8 +122,10 @@ for d, g in ((0.029, 0.30), (0.043, 0.24), (0.067, 0.19), (0.101, 0.14), (0.151,
 mix = (out + wet)[: int(SECS * SR)]
 f = int(4 * SR)
 mix[-f:] *= np.linspace(1, 0, f)
-mix[: int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR))
-mix = 0.85 * mix / np.max(np.abs(mix))
+fi = int(2.5 * SR)  # a slow fade-in so the video opens softly
+mix[:fi] *= np.linspace(0, 1, fi) ** 1.5
+mix = mix / (np.percentile(np.abs(mix), 99.5) + 1e-9)
+mix = 0.8 * np.tanh(mix * 0.9)  # gentle limiter: no single note jumps out
 right = np.roll(mix, int(0.011 * SR)) * 0.96
 pcm = (np.stack([mix, right], 1) * 32767).astype('<i2').tobytes()
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-',
