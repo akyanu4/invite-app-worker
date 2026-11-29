@@ -93,14 +93,26 @@ def _ink(A, color):
     t = np.clip((np.arange(h) - y0) / max(1, y1 - y0), 0, 1)[:, None, None]
     c = np.array(color, np.float32)
     face = np.broadcast_to(c * (1.18 - 0.22 * t), (h, w, 3)).clip(0, 255).astype(np.float32)
+    # a light bevel on the upper-left edges, so the letters look raised
+    Ab = cv2.GaussianBlur(A, (0, 0), 1.2)
+    lit = np.clip(-(cv2.Sobel(Ab, cv2.CV_32F, 1, 0, ksize=3) * 0.6 + cv2.Sobel(Ab, cv2.CV_32F, 0, 1, ksize=3) * 0.8) * 1.4, 0, 1)
+    face = np.clip(face + lit[..., None] * 85, 0, 255)
     out = np.zeros((h, w, 4), np.float32)
     out[..., :3] = (60, 40, 30)
-    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 3, 0), 3, 1), (0, 0), 3) * 0.22
-    a = A[..., None]
-    oa = out[..., 3:4]
-    na = a + oa * (1 - a)
-    out[..., :3] = (face * a + out[..., :3] * oa * (1 - a)) / np.maximum(na, 1e-6)
-    out[..., 3:4] = na
+    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 6, 0), 5, 1), (0, 0), 4) * 0.32
+
+    def over(rgb, a):
+        a = a[..., None]
+        oa = out[..., 3:4]
+        na = a + oa * (1 - a)
+        out[..., :3] = (rgb * a + out[..., :3] * oa * (1 - a)) / np.maximum(na, 1e-6)
+        out[..., 3:4] = na
+
+    deep = np.broadcast_to(c * 0.45, (h, w, 3)).astype(np.float32)  # the sides of the raised letters
+    ext = 3 if h > 90 else 2
+    for i in range(ext, 0, -1):
+        over(deep, np.roll(np.roll(A, i, 0), i, 1))
+    over(face, A)
     return out
 
 
@@ -134,16 +146,34 @@ def art_png(mask_path, height, max_w, style, path):
     return _save_rgba(_style(np.asarray(im, np.float32) / 255, style), path)
 
 
-def text_png(text, font_path, size, max_w, path, style=None):
+def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=False):
+    want = size
     while True:
         f = _font(font_path, size)
-        bb = f.getbbox(text)
+        sw = max(1, round(size / 30)) if bold else 0  # bold: a thin outline in the same colour
+        bb = f.getbbox(text, stroke_width=sw)
         if not max_w or bb[2] - bb[0] <= max_w or size <= 12:
             break
         size -= 2
+    words = text.split()
+    if wrap and size < want * 0.8 and len(words) > 1:
+        # a long hall name goes on two lines rather than being shrunk small
+        cut = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
+        text = " ".join(words[:cut]) + "\n" + " ".join(words[cut:])
+        size = want
+        while True:
+            f = _font(font_path, size)
+            sw = max(1, round(size / 30)) if bold else 0
+            bb = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox((0, 0), text, font=f, stroke_width=sw,
+                                                                            align="center", spacing=size // 4)
+            if bb[2] - bb[0] <= max_w or size <= 12:
+                break
+            size -= 2
+    bb = [int(round(v)) for v in bb]
     pad = 40
-    im = Image.new("L", (bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad), 0)
-    ImageDraw.Draw(im).text((pad - bb[0], pad - bb[1]), text, font=f, fill=255)
+    im = Image.new("L", (max(1, bb[2] - bb[0]) + 2 * pad, max(1, bb[3] - bb[1]) + 2 * pad), 0)
+    ImageDraw.Draw(im).multiline_text((pad - bb[0], pad - bb[1]), text, font=f, fill=255, stroke_width=sw,
+                                      stroke_fill=255, align="center", spacing=size // 4)
     return _save_rgba(_style(np.asarray(im, np.float32) / 255, style), path)
 
 
@@ -357,6 +387,157 @@ def _add_parents_lines(scene, fmt):
     return {**scene, "slots": moved}
 
 
+# Lettering: each design gets one of these sets (by its style number), so invitations don't all look alike.
+# (script for names, caps for labels, serif for dates and details); all SIL Open Font License, in fonts/.
+FONT_SETS = [
+    {"script": "GreatVibes-Regular.ttf", "caps": "Cinzel-VF.ttf", "serif": "Playfair-VF.ttf"},
+    {"script": "Parisienne-Regular.ttf", "caps": "CinzelDecorative-Bold.ttf", "serif": "CormorantGaramond-VF.ttf"},
+    {"script": "AlexBrush-Regular.ttf", "caps": "MarcellusSC-Regular.ttf", "serif": "Lora-VF.ttf"},
+    {"script": "PinyonScript-Regular.ttf", "caps": "Cinzel-VF.ttf", "serif": "CormorantGaramond-VF.ttf"},
+    {"script": "Allura-Regular.ttf", "caps": "MarcellusSC-Regular.ttf", "serif": "YesevaOne-Regular.ttf"},
+    {"script": "RougeScript-Regular.ttf", "caps": "CinzelDecorative-Bold.ttf", "serif": "Playfair-VF.ttf"},
+]
+# the same point size looks bigger or smaller in different fonts; this evens them out
+FONT_SCALE = {"Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "Allura-Regular.ttf": 1.12,
+              "CormorantGaramond-VF.ttf": 1.12, "Lora-VF.ttf": 0.95, "YesevaOne-Regular.ttf": 0.9,
+              "MarcellusSC-Regular.ttf": 1.04}
+_codes_cache = {}
+
+
+def font_set(name, tpl):
+    """The design's lettering: its own "font_set" number if it has one, else picked by its style number."""
+    k = tpl.get("font_set")
+    if k is None:
+        if not _codes_cache:
+            try:
+                _codes_cache.update(json.loads((ROOT / "style_codes.json").read_text(encoding="utf-8")))
+            except Exception:
+                pass
+        code = _codes_cache.get(name, "")
+        k = (int(code[3:]) - 1) % len(FONT_SETS) if code[3:].isdigit() else 0
+    fs = dict(tpl["fonts"])
+    fs.update(FONT_SETS[k % len(FONT_SETS)])
+    return {key: FONTS / v for key, v in fs.items()}
+
+
+# The couple's names and the hall's name are what guests look for: drawn bigger and bold.
+EMPHASIS = ("{venue}", "{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}")
+EMPHASIS_SCALE = {False: 1.1, True: 1.3}  # script names grow a little, small capitals (the hall) more
+
+
+def _reflow(pngs):
+    """Names drawn bigger push the lines above and below apart, so nothing overlaps."""
+    grows = [(s["y"], s["_grow"]) for _, _, _, s in pngs if s.get("_grow")]
+    if not grows:
+        return pngs
+    out = []
+    for p, w, h, s in pngs:
+        if s.get("type") in ("image", "clip"):
+            out.append((p, w, h, s))
+            continue
+        shift = sum(g / 2 if gy < s["y"] else -g / 2 if gy > s["y"] else 0 for gy, g in grows)
+        out.append((p, w, h, {**s, "y": s["y"] + shift}))
+    return out
+
+
+def _edge_map(frame):
+    """How much drawn detail (frames, flowers, people) each spot has, 0..1. frame: RGB at quarter size."""
+    g = cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    ed = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3))
+    return np.clip(cv2.GaussianBlur(ed, (0, 0), 2.0) / 45, 0, 1)
+
+
+def _busy_map(frame, dark_text):
+    """0 = calm open space, 1 = decoration, frames, people or a colour the text would not show on.
+    frame: RGB array 1080x1920 at quarter size."""
+    g = cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    ed = _edge_map(frame)
+    sat = cv2.cvtColor(frame, cv2.COLOR_RGB2HSV)[..., 1].astype(np.float32)
+    if dark_text:  # dark letters need a light, plain ground
+        tone = np.clip((175 - g) / 90, 0, 1) + np.clip((sat - 90) / 120, 0, 1) * 0.5
+    else:  # gold letters need a dark ground
+        tone = np.clip((g - 150) / 80, 0, 1)
+    return cv2.GaussianBlur(np.clip(ed + tone * 0.8, 0, 1), (0, 0), 3)
+
+
+def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
+    """Moves the block of text up or down to the calmest open space of the background, away from frames,
+    decorations and the people, and narrows a line that would still run onto a decorated edge."""
+    texts = [(p, w, h, s) for p, w, h, s in pngs if s.get("type") not in ("image", "clip")]
+    if not texts:
+        return dy
+    shot = work / f"bg{idx}.png"
+    try:
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start + 0.8:.3f}", "-i", str(bg_path), "-frames:v", "1",
+             "-vf", "scale=270:480", str(shot)])
+        frame = np.asarray(Image.open(shot).convert("RGB"))
+    except Exception:
+        return dy
+    dark = any(style_of(s) for _, _, _, s in texts)
+    busy = _busy_map(frame, dark)
+    for p, w, h, s in pngs:  # people and pictures count as busy
+        if s.get("type") == "image":
+            a = np.asarray(Image.open(p).convert("RGBA"))[..., 3]
+            a = cv2.resize(a, (max(1, w // 4), max(1, h // 4))).astype(np.float32) / 255
+            x0, y0 = int((s["x"] - w / 2) / 4), int((s["y"] - h / 2) / 4)
+            ys, xs = slice(max(0, y0), min(480, y0 + a.shape[0])), slice(max(0, x0), min(270, x0 + a.shape[1]))
+            sub = a[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
+            busy[ys, xs] = np.maximum(busy[ys, xs], cv2.dilate(sub, np.ones((5, 5), np.uint8)))
+    pad = 34  # text images carry 40px of empty margin
+
+    def boxes(shift):
+        for p, w, h, s in texts:
+            cy = s["y"] + dy + shift
+            yield (int((s["x"] - w / 2 + pad) / 4), int((cy - h / 2 + pad) / 4),
+                   int((s["x"] + w / 2 - pad) / 4), int((cy + h / 2 - pad) / 4))
+
+    def cost(shift):
+        tot = area = 0.0
+        for x0, y0, x1, y1 in boxes(shift):
+            if y0 < 22 or y1 > 466:
+                return 9.0
+            r = busy[y0:y1, max(0, x0):min(270, x1)]
+            tot += float(r.sum())
+            area += r.size
+        return tot / max(area, 1) + 0.00035 * abs(shift)
+
+    c0 = cost(0)
+    best = min(range(-760, 761, 8), key=cost)
+    shift = best if cost(best) < c0 - 0.03 else 0
+    dy += shift
+    # a line still touching a decorated edge (a pillar, flowers) gets a little narrower; never more than a
+    # quarter smaller, so every word stays easy to read
+    edges = cv2.GaussianBlur(_edge_map(frame), (0, 0), 3)
+    for p, w, h, s in pngs:
+        if s.get("type") == "image":
+            a = np.asarray(Image.open(p).convert("RGBA"))[..., 3]
+            a = cv2.resize(a, (max(1, w // 4), max(1, h // 4))).astype(np.float32) / 255
+            x0, y0 = int((s["x"] - w / 2) / 4), int((s["y"] - h / 2) / 4)
+            ys, xs = slice(max(0, y0), min(480, y0 + a.shape[0])), slice(max(0, x0), min(270, x0 + a.shape[1]))
+            edges[ys, xs] = np.maximum(edges[ys, xs], a[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0])
+    for k, (p, w, h, s) in enumerate(pngs):
+        if s.get("type") in ("image", "clip", "divider", "art") or "_text" not in s:
+            continue
+        cy = s["y"] + dy
+        y0, y1 = max(0, int((cy - h / 2 + pad) / 4)), min(480, int((cy + h / 2 - pad) / 4))
+        if y1 <= y0:
+            continue
+        col = edges[y0:y1].mean(0)
+        cx = int(s["x"] / 4)
+        l = r = cx
+        while l > 0 and col[l - 1] < 0.35:
+            l -= 1
+        while r < 269 and col[r + 1] < 0.35:
+            r += 1
+        span = (r - l) * 4 - 24
+        if w - 2 * pad > span >= 0.75 * (w - 2 * pad):
+            size = s.get("_big") or s.get("_size") or s["size"]
+            nw, nh = text_png(s["_text"], fonts[s["font"]], size, min(span, mw(s) or span), p, style_of(s),
+                              bold=bool(s.get("_big")), wrap=bool(s.get("_big")) and s["font"] != "script")
+            pngs[k] = (p, nw, nh, s)
+    return dy
+
+
 def render_scene(tpl, tdir, scene, fields, work, idx):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
@@ -364,7 +545,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
     start = scene.get("bg_from", scene["start_frame"]) / fps
     dur = nframes / fps
     fo = tpl.get("text_fade_out_frames", 14) / fps
-    fonts = {k: FONTS / v for k, v in tpl["fonts"].items()}
+    fonts = font_set(tdir.name, tpl)
     fmt = defaultdict(str, fields)
     scene = _add_parents_lines(scene, fmt)
 
@@ -405,8 +586,21 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
             text = s["text"].format_map(fmt).strip()
             if not text:
                 continue
-            w, h = text_png(text, fonts[s["font"]], s["size"], mw(s), p, style_of(s))
+            fp = fonts[s["font"]]
+            size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0))
+            if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
+                _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
+                big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
+                w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=s["font"] != "script")
+                s = {**s, "_grow": h - h0, "_text": text, "_big": big}
+            else:
+                w, h = text_png(text, fp, size, mw(s), p, style_of(s))
+                s = {**s, "_text": text, "_size": size}
         pngs.append((p, w, h, s))
+    pngs = _reflow(pngs)
+    if tpl.get("auto_place", True):
+        bg_path = tdir / (scene.get("background_override") or tpl["background"])
+        dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of)
 
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
            "-i", str(tdir / (scene.get("background_override") or tpl["background"]))]
@@ -712,7 +906,8 @@ def make_preview(name, force=False):
     tpl = json.loads((tdir / "template.json").read_text(encoding="utf-8"))
     out, clip_out = tdir / "preview.jpg", tdir / "preview.mp4"
     newest = max((tdir / f).stat().st_mtime for f in ("template.json", tpl["background"]))
-    for sample in (ROOT / "jobs" / "sample_job.json", ROOT / "categories.json"):
+    # render_style.txt changes when the lettering or layout rules change: every preview is drawn again
+    for sample in (ROOT / "jobs" / "sample_job.json", ROOT / "categories.json", ROOT / "render_style.txt"):
         if sample.exists():
             newest = max(newest, sample.stat().st_mtime)
     if (not force and out.exists() and clip_out.exists()
@@ -774,7 +969,7 @@ def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work):
 def _design_mtime(name, tpl):
     tdir = TEMPLATES / name
     newest = max((tdir / f).stat().st_mtime for f in ("template.json", tpl["background"]))
-    for extra in (ROOT / "categories.json", MUSIC_DIR / "music.json"):
+    for extra in (ROOT / "categories.json", MUSIC_DIR / "music.json", ROOT / "render_style.txt"):
         if extra.exists():
             newest = max(newest, extra.stat().st_mtime)
     return newest
