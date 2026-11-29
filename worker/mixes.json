@@ -2667,6 +2667,6579 @@
      "Light"
     ]
    }
+  },
+  {
+   "name": "mx_babyshower_blush_silver_5cusw",
+   "base": "babyshower_blush",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blush & Bubbles Silver",
+    "description": "Blush pink with floating bubbles and little hearts. Silver lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": null,
+    "order": 10.5,
+    "tags": [
+     "Pastel",
+     "Silver",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_babyshower_blush_rosegold_3gibl",
+   "base": "babyshower_blush",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blush & Bubbles Rose gold",
+    "description": "Blush pink with floating bubbles and little hearts. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 3,
+    "opening": "giftbox",
+    "text_reveal": "blur",
+    "music_id": null,
+    "order": 10.51,
+    "tags": [
+     "Pastel",
+     "Rose gold",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_babyshower_blush_ivory_5gobl",
+   "base": "babyshower_blush",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blush & Bubbles Ivory",
+    "description": "Blush pink with floating bubbles and little hearts. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 5,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": null,
+    "order": 10.52,
+    "tags": [
+     "Ivory",
+     "Pastel",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_babyshower_blush_champagne_5pesw",
+   "base": "babyshower_blush",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blush & Bubbles Champagne",
+    "description": "Blush pink with floating bubbles and little hearts. Champagne lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 5,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": null,
+    "order": 10.53,
+    "tags": [
+     "Champagne",
+     "Pastel",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_lights_silver_2gole",
+   "base": "baraat_lights",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Lights Silver",
+    "description": "Wedding red with twinkling string lights and fireworks. Silver lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 6.5,
+    "tags": [
+     "Baraat",
+     "Colourful",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_lights_rosegold_5scsw",
+   "base": "baraat_lights",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Lights Rose gold",
+    "description": "Wedding red with twinkling string lights and fireworks. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 6.51,
+    "tags": [
+     "Baraat",
+     "Colourful",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_lights_ivory_3labl",
+   "base": "baraat_lights",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Lights Ivory",
+    "description": "Wedding red with twinkling string lights and fireworks. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 3,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 6.52,
+    "tags": [
+     "Baraat",
+     "Colourful",
+     "Ivory"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_lights_champagne_0enbl",
+   "base": "baraat_lights",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Lights Champagne",
+    "description": "Wedding red with twinkling string lights and fireworks. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 6.53,
+    "tags": [
+     "Baraat",
+     "Champagne",
+     "Colourful"
+    ]
+   }
+  },
+  {
+   "name": "mx_birthday_confetti_silver_2cusw",
+   "base": "birthday_confetti",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Confetti Night Silver",
+    "description": "Navy sky with falling colourful confetti and a gold frame. Silver lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": null,
+    "order": 10.5,
+    "tags": [
+     "Colourful",
+     "Kids",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_birthday_confetti_rosegold_1cusw",
+   "base": "birthday_confetti",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Confetti Night Rose gold",
+    "description": "Navy sky with falling colourful confetti and a gold frame. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 1,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": null,
+    "order": 10.51,
+    "tags": [
+     "Colourful",
+     "Kids",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_birthday_confetti_ivory_0gile",
+   "base": "birthday_confetti",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Confetti Night Ivory",
+    "description": "Navy sky with falling colourful confetti and a gold frame. Ivory lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 0,
+    "opening": "giftbox",
+    "text_reveal": "letters",
+    "music_id": null,
+    "order": 10.52,
+    "tags": [
+     "Colourful",
+     "Ivory",
+     "Kids"
+    ]
+   }
+  },
+  {
+   "name": "mx_birthday_confetti_champagne_5cubl",
+   "base": "birthday_confetti",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Confetti Night Champagne",
+    "description": "Navy sky with falling colourful confetti and a gold frame. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": null,
+    "order": 10.53,
+    "tags": [
+     "Champagne",
+     "Colourful",
+     "Kids"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_arch_emerald_4jabl",
+   "base": "bw_blue_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blue Floral Arch Emerald",
+    "description": "A silver Mughal arch with blue roses and lanterns on blue watercolour. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -13.39,
+    "tags": [
+     "Blue",
+     "Emerald",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_jharokha_navy_1cubl",
+   "base": "bw_blue_jharokha",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blue Jharokha Navy",
+    "description": "A carved jharokha frame with blue and white roses on pale blue. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -13.280000000000001,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_roses_maroon_0cusw",
+   "base": "bw_blue_roses",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blue Roses Maroon",
+    "description": "Navy and white roses on a soft blue watercolour wash; lines glide in. Maroon lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      126,
+      30,
+      52
+     ],
+     "caps": [
+      104,
+      74,
+      32
+     ],
+     "serif": [
+      88,
+      58,
+      42
+     ],
+     "art": [
+      150,
+      108,
+      40
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -13.5,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Maroon"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_story_maroon_3enbl",
+   "base": "bw_blue_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Blue Watercolour Story Maroon",
+    "description": "Blue roses all the way: the arch, the jharokha and the rose pages take turns through the cards. Maroon lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      126,
+      30,
+      52
+     ],
+     "caps": [
+      104,
+      74,
+      32
+     ],
+     "serif": [
+      88,
+      58,
+      42
+     ],
+     "art": [
+      150,
+      108,
+      40
+     ]
+    },
+    "font_set": 3,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -13.0,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Maroon",
+     "Story"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_story_emerald_4cusw",
+   "base": "bw_blue_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Blue Watercolour Story Emerald",
+    "description": "Blue roses all the way: the arch, the jharokha and the rose pages take turns through the cards. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -12.99,
+    "tags": [
+     "Blue",
+     "Emerald",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Story"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_story_navy_1gosw",
+   "base": "bw_blue_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Blue Watercolour Story Navy",
+    "description": "Blue roses all the way: the arch, the jharokha and the rose pages take turns through the cards. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -12.98,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Story"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_story_plum_0cubl",
+   "base": "bw_blue_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Blue Watercolour Story Plum",
+    "description": "Blue roses all the way: the arch, the jharokha and the rose pages take turns through the cards. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -12.97,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Plum",
+     "Story"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_story_copper_2scbl",
+   "base": "bw_blue_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Blue Watercolour Story Copper",
+    "description": "Blue roses all the way: the arch, the jharokha and the rose pages take turns through the cards. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -12.96,
+    "tags": [
+     "Blue",
+     "Copper",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Story"
+    ]
+   }
+  },
+  {
+   "name": "mx_cradle_moonlight_silver_0gile",
+   "base": "cradle_moonlight",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Moonlight Lullaby Silver",
+    "description": "Crescent moon, twinkling stars and drifting clouds. Silver lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 0,
+    "opening": "giftbox",
+    "text_reveal": "letters",
+    "music_id": null,
+    "order": 10.5,
+    "tags": [
+     "Night sky",
+     "Silver",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_cradle_moonlight_rosegold_4gosw",
+   "base": "cradle_moonlight",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Moonlight Lullaby Rose gold",
+    "description": "Crescent moon, twinkling stars and drifting clouds. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 4,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": null,
+    "order": 10.51,
+    "tags": [
+     "Night sky",
+     "Rose gold",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_cradle_moonlight_ivory_2gobl",
+   "base": "cradle_moonlight",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Moonlight Lullaby Ivory",
+    "description": "Crescent moon, twinkling stars and drifting clouds. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": null,
+    "order": 10.52,
+    "tags": [
+     "Ivory",
+     "Night sky",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_cradle_moonlight_champagne_0cubl",
+   "base": "cradle_moonlight",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Moonlight Lullaby Champagne",
+    "description": "Crescent moon, twinkling stars and drifting clouds. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": null,
+    "order": 10.53,
+    "tags": [
+     "Champagne",
+     "Night sky",
+     "Soft"
+    ]
+   }
+  },
+  {
+   "name": "mx_emerald_gold_silver_2pele",
+   "base": "emerald_gold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Emerald & Gold Silver",
+    "description": "Deep green with a turning gold medallion and floating sparkles. Text only, no photos. Silver lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 2.5,
+    "tags": [
+     "Dark",
+     "Nikah",
+     "Silver",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_emerald_gold_rosegold_1shsw",
+   "base": "emerald_gold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Emerald & Gold Rose gold",
+    "description": "Deep green with a turning gold medallion and floating sparkles. Text only, no photos. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 1,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 2.51,
+    "tags": [
+     "Dark",
+     "Nikah",
+     "Rose gold",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_emerald_gold_ivory_1gosw",
+   "base": "emerald_gold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Emerald & Gold Ivory",
+    "description": "Deep green with a turning gold medallion and floating sparkles. Text only, no photos. Ivory lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 1,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 2.52,
+    "tags": [
+     "Dark",
+     "Ivory",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_emerald_gold_champagne_1cubl",
+   "base": "emerald_gold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Emerald & Gold Champagne",
+    "description": "Deep green with a turning gold medallion and floating sparkles. Text only, no photos. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 1,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 2.53,
+    "tags": [
+     "Champagne",
+     "Dark",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_golden_doors_emerald_2cule",
+   "base": "golden_doors",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Golden Doors Emerald",
+    "description": "Ornate golden jali doors open onto a softly lit marble courtyard. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "curtain",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 2.51,
+    "tags": [
+     "Emerald",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_golden_doors_navy_0enbl",
+   "base": "golden_doors",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Golden Doors Navy",
+    "description": "Ornate golden jali doors open onto a softly lit marble courtyard. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 2.52,
+    "tags": [
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_golden_doors_plum_5lale",
+   "base": "golden_doors",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Golden Doors Plum",
+    "description": "Ornate golden jali doors open onto a softly lit marble courtyard. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 2.53,
+    "tags": [
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_golden_doors_copper_1gosw",
+   "base": "golden_doors",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Golden Doors Copper",
+    "description": "Ornate golden jali doors open onto a softly lit marble courtyard. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 1,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 2.54,
+    "tags": [
+     "Copper",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_golden_doors_teal_1scsw",
+   "base": "golden_doors",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Golden Doors Teal",
+    "description": "Ornate golden jali doors open onto a softly lit marble courtyard. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 2.55,
+    "tags": [
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_glow_silver_1gobl",
+   "base": "haldi_glow",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Haldi Glow Silver",
+    "description": "Turmeric yellow with fabric drapes and marigold and motia garlands. For Haldi, Manjha or Ubtan. Silver lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 1,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 7.5,
+    "tags": [
+     "Colourful",
+     "Haldi",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_glow_rosegold_2scbl",
+   "base": "haldi_glow",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Haldi Glow Rose gold",
+    "description": "Turmeric yellow with fabric drapes and marigold and motia garlands. For Haldi, Manjha or Ubtan. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 7.51,
+    "tags": [
+     "Colourful",
+     "Haldi",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_glow_ivory_1jale",
+   "base": "haldi_glow",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Haldi Glow Ivory",
+    "description": "Turmeric yellow with fabric drapes and marigold and motia garlands. For Haldi, Manjha or Ubtan. Ivory lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 1,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 7.52,
+    "tags": [
+     "Colourful",
+     "Haldi",
+     "Ivory"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_glow_champagne_4gobl",
+   "base": "haldi_glow",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Haldi Glow Champagne",
+    "description": "Turmeric yellow with fabric drapes and marigold and motia garlands. For Haldi, Manjha or Ubtan. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 4,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 7.53,
+    "tags": [
+     "Champagne",
+     "Colourful",
+     "Haldi"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_dance_silver_2gosw",
+   "base": "il_baraat_dance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Dance Silver",
+    "description": "The groom on a white horse with the dhol and the baraat dancing through a lit street. Silver lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -1.5,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_dance_rosegold_3shbl",
+   "base": "il_baraat_dance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Dance Rose gold",
+    "description": "The groom on a white horse with the dhol and the baraat dancing through a lit street. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 3,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -1.49,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_dance_ivory_2scbl",
+   "base": "il_baraat_dance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Dance Ivory",
+    "description": "The groom on a white horse with the dhol and the baraat dancing through a lit street. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -1.48,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Ivory"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_dance_champagne_3labl",
+   "base": "il_baraat_dance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Dance Champagne",
+    "description": "The groom on a white horse with the dhol and the baraat dancing through a lit street. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 3,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -1.47,
+    "tags": [
+     "Baraat",
+     "Champagne",
+     "Dark",
+     "Illustrated"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_entrance_silver_1gobl",
+   "base": "il_baraat_entrance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Entrance Silver",
+    "description": "A flower arch, lanterns and a red carpet, with the couple in red and ivory. Silver lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 1,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -11.5,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_entrance_rosegold_0cubl",
+   "base": "il_baraat_entrance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Entrance Rose gold",
+    "description": "A flower arch, lanterns and a red carpet, with the couple in red and ivory. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -11.49,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_entrance_ivory_1labl",
+   "base": "il_baraat_entrance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Entrance Ivory",
+    "description": "A flower arch, lanterns and a red carpet, with the couple in red and ivory. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 1,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -11.48,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Ivory"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_entrance_champagne_5scbl",
+   "base": "il_baraat_entrance",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Entrance Champagne",
+    "description": "A flower arch, lanterns and a red carpet, with the couple in red and ivory. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -11.47,
+    "tags": [
+     "Baraat",
+     "Champagne",
+     "Dark",
+     "Illustrated"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_fireworks_silver_5lale",
+   "base": "il_baraat_fireworks",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Fireworks Silver",
+    "description": "Fireworks over a flower-lit venue gate and guests with sparklers. Silver lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -0.5,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_fireworks_rosegold_4jasw",
+   "base": "il_baraat_fireworks",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Fireworks Rose gold",
+    "description": "Fireworks over a flower-lit venue gate and guests with sparklers. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -0.49,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_fireworks_ivory_0pebl",
+   "base": "il_baraat_fireworks",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Fireworks Ivory",
+    "description": "Fireworks over a flower-lit venue gate and guests with sparklers. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 0,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -0.48,
+    "tags": [
+     "Baraat",
+     "Dark",
+     "Illustrated",
+     "Ivory"
+    ]
+   }
+  },
+  {
+   "name": "mx_baraat_fireworks_champagne_0ensw",
+   "base": "il_baraat_fireworks",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Baraat Fireworks Champagne",
+    "description": "Fireworks over a flower-lit venue gate and guests with sparklers. Champagne lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -0.47,
+    "tags": [
+     "Baraat",
+     "Champagne",
+     "Dark",
+     "Illustrated"
+    ]
+   }
+  },
+  {
+   "name": "mx_blush_florals_copper_3shsw",
+   "base": "il_blush_florals",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Blush Florals Copper",
+    "description": "Watercolour peonies and roses on soft ivory with gold sparkles. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 3,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -14.46,
+    "tags": [
+     "Copper",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_couple_chairs_plum_3cusw",
+   "base": "il_couple_chairs",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Couple on Stage Plum",
+    "description": "The couple seated on carved gold chairs before a wall of roses and chandeliers. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -6.47,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholak_geet_plum_0cubl",
+   "base": "il_dholak_geet",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Dholak Geet Plum",
+    "description": "Women singing with the dholak around the bride, under lanterns and fairy lights. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 0.53,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Plum",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholki_night_silver_0pebl",
+   "base": "il_dholki_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Dholki Night Silver",
+    "description": "Plum velvet, fairy lights, lanterns and a dholak on cushions. Silver lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 0,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -9.5,
+    "tags": [
+     "Dark",
+     "Illustrated",
+     "Sangeet",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholki_night_rosegold_5cubl",
+   "base": "il_dholki_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Dholki Night Rose gold",
+    "description": "Plum velvet, fairy lights, lanterns and a dholak on cushions. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -9.49,
+    "tags": [
+     "Dark",
+     "Illustrated",
+     "Rose gold",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholki_night_ivory_0cule",
+   "base": "il_dholki_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Dholki Night Ivory",
+    "description": "Plum velvet, fairy lights, lanterns and a dholak on cushions. Ivory lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -9.48,
+    "tags": [
+     "Dark",
+     "Illustrated",
+     "Ivory",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholki_night_champagne_0lasw",
+   "base": "il_dholki_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Dholki Night Champagne",
+    "description": "Plum velvet, fairy lights, lanterns and a dholak on cushions. Champagne lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 0,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -9.47,
+    "tags": [
+     "Champagne",
+     "Dark",
+     "Illustrated",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_floral_arch_copper_2gole",
+   "base": "il_floral_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Floral Arch Copper",
+    "description": "Painted ivory arch with gold vines, roses and glowing lanterns. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -19.46,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_frame_emerald_3lale",
+   "base": "il_ivory_frame",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Ivory Frame Emerald",
+    "description": "A painted Mughal frame with blush roses. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -15.49,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_manjha_drapes_emerald_2lasw",
+   "base": "il_manjha_drapes",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Manjha Drapes Emerald",
+    "description": "Yellow drapes, marigold strings and brass urns for Manjha or Ubtan. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -12.49,
+    "tags": [
+     "Colourful",
+     "Emerald",
+     "Haldi",
+     "Illustrated"
+    ]
+   }
+  },
+  {
+   "name": "mx_manjha_drapes_plum_0cusw",
+   "base": "il_manjha_drapes",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Manjha Drapes Plum",
+    "description": "Yellow drapes, marigold strings and brass urns for Manjha or Ubtan. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -12.48,
+    "tags": [
+     "Colourful",
+     "Haldi",
+     "Illustrated",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_canopy_emerald_2gosw",
+   "base": "il_mehndi_canopy",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Canopy Emerald",
+    "description": "Emerald Mughal drapes with white motia (jasmine) strings and floor cushions. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -13.49,
+    "tags": [
+     "Colourful",
+     "Emerald",
+     "Illustrated",
+     "Mehndi"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_canopy_plum_3jale",
+   "base": "il_mehndi_canopy",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Canopy Plum",
+    "description": "Emerald Mughal drapes with white motia (jasmine) strings and floor cushions. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -13.48,
+    "tags": [
+     "Colourful",
+     "Illustrated",
+     "Mehndi",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_sofa_copper_4lale",
+   "base": "il_mehndi_sofa",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Sofa Copper",
+    "description": "The couple together on a cream and gold sofa with lanterns and jasmine strings. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 4,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -5.46,
+    "tags": [
+     "Copper",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Mehndi"
+    ]
+   }
+  },
+  {
+   "name": "mx_moonlit_arch_teal_0enle",
+   "base": "il_moonlit_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Moonlit Arch Teal",
+    "description": "Lanterns and white roses frame a moonlit mosque view. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -17.45,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_mughal_courtyard_copper_3cubl",
+   "base": "il_mughal_courtyard",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mughal Courtyard Copper",
+    "description": "A marble courtyard under a crescent moon, with the couple in ivory and gold. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -18.46,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_family_copper_0pebl",
+   "base": "il_nikah_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Nikah with Family Copper",
+    "description": "The groom with his father and uncles on the nikah mattress under jasmine garlands. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -7.46,
+    "tags": [
+     "Copper",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_reception_suit_plum_1pebl",
+   "base": "il_reception_suit",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Reception Evening Plum",
+    "description": "The groom in a navy suit and the bride in blush under fairy lights. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -3.47,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_rose_courtyard_copper_2scbl",
+   "base": "il_rose_courtyard",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rose Courtyard Copper",
+    "description": "Painted rose vines, lanterns and a marble courtyard, with the couple in mint and black. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -16.46,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_royal_doors_plum_5ensw",
+   "base": "il_royal_doors",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Royal Doors Plum",
+    "description": "Carved golden doors open and the camera moves through into a marble garden. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -2.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_rukhsati_doli_emerald_4lasw",
+   "base": "il_rukhsati_doli",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rukhsati Doli Emerald",
+    "description": "A flower-decked doli at dawn with petals in the air. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -8.49,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Rukhsati"
+    ]
+   }
+  },
+  {
+   "name": "mx_rukhsati_doli_navy_1jale",
+   "base": "il_rukhsati_doli",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rukhsati Doli Navy",
+    "description": "A flower-decked doli at dawn with petals in the air. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -8.48,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Rukhsati"
+    ]
+   }
+  },
+  {
+   "name": "mx_rukhsati_doli_plum_0gobl",
+   "base": "il_rukhsati_doli",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rukhsati Doli Plum",
+    "description": "A flower-decked doli at dawn with petals in the air. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 0,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -8.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Plum",
+     "Rukhsati"
+    ]
+   }
+  },
+  {
+   "name": "mx_rukhsati_doli_copper_1scle",
+   "base": "il_rukhsati_doli",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rukhsati Doli Copper",
+    "description": "A flower-decked doli at dawn with petals in the air. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -8.46,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Rukhsati"
+    ]
+   }
+  },
+  {
+   "name": "mx_rukhsati_doli_teal_3shsw",
+   "base": "il_rukhsati_doli",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rukhsati Doli Teal",
+    "description": "A flower-decked doli at dawn with petals in the air. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -8.45,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Rukhsati",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_family_emerald_5cusw",
+   "base": "il_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Family Story Emerald",
+    "description": "A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -24.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_family_navy_1shbl",
+   "base": "il_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Family Story Navy",
+    "description": "A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -24.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_family_plum_5scsw",
+   "base": "il_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Family Story Plum",
+    "description": "A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -24.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_family_copper_0shbl",
+   "base": "il_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Family Story Copper",
+    "description": "A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -24.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_family_teal_3enbl",
+   "base": "il_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Family Story Teal",
+    "description": "A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -24.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_garden_emerald_5jasw",
+   "base": "il_story_garden",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Garden Story Emerald",
+    "description": "A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, and the couple walks out of a doorway at the end. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -21.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_garden_navy_0gobl",
+   "base": "il_story_garden",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Garden Story Navy",
+    "description": "A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, and the couple walks out of a doorway at the end. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -21.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_garden_plum_2cubl",
+   "base": "il_story_garden",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Garden Story Plum",
+    "description": "A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, and the couple walks out of a doorway at the end. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -21.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_garden_copper_4scsw",
+   "base": "il_story_garden",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Garden Story Copper",
+    "description": "A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, and the couple walks out of a doorway at the end. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -21.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_garden_teal_4jasw",
+   "base": "il_story_garden",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Garden Story Teal",
+    "description": "A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, and the couple walks out of a doorway at the end. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -21.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_mehndi_emerald_0jasw",
+   "base": "il_story_mehndi",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Mehndi & Haldi Story Emerald",
+    "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders and the couple on stage at the Valima. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_mehndi_navy_2pesw",
+   "base": "il_story_mehndi",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Mehndi & Haldi Story Navy",
+    "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders and the couple on stage at the Valima. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_mehndi_plum_3pebl",
+   "base": "il_story_mehndi",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Mehndi & Haldi Story Plum",
+    "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders and the couple on stage at the Valima. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -25.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_mehndi_copper_5cusw",
+   "base": "il_story_mehndi",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Mehndi & Haldi Story Copper",
+    "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders and the couple on stage at the Valima. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_mehndi_teal_5scsw",
+   "base": "il_story_mehndi",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Mehndi & Haldi Story Teal",
+    "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders and the couple on stage at the Valima. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_moonlit_emerald_4gobl",
+   "base": "il_story_moonlit",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Moonlit Night Story Emerald",
+    "description": "Lanterns, a crescent moon and palace doors: an evening story with a painting for every card and event. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -22.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_moonlit_navy_1pesw",
+   "base": "il_story_moonlit",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Moonlit Night Story Navy",
+    "description": "Lanterns, a crescent moon and palace doors: an evening story with a painting for every card and event. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -22.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_moonlit_plum_5gosw",
+   "base": "il_story_moonlit",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Moonlit Night Story Plum",
+    "description": "Lanterns, a crescent moon and palace doors: an evening story with a painting for every card and event. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -22.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_moonlit_copper_4jabl",
+   "base": "il_story_moonlit",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Moonlit Night Story Copper",
+    "description": "Lanterns, a crescent moon and palace doors: an evening story with a painting for every card and event. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -22.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_moonlit_teal_2shbl",
+   "base": "il_story_moonlit",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Moonlit Night Story Teal",
+    "description": "Lanterns, a crescent moon and palace doors: an evening story with a painting for every card and event. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 2,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -22.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_hall_emerald_3gole",
+   "base": "il_valima_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Valima Hall Emerald",
+    "description": "Chandeliers, maroon drapes and a floral stage. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -10.49,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_hall_navy_4lale",
+   "base": "il_valima_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Valima Hall Navy",
+    "description": "Chandeliers, maroon drapes and a floral stage. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -10.48,
+    "tags": [
+     "Illustrated",
+     "Navy",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_hall_plum_2gosw",
+   "base": "il_valima_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Valima Hall Plum",
+    "description": "Chandeliers, maroon drapes and a floral stage. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -10.47,
+    "tags": [
+     "Illustrated",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_hall_copper_2jasw",
+   "base": "il_valima_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Valima Hall Copper",
+    "description": "Chandeliers, maroon drapes and a floral stage. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -10.46,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_hall_teal_0labl",
+   "base": "il_valima_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Valima Hall Teal",
+    "description": "Chandeliers, maroon drapes and a floral stage. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 0,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -10.45,
+    "tags": [
+     "Illustrated",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_story_emerald_3pesw",
+   "base": "il_wedding_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Illustrated Wedding Story Emerald",
+    "description": "The whole story in paintings: a different scene for every card, the doors open to welcome guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -20.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_story_navy_4jabl",
+   "base": "il_wedding_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Illustrated Wedding Story Navy",
+    "description": "The whole story in paintings: a different scene for every card, the doors open to welcome guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -20.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_story_plum_2scsw",
+   "base": "il_wedding_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Illustrated Wedding Story Plum",
+    "description": "The whole story in paintings: a different scene for every card, the doors open to welcome guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -20.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_story_copper_4cubl",
+   "base": "il_wedding_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Illustrated Wedding Story Copper",
+    "description": "The whole story in paintings: a different scene for every card, the doors open to welcome guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 4,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -20.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_story_teal_2lasw",
+   "base": "il_wedding_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Illustrated Wedding Story Teal",
+    "description": "The whole story in paintings: a different scene for every card, the doors open to welcome guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 2,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -20.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_jharokha_emerald_1scle",
+   "base": "ivory_jharokha",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Ivory Jharokha Emerald",
+    "description": "An ivory arch-shaped card with gold filigree and painted roses; petals drift as the camera slowly moves in. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 1.51,
+    "tags": [
+     "Emerald",
+     "Light",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_jharokha_navy_4jale",
+   "base": "ivory_jharokha",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Ivory Jharokha Navy",
+    "description": "An ivory arch-shaped card with gold filigree and painted roses; petals drift as the camera slowly moves in. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 1.52,
+    "tags": [
+     "Light",
+     "Navy",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_jharokha_plum_4lasw",
+   "base": "ivory_jharokha",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Ivory Jharokha Plum",
+    "description": "An ivory arch-shaped card with gold filigree and painted roses; petals drift as the camera slowly moves in. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 4,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 1.53,
+    "tags": [
+     "Light",
+     "Nikah",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_jharokha_copper_3cule",
+   "base": "ivory_jharokha",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Ivory Jharokha Copper",
+    "description": "An ivory arch-shaped card with gold filigree and painted roses; petals drift as the camera slowly moves in. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 1.54,
+    "tags": [
+     "Copper",
+     "Light",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_jharokha_teal_1jabl",
+   "base": "ivory_jharokha",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Ivory Jharokha Teal",
+    "description": "An ivory arch-shaped card with gold filigree and painted roses; petals drift as the camera slowly moves in. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 1,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 1.55,
+    "tags": [
+     "Light",
+     "Nikah",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_marigold_silver_2scsw",
+   "base": "mehndi_marigold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Marigold Silver",
+    "description": "Mehndi green with swaying marigold garlands and falling petals. Silver lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 4.5,
+    "tags": [
+     "Colourful",
+     "Mehndi",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_marigold_rosegold_4scbl",
+   "base": "mehndi_marigold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Marigold Rose gold",
+    "description": "Mehndi green with swaying marigold garlands and falling petals. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 4.51,
+    "tags": [
+     "Colourful",
+     "Mehndi",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_marigold_ivory_3cule",
+   "base": "mehndi_marigold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Marigold Ivory",
+    "description": "Mehndi green with swaying marigold garlands and falling petals. Ivory lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 4.52,
+    "tags": [
+     "Colourful",
+     "Ivory",
+     "Mehndi"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_marigold_champagne_5pele",
+   "base": "mehndi_marigold",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Mehndi Marigold Champagne",
+    "description": "Mehndi green with swaying marigold garlands and falling petals. Champagne lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 5,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 4.53,
+    "tags": [
+     "Champagne",
+     "Colourful",
+     "Mehndi"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_noor_silver_2gosw",
+   "base": "nikah_noor",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Nikah Noor Silver",
+    "description": "Pearl and gold arch with swaying lanterns, a crescent moon and domes. Silver lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 3.5,
+    "tags": [
+     "Light",
+     "Nikah",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_noor_rosegold_4cule",
+   "base": "nikah_noor",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Nikah Noor Rose gold",
+    "description": "Pearl and gold arch with swaying lanterns, a crescent moon and domes. Rose gold lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 4,
+    "opening": "curtain",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 3.51,
+    "tags": [
+     "Light",
+     "Nikah",
+     "Rose gold"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_noor_ivory_5lale",
+   "base": "nikah_noor",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Nikah Noor Ivory",
+    "description": "Pearl and gold arch with swaying lanterns, a crescent moon and domes. Ivory lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": 3.52,
+    "tags": [
+     "Ivory",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_noor_champagne_1pebl",
+   "base": "nikah_noor",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Nikah Noor Champagne",
+    "description": "Pearl and gold arch with swaying lanterns, a crescent moon and domes. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 1,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 3.53,
+    "tags": [
+     "Champagne",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_sangeet_night_silver_1scbl",
+   "base": "sangeet_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sangeet Night Silver",
+    "description": "Purple night with fairy-light curtains, sweeping spotlights and floating music notes. Silver lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 8.5,
+    "tags": [
+     "Dark",
+     "Sangeet",
+     "Silver"
+    ]
+   }
+  },
+  {
+   "name": "mx_sangeet_night_rosegold_0gole",
+   "base": "sangeet_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sangeet Night Rose gold",
+    "description": "Purple night with fairy-light curtains, sweeping spotlights and floating music notes. Rose gold lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 0,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 8.51,
+    "tags": [
+     "Dark",
+     "Rose gold",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_sangeet_night_ivory_2cubl",
+   "base": "sangeet_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sangeet Night Ivory",
+    "description": "Purple night with fairy-light curtains, sweeping spotlights and floating music notes. Ivory lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 2,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 8.52,
+    "tags": [
+     "Dark",
+     "Ivory",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_sangeet_night_champagne_4scsw",
+   "base": "sangeet_night",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sangeet Night Champagne",
+    "description": "Purple night with fairy-light curtains, sweeping spotlights and floating music notes. Champagne lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 8.53,
+    "tags": [
+     "Champagne",
+     "Dark",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_classic_emerald_1scsw",
+   "base": "sk_story_classic",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Pencil Sketch Story Emerald",
+    "description": "The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with the elders, the baraat with the dhol and the doli, with a soft touch of colour. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -26.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_classic_navy_5cubl",
+   "base": "sk_story_classic",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Pencil Sketch Story Navy",
+    "description": "The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with the elders, the baraat with the dhol and the doli, with a soft touch of colour. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -26.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_classic_plum_1cusw",
+   "base": "sk_story_classic",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Pencil Sketch Story Plum",
+    "description": "The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with the elders, the baraat with the dhol and the doli, with a soft touch of colour. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -26.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_classic_copper_2enbl",
+   "base": "sk_story_classic",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Pencil Sketch Story Copper",
+    "description": "The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with the elders, the baraat with the dhol and the doli, with a soft touch of colour. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -26.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_classic_teal_5shbl",
+   "base": "sk_story_classic",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Pencil Sketch Story Teal",
+    "description": "The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with the elders, the baraat with the dhol and the doli, with a soft touch of colour. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -26.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_colour_emerald_2shbl",
+   "base": "sk_story_colour",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Characters Story Emerald",
+    "description": "Pencil-drawn people on light, colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -28.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_colour_navy_2enbl",
+   "base": "sk_story_colour",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Characters Story Navy",
+    "description": "Pencil-drawn people on light, colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -28.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_colour_plum_2shbl",
+   "base": "sk_story_colour",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Characters Story Plum",
+    "description": "Pencil-drawn people on light, colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -28.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_colour_copper_4enbl",
+   "base": "sk_story_colour",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Characters Story Copper",
+    "description": "Pencil-drawn people on light, colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 4,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -28.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_colour_teal_3cubl",
+   "base": "sk_story_colour",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Characters Story Teal",
+    "description": "Pencil-drawn people on light, colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -28.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_family_emerald_2pesw",
+   "base": "sk_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Family Story Emerald",
+    "description": "Pencil sketches of the families: the couple on their chairs, the elders at the nikah, haldi with the bride, hugs at the Valima, dancers at the baraat and everyone together at the end. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -27.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_family_navy_0lasw",
+   "base": "sk_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Family Story Navy",
+    "description": "Pencil sketches of the families: the couple on their chairs, the elders at the nikah, haldi with the bride, hugs at the Valima, dancers at the baraat and everyone together at the end. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -27.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_family_plum_3pesw",
+   "base": "sk_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Family Story Plum",
+    "description": "Pencil sketches of the families: the couple on their chairs, the elders at the nikah, haldi with the bride, hugs at the Valima, dancers at the baraat and everyone together at the end. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -27.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_family_copper_2scbl",
+   "base": "sk_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Family Story Copper",
+    "description": "Pencil sketches of the families: the couple on their chairs, the elders at the nikah, haldi with the bride, hugs at the Valima, dancers at the baraat and everyone together at the end. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -27.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sk_story_family_teal_1jabl",
+   "base": "sk_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sketch Family Story Teal",
+    "description": "Pencil sketches of the families: the couple on their chairs, the elders at the nikah, haldi with the bride, hugs at the Valima, dancers at the baraat and everyone together at the end. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 1,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -27.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Sketch",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_royal_silver_2enbl",
+   "base": "valima_royal",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Royal Valima Silver",
+    "description": "Royal maroon with a glittering chandelier and drifting rose petals. Silver lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 5.5,
+    "tags": [
+     "Dark",
+     "Silver",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_royal_rosegold_0shsw",
+   "base": "valima_royal",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Royal Valima Rose gold",
+    "description": "Royal maroon with a glittering chandelier and drifting rose petals. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 0,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 5.51,
+    "tags": [
+     "Dark",
+     "Rose gold",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_royal_ivory_0scsw",
+   "base": "valima_royal",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Royal Valima Ivory",
+    "description": "Royal maroon with a glittering chandelier and drifting rose petals. Ivory lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 0,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 5.52,
+    "tags": [
+     "Dark",
+     "Ivory",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_valima_royal_champagne_5scbl",
+   "base": "valima_royal",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Royal Valima Champagne",
+    "description": "Royal maroon with a glittering chandelier and drifting rose petals. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 5.53,
+    "tags": [
+     "Champagne",
+     "Dark",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_journey_silver_0jasw",
+   "base": "wedding_journey",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Wedding Journey Silver",
+    "description": "Every event gets its own scene: Mehndi, Haldi, Sangeet, Nikah, Valima and Baraat each look different. Silver lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 0.5,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Mehndi",
+     "Nikah",
+     "Sangeet",
+     "Silver",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_journey_rosegold_4labl",
+   "base": "wedding_journey",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Wedding Journey Rose gold",
+    "description": "Every event gets its own scene: Mehndi, Haldi, Sangeet, Nikah, Valima and Baraat each look different. Rose gold lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 4,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 0.51,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Mehndi",
+     "Nikah",
+     "Rose gold",
+     "Sangeet",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_journey_ivory_4gosw",
+   "base": "wedding_journey",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Wedding Journey Ivory",
+    "description": "Every event gets its own scene: Mehndi, Haldi, Sangeet, Nikah, Valima and Baraat each look different. Ivory lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 4,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": 0.52,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Ivory",
+     "Mehndi",
+     "Nikah",
+     "Sangeet",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_wedding_journey_champagne_0gosw",
+   "base": "wedding_journey",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Wedding Journey Champagne",
+    "description": "Every event gets its own scene: Mehndi, Haldi, Sangeet, Nikah, Valima and Baraat each look different. Champagne lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 0,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 0.53,
+    "tags": [
+     "Baraat",
+     "Champagne",
+     "Haldi",
+     "Mehndi",
+     "Nikah",
+     "Sangeet",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_bw_blue_story_teal_3enbl",
+   "base": "bw_blue_story",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Blue Watercolour Story Teal",
+    "description": "Blue roses all the way: the arch, the jharokha and the rose pages take turns through the cards. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -12.95,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Story",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_baraat_emerald_2shsw",
+   "base": "il_story_baraat",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Baraat Celebration Story Emerald",
+    "description": "A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -23.49,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_baraat_navy_2jasw",
+   "base": "il_story_baraat",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Baraat Celebration Story Navy",
+    "description": "A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -23.48,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_baraat_plum_0shsw",
+   "base": "il_story_baraat",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Baraat Celebration Story Plum",
+    "description": "A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 0,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -23.47,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_baraat_copper_4gosw",
+   "base": "il_story_baraat",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Baraat Celebration Story Copper",
+    "description": "A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 4,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -23.46,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_baraat_teal_1enbl",
+   "base": "il_story_baraat",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Baraat Celebration Story Teal",
+    "description": "A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 1,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -23.45,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
   }
  ]
 }

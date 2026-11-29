@@ -1214,6 +1214,21 @@ def load_design(name):
     base = TEMPLATES / m["base"]
     tpl = json.loads((base / "template.json").read_text(encoding="utf-8"))
     _deep_update(tpl, m.get("set", {}))
+    ink = m.get("set", {}).get("ink_colors")
+    if ink and m.get("ink_everywhere"):  # stories: recolour every card that has dark lettering; gold cards stay
+
+        def recolour(o):
+            if isinstance(o, dict):
+                cur = o.get("ink_colors")
+                if isinstance(cur, dict) and cur.get("script") and \
+                        0.3 * cur["script"][0] + 0.59 * cur["script"][1] + 0.11 * cur["script"][2] < 140:
+                    o["ink_colors"] = ink
+                for v in o.values():
+                    recolour(v)
+            elif isinstance(o, list):
+                for v in o:
+                    recolour(v)
+        recolour(tpl["scenes"])
     tpl["name"] = name
     out = MIX_OUT / name
     out.mkdir(parents=True, exist_ok=True)
@@ -1559,7 +1574,7 @@ def design_colour(name, tpl):
     hexc = "#%02X%02X%02X" % tuple(int(v) for v in ink[:3])
     m = _mixes().get(name)
     if m:
-        known = {"Maroon", "Emerald", "Navy", "Plum", "Copper", "Teal"}
+        known = {"Maroon", "Emerald", "Navy", "Plum", "Copper", "Teal", "Silver", "Rose gold", "Ivory", "Champagne"}
         return next((t for t in tpl.get("tags", []) if t in known), "Colour"), hexc
     return "Original", hexc
 
