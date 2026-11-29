@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
-KINDS = ["envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
+KINDS = ["bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
 GOLD = np.array([212, 170, 92], np.float32)
 GOLD_HI = np.array([250, 226, 160], np.float32)
 
@@ -376,13 +376,17 @@ def jaali(t, T, target, ctx):
 
 # --------------------------------------------------------------------------- 6. rose petal shower
 def petals(t, T, target, ctx):
-    bg = ctx.setdefault("bgp", paper(H, W, (246, 236, 228), 8, 5))
+    if ctx.get("blue"):  # the first card's own pale colours behind the petals
+        bg = ctx.setdefault("bgp", np.clip(cv2.GaussianBlur(target, (0, 0), 30) * 0.6 + 255 * 0.4, 0, 255))
+    else:
+        bg = ctx.setdefault("bgp", paper(H, W, (246, 236, 228), 8, 5))
     rev = ease(seg(t, 1.9, 3.2))
     frame = blend(bg, target, rev)
     rng = ctx.setdefault("rng", np.random.default_rng(11))
     ps = ctx.setdefault("ps", [(rng.uniform(0, W), rng.uniform(-H, 0), rng.uniform(140, 320), rng.uniform(0, 6.3),
                                 rng.uniform(14, 30), rng.choice([0, 1, 2])) for _ in range(90)])
-    cols = [(206, 92, 118), (236, 160, 176), (182, 40, 70)]
+    cols = ([(40, 80, 150), (150, 190, 230), (250, 250, 252)] if ctx.get("blue")
+            else [(206, 92, 118), (236, 160, 176), (182, 40, 70)])
     for x, y, v, ph, sz, c in ps:
         yy = y + v * t * 1.6
         xx = x + 40 * math.sin(t * 2 + ph)
@@ -395,7 +399,8 @@ def petals(t, T, target, ctx):
     if ia > 0:
         m = ctx.setdefault("ini", text_mask(ctx["initials"], ctx["script"], 230, W, 600))
         y0 = H // 2 - 300
-        over(frame[y0:y0 + 600], gold_fill(m) * 0.95, m * ia)
+        fill = np.broadcast_to(np.array([22, 104, 140], np.float32), (600, W, 3)) if ctx.get("blue") else gold_fill(m) * 0.95
+        over(frame[y0:y0 + 600], fill, m * ia)
     return frame
 
 
@@ -536,7 +541,12 @@ def golddust(t, T, target, ctx):
     return frame
 
 
-FUNCS = {"envelope": envelope, "curtain": curtain, "shutters": shutters, "scroll": scroll, "jaali": jaali,
+def bluepetals(t, T, target, ctx):
+    ctx["blue"] = True
+    return petals(t, T, target, ctx)
+
+
+FUNCS = {"bluepetals": bluepetals, "envelope": envelope, "curtain": curtain, "shutters": shutters, "scroll": scroll, "jaali": jaali,
          "petals": petals, "lanterns": lanterns, "giftbox": giftbox, "golddust": golddust}
 
 

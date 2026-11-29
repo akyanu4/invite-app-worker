@@ -401,7 +401,7 @@ FONT_SETS = [
     {"script": "RougeScript-Regular.ttf", "caps": "CinzelDecorative-Bold.ttf", "serif": "Playfair-VF.ttf"},
 ]
 # the same point size looks bigger or smaller in different fonts; this evens them out
-FONT_SCALE = {"Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "Allura-Regular.ttf": 1.12,
+FONT_SCALE = {"Oswald-VF.ttf": 0.95, "Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "Allura-Regular.ttf": 1.12,
               "CormorantGaramond-VF.ttf": 1.12, "Lora-VF.ttf": 0.95, "YesevaOne-Regular.ttf": 0.9,
               "MarcellusSC-Regular.ttf": 1.04}
 _codes_cache = {}
@@ -410,6 +410,10 @@ _codes_cache = {}
 def font_set(name, tpl):
     """The design's lettering: its own "font_set" number if it has one, else picked by its style number."""
     k = tpl.get("font_set")
+    if isinstance(k, dict):  # a design with its own lettering
+        fs = dict(tpl["fonts"])
+        fs.update(k)
+        return {key: FONTS / v for key, v in fs.items()}
     if k is None:
         if not _codes_cache:
             try:
@@ -640,7 +644,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
     inputs = []
     for p, w, h, s in pngs:
         inputs.append(p)
-        if (s.get("reveal") or reveal) == "blur":  # a soft copy that dissolves into the sharp one
+        if (s.get("reveal") or reveal) in ("blur", "swoosh"):  # a soft copy that dissolves into the sharp one
             bp = p.with_name(p.stem + "_blur.png")
             _soft_copy(p, bp, 9)
             inputs.append(bp)
@@ -668,15 +672,21 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
             n += 1
             i += 1
             continue
-        if (s.get("reveal") or reveal) == "blur":
+        if (s.get("reveal") or reveal) in ("blur", "swoosh"):
             d2 = d * 1.4
+            xs = str(x)
+            if (s.get("reveal") or reveal) == "swoosh":  # glides in from the left and slows down as it lands
+                u = f"min(1,max(0,(t-{tin:.3f})/{d2:.3f}))"
+                side = -1 if (i // 2) % 2 == 0 else 1  # lines alternate: from the left, from the right
+                xs = f"'{x}+({side * 320})*pow(1-{u},3)'"
+            ev = ":eval=frame" if xs != str(x) else ""
             fc.append(f"[{i + 1}:v]format=rgba,fade=t=in:st={tin:.3f}:d={d2 * 0.45:.3f}:alpha=1,"
                       f"fade=t=out:st={tin + d2 * 0.45:.3f}:d={d2 * 0.55:.3f}:alpha=1[u{i}]")
-            fc.append(f"[b{n}][u{i}]overlay=x={x}:y={y}[b{n + 1}]")
+            fc.append(f"[b{n}][u{i}]overlay=x={xs}:y={y}{ev}[b{n + 1}]")
             n += 1
             fc.append(f"[{i}:v]format=rgba,fade=t=in:st={tin + d2 * 0.25:.3f}:d={d2 * 0.75:.3f}:alpha=1,"
                       f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1[t{i}]")
-            fc.append(f"[b{n}][t{i}]overlay=x={x}:y={y}[b{n + 1}]")
+            fc.append(f"[b{n}][t{i}]overlay=x={xs}:y={y}{ev}[b{n + 1}]")
             n += 1
             i += 2
         else:
@@ -878,7 +888,8 @@ OPENINGS_WEDDING = ["envelope", "curtain", "shutters", "scroll", "jaali", "petal
 OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
 OPENING_TITLES = {"envelope": "Envelope with wax seal", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
-                  "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust"}
+                  "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
+                  "bluepetals": "Blue rose petals"}
 
 
 def opening_for(name, tpl, category, asked=None):

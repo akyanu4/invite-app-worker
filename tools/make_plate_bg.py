@@ -3,7 +3,7 @@
   python tools/make_plate_bg.py plate.png out.mp4 --frames 1500 --particles petals --glow 80,344 999,344
 
 Motion: a slow push-in, drifting particles, and flickering glows on painted lanterns/candles.
-particles: petals (rose), marigold, sparkles (gold), fairy (warm twinkling lights), none
+particles: petals (rose), bluepetals (blue and white), marigold, sparkles (gold), fairy (warm twinkling lights), none
 """
 import argparse, math, os, subprocess
 import numpy as np, cv2
@@ -30,11 +30,12 @@ src = np.clip(src * 1.35 - blur * 0.35, 0, 255)
 fx, fy = (float(v) for v in a.focus.split(','))
 glows = [tuple(float(v) for v in g.split(',')) for g in a.glow]
 
-P = {'petals': 40, 'marigold': 46, 'sparkles': 110, 'fairy': 90, 'none': 0}[a.particles]
+P = {'petals': 40, 'bluepetals': 40, 'marigold': 46, 'sparkles': 110, 'fairy': 90, 'none': 0}[a.particles]
 px, py = rng.uniform(0, W, P), rng.uniform(-H, H, P)
 pv, pph = rng.uniform(0.9, 2.2, P), rng.uniform(0, 6.28, P)
 psz = rng.uniform(0.7, 1.3, P)
 cols = {'petals': [(150, 150, 236), (196, 200, 248), (110, 90, 214), (232, 236, 250)],  # BGR
+        'bluepetals': [(150, 90, 40), (235, 200, 150), (250, 250, 250), (210, 160, 90)],
         'marigold': [(30, 150, 250), (40, 200, 255), (24, 120, 240), (220, 236, 250)]}.get(a.particles)
 
 tmp = a.out[:-4] + '.part.mp4'
@@ -56,7 +57,7 @@ for f in range(a.frames):
             cv2.circle(g, (int(gx / 4), int(gy / 4)), 9, b, -1)
         g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 9), (W, H))[..., None]
         img += g * np.array([40, 110, 150])
-    if a.particles in ('petals', 'marigold'):
+    if a.particles in ('petals', 'bluepetals', 'marigold'):
         for i in range(P):
             y = (py[i] + pv[i] * f) % (H + 60) - 30
             x = (px[i] + 34 * math.sin(pph[i] + f * 0.025)) % W
