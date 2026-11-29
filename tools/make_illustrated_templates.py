@@ -94,16 +94,6 @@ for name, (title, dy, width, ink, couple, music, tags, about) in D.items():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'template.json').write_text(json.dumps(t, indent=2, ensure_ascii=False), encoding='utf-8')
 
-# Illustrated Wedding Story: a painting for every card, so the video tells the whole story
-story = json.loads((ROOT / 'il_mughal_courtyard' / 'template.json').read_text(encoding='utf-8'))
-story.update(name='il_wedding_story', title='Illustrated Wedding Story', order=-21,
-             description='The whole story in paintings: a different scene for every card, the doors open to welcome '
-                         'guests, and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing.',
-             tags=['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated', 'Story'],
-             background='../il_mughal_courtyard/background.mp4', music_id='royal', preview_scene='event',
-             preview_events=['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 'Valima Reception'])
-
-
 def walking(pic, height, from_x, to_x=540, at=40):
     return {'type': 'image', 'src': f'illustrations/{pic}.png', 'size': height, 'x': to_x, 'y': 1900 - height // 2,
             'in': at, 'dur': 20, 'walk_from_x': from_x, 'walk_frames': 150}
@@ -123,39 +113,85 @@ def card(n, bg_from=None, slots=None):
     return d
 
 
-# which painting each card uses (the couple card keeps the courtyard with the couple standing)
-per_card = {
-    'bismillah': card('il_floral_arch', 40),
-    'invite': card('il_royal_doors', 0),
-    'groom': card('il_moonlit_arch', 300),
-    'bride': card('il_rose_courtyard', 500),
-    'save': card('il_blush_florals', 700),
-    'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)]),
-}
-for sc in story['scenes']:
-    c = per_card.get(sc['id'])
-    if c:
-        sc['background_override'] = c['background']
-        sc['look'] = c['look']
-        sc['bg_from'] = c['bg_from']
-        sc['slots'] = sc['slots'] + c.get('slots', [])
-    if sc['id'] == 'invite':  # the doors open first, then the words appear
-        sc['end_frame'] = 330
-        for x in sc['slots']:
-            x['in'] += 215
-ev = {
-    r'mehndi|mehendi|henna': card('il_mehndi_canopy'),
-    r'haldi|ubtan|manjha|manja': card('il_manjha_drapes'),
-    r'sangeet|sangit|dholki': card('il_dholki_night'),
-    r'baraat|barat|shaadi|shadi|wedding': card('il_baraat_entrance', None, [walking('couple_red', 640, -420, 540, 60)]),
-    r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('il_rukhsati_doli'),
-    r'valima|walima|reception|dawat': card('il_valima_hall', None, [walking_clip(620, 50)]),
-    r'nikah|nikkah|nikha|nikaah': card('il_mughal_courtyard'),
-}
-for s_ in story['scenes']:
-    if s_.get('repeat') == 'events':
-        s_['event_backgrounds'] = ev
-out = ROOT / 'il_wedding_story'
-out.mkdir(parents=True, exist_ok=True)
-(out / 'template.json').write_text(json.dumps(story, indent=2, ensure_ascii=False), encoding='utf-8')
-print('wrote', len(D) + 1, 'designs')
+def events(nikah='il_mughal_courtyard', valima=None, baraat=None):
+    return {
+        r'mehndi|mehendi|henna': card('il_mehndi_canopy'),
+        r'haldi|ubtan|manjha|manja': card('il_manjha_drapes'),
+        r'sangeet|sangit|dholki': card('il_dholki_night'),
+        r'baraat|barat|shaadi|shadi|wedding': baraat or card('il_baraat_entrance', None, [walking('couple_red', 640, -420, 540, 60)]),
+        r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('il_rukhsati_doli'),
+        r'valima|walima|reception|dawat': valima or card('il_valima_hall', None, [walking_clip(620, 50)]),
+        r'nikah|nikkah|nikha|nikaah': card(nikah),
+    }
+
+
+EVENTS_SHOWN = ['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 'Valima Reception']
+STORY_TAGS = ['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated', 'Story']
+
+
+def make_story(name, title, order, couple_design, music, about, per_card, ev):
+    """A story design: a different painting for every card and every event, so the video tells the whole story.
+    The couple card keeps couple_design's painting with its couple standing."""
+    story = json.loads((ROOT / couple_design / 'template.json').read_text(encoding='utf-8'))
+    story.update(name=name, title=title, order=order, description=about, tags=STORY_TAGS,
+                 background=f'../{couple_design}/background.mp4', music_id=music, preview_scene='event',
+                 preview_events=EVENTS_SHOWN)
+    for sc in story['scenes']:
+        c = per_card.get(sc['id'])
+        if c:
+            sc['background_override'] = c['background']
+            sc['look'] = c['look']
+            if 'bg_from' in c:
+                sc['bg_from'] = c['bg_from']
+            sc['slots'] = sc['slots'] + c.get('slots', [])
+            if 'il_royal_doors' in c['background'] and c.get('bg_from', 0) < 200:
+                sc['end_frame'] = max(sc['end_frame'], sc['start_frame'] + 330)  # doors open, then the words
+                for x in sc['slots']:
+                    x['in'] += 215
+        if sc.get('repeat') == 'events':
+            sc['event_backgrounds'] = ev
+    out = ROOT / name
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'template.json').write_text(json.dumps(story, indent=2, ensure_ascii=False), encoding='utf-8')
+
+
+# 1. Illustrated Wedding Story: palace doors, mosque arch, rose courtyard, the couple walks out at the end
+make_story('il_wedding_story', 'Illustrated Wedding Story', -21, 'il_mughal_courtyard', 'royal',
+           'The whole story in paintings: a different scene for every card, the doors open to welcome guests, '
+           'and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing.',
+           {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
+            'groom': card('il_moonlit_arch', 300), 'bride': card('il_rose_courtyard', 500),
+            'save': card('il_blush_florals', 700),
+            'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
+           events())
+
+# 2. Garden Story: soft roses and florals all the way, couple in mint and black
+make_story('il_story_garden', 'Rose Garden Story', -22, 'il_rose_courtyard', 'romantic',
+           'A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, '
+           'and the couple walks out of a doorway at the end.',
+           {'bismillah': card('il_ivory_frame', 60), 'invite': card('il_floral_arch', 200),
+            'groom': card('il_moonlit_arch', 400), 'bride': card('il_blush_florals', 300),
+            'save': card('il_ivory_frame', 600),
+            'closing': card('il_floral_arch', 800, [walking_clip(600, 30)])},
+           events(nikah='il_moonlit_arch'))
+
+# 3. Moonlit Night Story: lanterns and the mosque under the moon, palace doors, couple in ivory
+make_story('il_story_moonlit', 'Moonlit Night Story', -23, 'il_moonlit_arch', 'guitar',
+           'Lanterns, a crescent moon and palace doors: an evening story with a painting for every card and event.',
+           {'bismillah': card('il_moonlit_arch', 60), 'invite': card('il_royal_doors', 0),
+            'groom': card('il_mughal_courtyard', 300), 'bride': card('il_ivory_frame', 500),
+            'save': card('il_floral_arch', 700),
+            'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
+           events(nikah='il_moonlit_arch'))
+
+# 4. Baraat Story: the couple in red, festive drums, the red carpet entrance up front
+make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entrance', 'festive',
+           'A festive story led by the Baraat: the couple in red on the red carpet, doors opening, '
+           'and a painting for every event from Mehndi to Valima.',
+           {'bismillah': card('il_floral_arch', 60), 'invite': card('il_royal_doors', 0),
+            'groom': card('il_mughal_courtyard', 300), 'bride': card('il_rose_courtyard', 500),
+            'save': card('il_blush_florals', 700),
+            'closing': card('il_valima_hall', 300, [walking_clip(600, 30)])},
+           events(baraat=card('il_baraat_entrance', None, [walking('couple_red', 640, 1500, 540, 60)])))
+
+print('wrote', len(D) + 4, 'designs')
