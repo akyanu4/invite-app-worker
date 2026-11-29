@@ -1,7 +1,7 @@
 {
   "name": "sk_story_colour",
   "title": "Sketch Characters Story",
-  "description": "Pencil-drawn people on colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end.",
+  "description": "Pencil-drawn people on light, colourful paintings: the couple on their chairs, the elders at the nikah, the women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end.",
   "order": -29,
   "preview_scene": "event",
   "preview_at": 0.8,
@@ -500,30 +500,30 @@
           "reveal": "blur"
         }
       ],
-      "background_override": "../il_mehndi_canopy/background.mp4",
+      "background_override": "../il_blush_florals/background.mp4",
       "look": {
         "text_dy": -380,
-        "max_text_width": 640,
+        "max_text_width": 620,
         "ink_colors": {
           "script": [
-            104,
-            22,
-            44
+            126,
+            30,
+            52
           ],
           "caps": [
-            44,
-            64,
-            30
+            104,
+            74,
+            32
           ],
           "serif": [
-            40,
-            56,
-            28
+            88,
+            58,
+            42
           ],
           "art": [
-            120,
-            84,
-            24
+            150,
+            108,
+            40
           ]
         }
       },
@@ -608,33 +608,34 @@
       ],
       "event_backgrounds": {
         "mehndi|mehendi|henna": {
-          "background": "../il_mehndi_canopy/background.mp4",
+          "background": "../il_floral_arch/background.mp4",
           "look": {
             "text_dy": -380,
-            "max_text_width": 640,
+            "max_text_width": 720,
             "ink_colors": {
               "script": [
-                104,
-                22,
-                44
+                126,
+                30,
+                52
               ],
               "caps": [
-                44,
-                64,
-                30
+                104,
+                74,
+                32
               ],
               "serif": [
-                40,
-                56,
-                28
+                88,
+                58,
+                42
               ],
               "art": [
-                120,
-                84,
-                24
+                150,
+                108,
+                40
               ]
             }
           },
+          "bg_from": 300,
           "slots": [
             {
               "type": "image",
@@ -649,40 +650,62 @@
           ]
         },
         "haldi|ubtan|manjha|manja": {
-          "background": "../il_manjha_drapes/background.mp4",
+          "background": "../il_blush_florals/background.mp4",
           "look": {
-            "text_dy": 0,
-            "max_text_width": 600,
+            "text_dy": 40,
+            "max_text_width": 620,
             "ink_colors": {
               "script": [
-                128,
-                34,
-                20
+                126,
+                30,
+                52
               ],
               "caps": [
-                110,
-                58,
-                10
+                104,
+                74,
+                32
               ],
               "serif": [
-                100,
-                50,
-                12
+                88,
+                58,
+                42
               ],
               "art": [
-                128,
-                70,
-                10
+                150,
+                108,
+                40
               ]
             }
-          }
+          },
+          "bg_from": 600
         },
         "sangeet|sangit|dholki|dholak|geet": {
-          "background": "../il_dholki_night/background.mp4",
+          "background": "../il_blush_florals/background.mp4",
           "look": {
             "text_dy": -380,
-            "max_text_width": 640,
-            "ink_colors": null
+            "max_text_width": 620,
+            "ink_colors": {
+              "script": [
+                126,
+                30,
+                52
+              ],
+              "caps": [
+                104,
+                74,
+                32
+              ],
+              "serif": [
+                88,
+                58,
+                42
+              ],
+              "art": [
+                150,
+                108,
+                40
+              ]
+            }
           },
           "slots": [
             {
@@ -698,12 +721,34 @@
           ]
         },
         "baraat|barat|shaadi|shadi|wedding": {
-          "background": "../il_baraat_entrance/background.mp4",
+          "background": "../il_rose_courtyard/background.mp4",
           "look": {
-            "text_dy": -440,
-            "max_text_width": 560,
-            "ink_colors": null
+            "text_dy": -380,
+            "max_text_width": 700,
+            "ink_colors": {
+              "script": [
+                126,
+                30,
+                52
+              ],
+              "caps": [
+                104,
+                74,
+                32
+              ],
+              "serif": [
+                88,
+                58,
+                42
+              ],
+              "art": [
+                150,
+                108,
+                40
+              ]
+            }
           },
+          "bg_from": 400,
           "slots": [
             {
               "type": "image",
@@ -747,7 +792,7 @@
           }
         },
         "reception": {
-          "background": "../il_rose_courtyard/background.mp4",
+          "background": "../il_moonlit_arch/background.mp4",
           "look": {
             "text_dy": -330,
             "max_text_width": 700,
@@ -774,6 +819,7 @@
               ]
             }
           },
+          "bg_from": 200,
           "slots": [
             {
               "type": "image",
@@ -788,10 +834,10 @@
           ]
         },
         "valima|walima|dawat": {
-          "background": "../il_valima_hall/background.mp4",
+          "background": "../il_ivory_frame/background.mp4",
           "look": {
             "text_dy": -330,
-            "max_text_width": 520,
+            "max_text_width": 640,
             "ink_colors": {
               "script": [
                 126,
@@ -815,6 +861,7 @@
               ]
             }
           },
+          "bg_from": 400,
           "slots": [
             {
               "type": "image",
