@@ -33,7 +33,7 @@ export function TemplateGrid(props: {
           <Pressable
             key={t.id}
             accessibilityRole="button"
-            accessibilityLabel={`${t.title} design`}
+            accessibilityLabel={`${t.code ? `${t.code} ` : ''}${t.title} design`}
             onPress={() => props.onPick(t)}
             style={({ pressed }) => ({ width: '33.333%', paddingHorizontal: GAP / 2, marginBottom: 16, opacity: pressed ? 0.8 : 1 })}
           >
@@ -53,7 +53,10 @@ export function TemplateGrid(props: {
                 <Image source={{ uri: t.preview_url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
               ) : null}
             </View>
-            <Text numberOfLines={1} style={{ marginTop: 7, fontFamily: on ? F.bold : F.semi, fontSize: 13, color: on ? C.maroon : C.ink }}>
+            {!!t.code && (
+              <Text style={{ marginTop: 7, fontFamily: F.semi, fontSize: 11, letterSpacing: 0.4, color: C.gold }}>{t.code}</Text>
+            )}
+            <Text numberOfLines={1} style={{ marginTop: t.code ? 1 : 7, fontFamily: on ? F.bold : F.semi, fontSize: 13, color: on ? C.maroon : C.ink }}>
               {t.title}
             </Text>
           </Pressable>

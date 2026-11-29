@@ -19,6 +19,8 @@ export type Category = {
 
 export type TemplateInfo = {
   id: string;
+  /** Fixed style number shown with the design, e.g. QIN001. */
+  code?: string;
   title: string;
   category?: string;
   tags?: string[];

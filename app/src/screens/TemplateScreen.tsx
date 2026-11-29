@@ -89,7 +89,8 @@ export function TemplateScreen(props: {
           <Text style={[s.small, { textAlign: 'center', marginTop: 10 }]}>Full sample video coming soon</Text>
         )}
 
-        <Text style={[s.title, { marginTop: 22 }]}>{t.title}</Text>
+        {!!t.code && <Text style={[s.small, { marginTop: 22, color: C.gold, letterSpacing: 0.5 }]}>Style {t.code}</Text>}
+        <Text style={[s.title, { marginTop: t.code ? 2 : 22 }]}>{t.title}</Text>
         {!!t.description && <Text style={[s.muted, { marginTop: 6 }]}>{t.description}</Text>}
 
         <View style={{ marginTop: 18 }}>

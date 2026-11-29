@@ -827,9 +827,31 @@ def next_missing_sample():
     return min(todo)[1] if todo else None
 
 
+def style_codes():
+    """Every design's fixed style number (QIN001...), shown in the app so customers and shops can name a design.
+    A new design gets the next free number, which is saved so it never changes."""
+    p = ROOT / "style_codes.json"
+    try:
+        codes = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        codes = {}
+    used = [int(c[3:]) for c in codes.values() if c[3:].isdigit()]
+    nxt = max(used, default=0) + 1
+    new = False
+    for name, tpl in sorted(list_templates(), key=lambda x: (x[1].get("order", 100), x[0])):
+        if name not in codes:
+            codes[name] = f"QIN{nxt:03d}"
+            nxt += 1
+            new = True
+    if new:
+        p.write_text(json.dumps(codes, indent=2) + "\n", encoding="utf-8")
+    return codes
+
+
 def publish_templates():
     """Uploads every template's preview and a catalog.json that the app reads to show the choices."""
     import cloudinary.uploader
+    codes = style_codes()
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     catalog = []
     for name, tpl in list_templates():
@@ -838,6 +860,7 @@ def publish_templates():
                                         invalidate=True, resource_type="image")
         entry = {
             "id": name,
+            "code": codes.get(name, ""),
             "title": tpl.get("title", name.replace("_", " ").title()),
             "description": tpl.get("description", ""),
             "category": tpl.get("category", "marriage"),
