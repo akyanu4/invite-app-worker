@@ -30,6 +30,8 @@ export type TemplateInfo = {
   preview_video_url?: string;
   /** The whole invitation with example details (watermarked), to watch before ordering. */
   sample_video_url?: string;
+  /** The animated opening before the first card, e.g. "Envelope with wax seal". */
+  opening?: string;
   /** Name of the design's own music, when it is one of the library tracks. */
   music_title?: string;
 };

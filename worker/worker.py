@@ -22,6 +22,9 @@ import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import openings  # noqa: E402  (the animated openings: envelope, curtain, ...)
+
 ROOT = Path(__file__).resolve().parent
 FONTS = ROOT / "fonts"
 TEMPLATES = ROOT / "templates"
@@ -775,6 +778,9 @@ def render_job(job, out_path, preview_path=None):
             log(f"scene {i + 1}: {sc['id']}")
             p, d = render_scene(tpl, tdir, sc, f, work, i)
             clips.append((p, d, tr))
+        op = add_opening(job, tpl, tname, category, fields, clips, work)
+        if op:
+            clips = [op] + [(clips[0][0], clips[0][1], "cut")] + clips[1:]
         music, align = choose_music(job, tpl, tdir, work)
         length = join_scenes(tpl, clips, music, out_path, align=align)
         log(f"done: {out_path} ({length:.1f}s)")
@@ -783,6 +789,57 @@ def render_job(job, out_path, preview_path=None):
         return out_path
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+# Openings shown before the first card. A design can name one ("opening": "envelope" or "none"), the order
+# can ask for one, else each design gets one by its style number.
+OPENINGS_WEDDING = ["envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "golddust"]
+OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
+OPENING_TITLES = {"envelope": "Envelope with wax seal", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
+                  "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
+                  "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust"}
+
+
+def opening_for(name, tpl, category, asked=None):
+    kind = asked or tpl.get("opening")
+    if kind in openings.FUNCS or kind == "none":
+        return None if kind == "none" else kind
+    choices = OPENINGS_WEDDING if category == "marriage" else OPENINGS_PARTY
+    code = style_codes().get(name, "QIN000")
+    n = int(code[3:]) if code[3:].isdigit() else 0
+    return choices[n % len(choices)]
+
+
+def _initials(fields, category):
+    if category == "marriage":
+        a, b = (fields.get("groom_short") or "").strip(), (fields.get("bride_short") or "").strip()
+        a, b = a[:1].upper(), ("" if re.match(r"(?i)(daughter|d\s*/\s*o)\b", b) else b[:1].upper())
+        return f"{a} & {b}" if a and b else (a or b or "\u2665")
+    for k in ("name", "baby_name", "child_name", "bride_short"):
+        v = (fields.get(k) or "").strip()
+        if v:
+            v = re.sub(r"(?i)^baby\s+", "", v)
+            return v[:1].upper()
+    return "\u2665"
+
+
+def add_opening(job, tpl, name, category, fields, clips, work):
+    """Renders the opening that leads into the first card; returns (path, seconds, transition) or None."""
+    kind = opening_for(name, tpl, category, job.get("opening"))
+    if not kind or not clips:
+        return None
+    try:
+        first = work / "first_frame.png"
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(clips[0][0]), "-frames:v", "1", str(first)])
+        out = work / "opening.mp4"
+        fonts = font_set(name, tpl)
+        secs = openings.render_opening(kind, first, out, _initials(fields, category), fonts["script"],
+                                       fonts.get("caps"), fps=tpl["fps"])
+        log(f"opening: {kind}")
+        return (out, secs, "cut")
+    except Exception as e:  # an opening is a nice extra: never lose the order over it
+        log("could not make the opening:", e)
+        return None
 
 
 MUSIC_DIR = ROOT / "music"
@@ -1080,6 +1137,7 @@ def publish_templates():
             "category": tpl.get("category", "marriage"),
             "tags": tpl.get("tags", []),
             "order": tpl.get("order", 100),
+            "opening": OPENING_TITLES.get(opening_for(name, tpl, tpl.get("category", "marriage")) or "", ""),
             "music_title": tpl.get("music_title") or next(
                 (t["title"] for t in music_library() if t["id"] == tpl.get("music_id")), ""),
             "preview_url": up["secure_url"],

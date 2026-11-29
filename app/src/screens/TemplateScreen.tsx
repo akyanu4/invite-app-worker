@@ -34,9 +34,12 @@ export function TemplateScreen(props: {
   const t = props.design;
   const cat = props.category;
   const [watching, setWatching] = useState(false);
-  const includes = cat
-    ? [...cat.sections.map((sec) => sec.title), `${cat.events.title}: date, time and venue`]
-    : ['Names, dates and venue'];
+  const includes = [
+    ...(t.opening ? [`Opening: ${t.opening}`] : []),
+    ...(cat
+      ? [...cat.sections.map((sec) => sec.title), `${cat.events.title}: date, time and venue`]
+      : ['Names, dates and venue']),
+  ];
   return (
     <SafeAreaView style={s.screen}>
       <Header title="Design" onBack={props.onBack} />
