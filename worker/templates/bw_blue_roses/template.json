@@ -28,6 +28,34 @@
       ],
       "slots": [
         {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
+        {
           "type": "art",
           "src": "calligraphy/allah_medallion.png",
           "size": 290,
@@ -90,6 +118,34 @@
       ],
       "slots": [
         {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
+        {
           "text": "{invite_label}",
           "font": "caps",
           "size": 40,
@@ -146,6 +202,34 @@
       "end_frame": 240,
       "transition_in": "fade",
       "slots": [
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
         {
           "type": "art",
           "src": "calligraphy/azwaja.png",
@@ -226,6 +310,34 @@
       "transition_in": "fade",
       "slots": [
         {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
+        {
           "text": "{groom_label}",
           "font": "caps",
           "size": 46,
@@ -292,6 +404,16 @@
           "y": 1290,
           "in": 62,
           "dur": 28
+        },
+        {
+          "type": "image",
+          "src": "illustrations/groom_sehra.png",
+          "size": 640,
+          "x": 540,
+          "y": 470,
+          "in": 0,
+          "dur": 30,
+          "reveal": "ink"
         }
       ]
     },
@@ -301,6 +423,34 @@
       "end_frame": 660,
       "transition_in": "fade",
       "slots": [
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
         {
           "text": "{bride_label}",
           "font": "caps",
@@ -358,6 +508,16 @@
           "y": 1190,
           "in": 58,
           "dur": 28
+        },
+        {
+          "type": "image",
+          "src": "illustrations/bride_mehndi.png",
+          "size": 640,
+          "x": 540,
+          "y": 470,
+          "in": 0,
+          "dur": 30,
+          "reveal": "ink"
         }
       ]
     },
@@ -369,6 +529,34 @@
       "transition_in": "fade",
       "transition_between": "fade",
       "slots": [
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
         {
           "text": "{title}",
           "font": "script",
@@ -446,6 +634,34 @@
       "transition_in": "fade",
       "slots": [
         {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
+        {
           "text": "{save_line1}",
           "font": "serif",
           "size": 66,
@@ -506,6 +722,34 @@
         "compliments"
       ],
       "slots": [
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_0.png",
+          "size": 741,
+          "x": 383,
+          "y": 370,
+          "pop": [
+            0.0,
+            0.0
+          ],
+          "in": 0,
+          "dur": 20,
+          "pop_frames": 26
+        },
+        {
+          "type": "image",
+          "src": "illustrations/blue_roses_pop_1.png",
+          "size": 1028,
+          "x": 649,
+          "y": 1406,
+          "pop": [
+            1.0,
+            1.0
+          ],
+          "in": 6,
+          "dur": 20,
+          "pop_frames": 30
+        },
         {
           "type": "art",
           "src": "calligraphy/barakallah.png",
@@ -600,7 +844,7 @@
       128
     ]
   },
-  "text_reveal": "swoosh",
+  "text_reveal": "letters",
   "max_text_width": 620,
   "text_dy": 40,
   "font_set": {

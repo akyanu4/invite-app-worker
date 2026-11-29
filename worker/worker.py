@@ -574,6 +574,110 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
     return dy
 
 
+def ink_clip(png, out, fps, seed=0, seconds=1.6):
+    """A picture that appears like watercolour spreading on paper: ragged patches grow until it is all there."""
+    img = np.asarray(Image.open(png).convert("RGBA"), np.float32)
+    h, w = img.shape[:2]
+    rng = np.random.default_rng(seed)
+    n = np.zeros((h, w), np.float32)
+    for sc, wt in ((max(8, w // 6), 0.6), (max(4, w // 20), 0.3), (max(2, w // 60), 0.1)):
+        small = rng.random((h // sc + 2, w // sc + 2)).astype(np.float32)
+        n += cv2.resize(small, (w, h), interpolation=cv2.INTER_CUBIC) * wt
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot((xs - w / 2) / w, (ys - h / 2) / h) * 1.4
+    field = (r * 0.6 + (1 - n) * 0.6)
+    field = (field - field.min()) / (field.max() - field.min() + 1e-6)  # 0 = first to fill, 1 = last
+    rate = float(Fraction(fps))
+    frames = int(round(seconds * rate))
+    tmp = out.with_suffix("")
+    tmp.mkdir(exist_ok=True)
+    for f in range(frames):
+        e = 1 - (1 - (f + 1) / frames) ** 2
+        m = np.clip((e * 1.25 - field) / 0.12, 0, 1)
+        m = cv2.GaussianBlur(m, (0, 0), 1.5)
+        fr = img.copy()
+        fr[..., 3] *= m
+        Image.fromarray(fr.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / f"{f:04d}.png")
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", fps, "-i", str(tmp / "%04d.png"), "-c:v", "libvpx-vp9",
+         "-pix_fmt", "yuva420p", "-b:v", "0", "-crf", "28", "-deadline", "realtime", "-cpu-used", "8", str(out)])
+    shutil.rmtree(tmp, ignore_errors=True)
+    return out, seconds
+
+
+def letters_clip(png, out, fps, seed=0):
+    """The line's letters arrive one by one from in front of the screen: each starts large and blurred,
+    then shrinks into place and sharpens (like a camera focusing). Returns (path, seconds)."""
+    img = np.asarray(Image.open(png).convert("RGBA"), np.float32)
+    h, w = img.shape[:2]
+    col = img[..., 3].sum(0)
+    ink = col > col.max() * 0.02
+    # letters: runs of inked columns; joined script letters get cut into even pieces
+    runs, x = [], 0
+    while x < w:
+        if ink[x]:
+            x0 = x
+            while x < w and ink[x]:
+                x += 1
+            runs.append((x0, x))
+        x += 1
+    pieces = []
+    for a, b in runs:
+        n = max(1, round((b - a) / max(18, h * 0.32)))
+        edges = np.linspace(a, b, n + 1).astype(int)
+        pieces += [(int(edges[k]), int(edges[k + 1])) for k in range(n)]
+    if not pieces:
+        pieces = [(0, w)]
+    rate = float(Fraction(fps))
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(pieces))
+    spread = min(0.9, 0.06 * len(pieces))
+    delays = {int(k): spread * r / max(1, len(pieces) - 1) for r, k in enumerate(order)}
+    per = 0.55
+    total = spread + per + 0.05
+    M = 160  # room for the big, blurred letters
+    W2, H2 = w + 2 * M, h + 2 * M
+    frames = int(round(total * rate))
+    tmp = out.with_suffix("")
+    tmp.mkdir(exist_ok=True)
+    for f in range(frames):
+        t = f / rate
+        canvas = np.zeros((H2, W2, 4), np.float32)
+        for k, (a, b) in enumerate(pieces):
+            u = min(1.0, max(0.0, (t - delays[k]) / per))
+            if u <= 0:
+                continue
+            e = 1 - (1 - u) ** 3
+            strip = img[:, a:b].copy()
+            sc = 1 + 1.4 * (1 - e)
+            sig = 9 * (1 - e)
+            sw, sh = max(1, int((b - a) * sc)), max(1, int(h * sc))
+            st = cv2.resize(strip, (sw, sh), interpolation=cv2.INTER_LINEAR)
+            if sig > 0.4:
+                pm = st[..., :3] * (st[..., 3:4] / 255)
+                pm = cv2.GaussianBlur(pm, (0, 0), sig)
+                al = cv2.GaussianBlur(st[..., 3], (0, 0), sig)
+                st = np.dstack([pm / np.maximum(al[..., None] / 255, 1e-3), al])
+            st[..., 3] *= e
+            cx, cy = M + (a + b) / 2, M + h / 2
+            x0, y0 = int(cx - sw / 2), int(cy - sh / 2)
+            xa, ya = max(0, x0), max(0, y0)
+            xb, yb = min(W2, x0 + sw), min(H2, y0 + sh)
+            if xb <= xa or yb <= ya:
+                continue
+            src = st[ya - y0:yb - y0, xa - x0:xb - x0]
+            dst = canvas[ya:yb, xa:xb]
+            sa = src[..., 3:4] / 255
+            da = dst[..., 3:4] / 255
+            na = sa + da * (1 - sa)
+            dst[..., :3] = (src[..., :3] * sa + dst[..., :3] * da * (1 - sa)) / np.maximum(na, 1e-6)
+            dst[..., 3:4] = na * 255
+        Image.fromarray(canvas.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / f"{f:04d}.png")
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", fps, "-i", str(tmp / "%04d.png"), "-c:v", "libvpx-vp9",
+         "-pix_fmt", "yuva420p", "-b:v", "0", "-crf", "28", "-deadline", "realtime", "-cpu-used", "8", str(out)])
+    shutil.rmtree(tmp, ignore_errors=True)
+    return out, total
+
+
 def render_scene(tpl, tdir, scene, fields, work, idx):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
@@ -609,6 +713,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
         if s.get("type") == "divider":
             w, h = divider_png(s.get("width", 300), p, style_of(s))
         elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
+            if not (ROOT / "art" / s["src"]).exists():
+                continue  # a picture not added yet (e.g. the sehra for the groom's card)
             im = Image.open(ROOT / "art" / s["src"]).convert("RGBA")
             sc = s["size"] / im.height
             im = im.resize((max(1, int(im.width * sc)), s["size"]), Image.LANCZOS)
@@ -641,15 +747,26 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
            "-i", str(tdir / (scene.get("background_override") or tpl["background"]))]
     reveal = scene.get("reveal") or tpl.get("text_reveal", "rise")
-    inputs = []
+
+    def eff(s):  # the reveal a slot really gets ("letters" only works on lines of text)
+        r = s.get("reveal") or reveal
+        if r == "letters" and (s.get("type") not in (None, "text") or "_text" not in s):
+            return "blur"
+        if r == "ink" and s.get("type") != "image":
+            return "blur"
+        return r
+
     for p, w, h, s in pngs:
-        inputs.append(p)
-        if (s.get("reveal") or reveal) in ("blur", "swoosh"):  # a soft copy that dissolves into the sharp one
-            bp = p.with_name(p.stem + "_blur.png")
-            _soft_copy(p, bp, 9)
-            inputs.append(bp)
-    for p in inputs:
+        if eff(s) in ("letters", "ink"):
+            maker = letters_clip if eff(s) == "letters" else ink_clip
+            clip_path, _ = maker(p, p.with_suffix(".webm"), tpl["fps"], seed=hash(p.name) % 1000)
+            cmd += ["-c:v", "libvpx-vp9", "-i", str(clip_path)]
+            continue
         cmd += ["-loop", "1", "-framerate", tpl["fps"], "-t", f"{float(dur):.6f}", "-i", str(p)]
+        if eff(s) in ("blur", "swoosh") and not s.get("pop") and s.get("walk_from_x") is None:
+            bp = p.with_name(p.stem + "_blur.png")  # a soft copy that dissolves into the sharp one
+            _soft_copy(p, bp, 9)
+            cmd += ["-loop", "1", "-framerate", tpl["fps"], "-t", f"{float(dur):.6f}", "-i", str(bp)]
     for s in clips:  # VP9 with transparency needs its own decoder named
         cmd += ["-c:v", "libvpx-vp9", "-i", str(ROOT / "art" / s["src"])]
     fc = [f"[0:v]fps={tpl['fps']},setpts=PTS-STARTPTS,format=yuv420p[b0]"]
@@ -660,6 +777,29 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
         tout = float(dur - fo)
         x = int(round(s["x"] - w / 2))
         y = int(round(s["y"] + (0 if s.get("type") == "image" else dy) - h / 2))
+        if eff(s) in ("letters", "ink"):
+            yc = int(round(s["y"] + (0 if s.get("type") == "image" else dy)))
+            fc.append(f"[{i}:v]fps={tpl['fps']},format=rgba,setpts=PTS-STARTPTS,"
+                      f"tpad=start_duration={tin:.3f}:start_mode=add:color=black@0:stop_mode=clone:"
+                      f"stop_duration={float(dur):.3f},trim=duration={float(dur):.3f},"
+                      f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1[t{i}]")
+            fc.append(f"[b{n}][t{i}]overlay=x='{int(s['x'])}-w/2':y='{yc}-h/2'[b{n + 1}]")
+            n += 1
+            i += 1
+            continue
+        if s.get("pop"):  # flowers that pop up: grow from a corner with a little bounce
+            ax, ay = s["pop"]
+            d3 = float(s.get("pop_frames", 24) / fps)
+            u = f"min(1,max(0,(t-{tin:.3f})/{d3:.3f}))"
+            sc = f"(1-pow(1-{u},3)*1.0+0.07*sin(PI*{u}))"
+            px, py = s["x"] - w / 2 + ax * w, s["y"] - h / 2 + ay * h  # the corner it grows from
+            fc.append(f"[{i}:v]format=rgba,scale=w='max(2,trunc(iw*{sc}/2)*2)':h='max(2,trunc(ih*{sc}/2)*2)':"
+                      f"eval=frame,fade=t=in:st={tin:.3f}:d=0.25:alpha=1,"
+                      f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1[t{i}]")
+            fc.append(f"[b{n}][t{i}]overlay=x='{px:.0f}-w*{ax}':y='{py:.0f}-h*{ay}':eval=frame[b{n + 1}]")
+            n += 1
+            i += 1
+            continue
         if s.get("walk_from_x") is not None:
             x0 = int(round(s["walk_from_x"] - w / 2))
             wd = float(s.get("walk_frames", 150) / fps)
@@ -672,10 +812,10 @@ def render_scene(tpl, tdir, scene, fields, work, idx):
             n += 1
             i += 1
             continue
-        if (s.get("reveal") or reveal) in ("blur", "swoosh"):
+        if eff(s) in ("blur", "swoosh"):
             d2 = d * 1.4
             xs = str(x)
-            if (s.get("reveal") or reveal) == "swoosh":  # glides in from the left and slows down as it lands
+            if eff(s) == "swoosh":  # glides in from the left and slows down as it lands
                 u = f"min(1,max(0,(t-{tin:.3f})/{d2:.3f}))"
                 side = -1 if (i // 2) % 2 == 0 else 1  # lines alternate: from the left, from the right
                 xs = f"'{x}+({side * 320})*pow(1-{u},3)'"
@@ -720,8 +860,10 @@ def event_scene(scene, title):
         if re.search(pattern, title or "", re.I):
             if isinstance(bg, dict):  # {"background": ..., "look": {...}, "slots": [...], "bg_from": n}
                 out = {**scene, "background_override": bg["background"], "look": bg.get("look")}
+                if bg.get("no_pop"):  # a page with its own painted flowers: no popping flowers on top
+                    out["slots"] = [x for x in scene["slots"] if not x.get("pop")]
                 if bg.get("slots"):
-                    out["slots"] = scene["slots"] + bg["slots"]
+                    out["slots"] = out.get("slots", scene["slots"]) + bg["slots"]
                 if "bg_from" in bg:
                     out["bg_from"] = bg["bg_from"]
                 return out

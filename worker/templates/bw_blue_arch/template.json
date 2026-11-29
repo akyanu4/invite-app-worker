@@ -292,6 +292,16 @@
           "y": 1290,
           "in": 62,
           "dur": 28
+        },
+        {
+          "type": "image",
+          "src": "illustrations/groom_sehra.png",
+          "size": 640,
+          "x": 540,
+          "y": 470,
+          "in": 0,
+          "dur": 30,
+          "reveal": "ink"
         }
       ]
     },
@@ -358,6 +368,16 @@
           "y": 1190,
           "in": 58,
           "dur": 28
+        },
+        {
+          "type": "image",
+          "src": "illustrations/bride_mehndi.png",
+          "size": 640,
+          "x": 540,
+          "y": 470,
+          "in": 0,
+          "dur": 30,
+          "reveal": "ink"
         }
       ]
     },
@@ -600,7 +620,7 @@
       128
     ]
   },
-  "text_reveal": "swoosh",
+  "text_reveal": "letters",
   "max_text_width": 700,
   "text_dy": 0,
   "font_set": {
