@@ -29,7 +29,7 @@ D = {
     'il_blush_florals': ('Blush Florals', 40, 620, INK, None, 'romantic', ['Light', 'Floral'],
                          'Watercolour peonies and roses on soft ivory with gold sparkles.'),
     'il_mehndi_canopy': ('Mehndi Canopy', -40, 640, INK_MEHNDI, None, 'festive', ['Mehndi', 'Colourful'],
-                         'Green drapes, marigold and motia garlands and floor cushions.'),
+                         'Emerald Mughal drapes with white motia (jasmine) strings and floor cushions.'),
     'il_manjha_drapes': ('Manjha Drapes', 0, 600, INK_MANJHA, None, 'festive', ['Haldi', 'Colourful'],
                          'Yellow drapes, marigold strings and brass urns for Manjha or Ubtan.'),
     'il_baraat_entrance': ('Baraat Entrance', -60, 560, GOLD, ('couple_red', 300), 'festive', ['Baraat', 'Dark'],
@@ -52,6 +52,12 @@ D = {
                           'The groom in a navy suit and the bride in blush under fairy lights.'),
     'il_royal_doors': ('Royal Doors', 0, 640, INK, None, 'romantic', ['Nikah', 'Light'],
                        'Carved golden doors open and the camera moves through into a marble garden.'),
+    'il_baraat_dance': ('Baraat Dance', -470, 760, GOLD, None, 'festive', ['Baraat', 'Dark'],
+                        'The groom on a white horse with the dhol and the baraat dancing through a lit street.'),
+    'il_baraat_fireworks': ('Baraat Fireworks', -540, 760, GOLD, None, 'festive', ['Baraat', 'Dark'],
+                            'Fireworks over a flower-lit venue gate and guests with sparklers.'),
+    'il_dholak_geet': ('Dholak Geet', -460, 760, INK, None, 'festive', ['Sangeet', 'Light', 'Family'],
+                       'Women singing with the dholak around the bride, under lanterns and fairy lights.'),
 }
 
 
@@ -134,8 +140,8 @@ def events(nikah='il_mughal_courtyard', valima=None, baraat=None, first=None):
     d = {
         r'mehndi|mehendi|henna': card('il_mehndi_canopy'),
         r'haldi|ubtan|manjha|manja': card('il_manjha_drapes'),
-        r'sangeet|sangit|dholki': card('il_dholki_night'),
-        r'baraat|barat|shaadi|shadi|wedding': baraat or card('il_baraat_entrance', None, [walking('couple_red', 640, -420, 540, 60)]),
+        r'sangeet|sangit|dholki|dholak|geet': card('il_dholak_geet'),
+        r'baraat|barat|shaadi|shadi|wedding': baraat or card('il_baraat_dance'),
         r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('il_rukhsati_doli'),
         r'valima|walima|reception|dawat': valima or card('il_valima_hall', None, [walking_clip(620, 50)]),
         r'nikah|nikkah|nikha|nikaah': card(nikah),
@@ -203,16 +209,15 @@ make_story('il_story_moonlit', 'Moonlit Night Story', -23, 'il_moonlit_arch', 'g
             'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
            events(nikah='il_moonlit_arch'))
 
-# 4. Baraat Story: the couple in red, festive drums, the red carpet entrance up front
+# 4. Baraat Story: dancing with the dhol, the groom on his horse, fireworks and sparklers
 make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entrance', 'festive',
-           'A festive story led by the Baraat: the couple in red on the red carpet, doors opening, '
-           'and a painting for every event from Mehndi to Valima.',
+           'A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the '
+           'dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima.',
            {'bismillah': card('il_floral_arch', 60), 'invite': card('il_royal_doors', 0),
-            'groom': card('il_mughal_courtyard', 300), 'bride': card('il_rose_courtyard', 500),
-            'save': card('il_blush_florals', 700),
-            'closing': card('il_valima_hall', 300, [walking_clip(600, 30)])},
-           events(baraat=card('il_baraat_entrance', None, [walking('couple_red', 640, 1500, 540, 60)])))
-
+            'groom': card('il_baraat_dance', 200), 'bride': card('il_rose_courtyard', 500),
+            'save': card('il_baraat_fireworks', 300),
+            'closing': card('il_baraat_fireworks', 700, [standing('baraat_dancers', 720)], -580)},
+           events(baraat=card('il_baraat_dance', 400)))
 
 # The same groom and bride all through a story. Two looks exist in the pictures so far:
 #  bearded groom (navy sherwani / navy suit) and a bride with long wavy black hair: valima_hugs, couple_chairs,

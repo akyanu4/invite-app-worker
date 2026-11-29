@@ -665,34 +665,42 @@
             }
           }
         },
-        "sangeet|sangit|dholki": {
-          "background": "../il_dholki_night/background.mp4",
+        "sangeet|sangit|dholki|dholak|geet": {
+          "background": "../il_dholak_geet/background.mp4",
           "look": {
-            "text_dy": -100,
-            "max_text_width": 640,
-            "ink_colors": null
+            "text_dy": -460,
+            "max_text_width": 760,
+            "ink_colors": {
+              "script": [
+                126,
+                30,
+                52
+              ],
+              "caps": [
+                104,
+                74,
+                32
+              ],
+              "serif": [
+                88,
+                58,
+                42
+              ],
+              "art": [
+                150,
+                108,
+                40
+              ]
+            }
           }
         },
         "baraat|barat|shaadi|shadi|wedding": {
-          "background": "../il_baraat_entrance/background.mp4",
+          "background": "../il_baraat_dance/background.mp4",
           "look": {
-            "text_dy": -60,
-            "max_text_width": 560,
+            "text_dy": -470,
+            "max_text_width": 760,
             "ink_colors": null
-          },
-          "slots": [
-            {
-              "type": "image",
-              "src": "illustrations/couple_red.png",
-              "size": 640,
-              "x": 540,
-              "y": 1580,
-              "in": 60,
-              "dur": 20,
-              "walk_from_x": -420,
-              "walk_frames": 150
-            }
-          ]
+          }
         },
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../il_rukhsati_doli/background.mp4",

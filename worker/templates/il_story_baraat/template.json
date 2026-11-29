@@ -1,7 +1,7 @@
 {
   "name": "il_story_baraat",
   "title": "Baraat Celebration Story",
-  "description": "A festive story led by the Baraat: the couple in red on the red carpet, doors opening, and a painting for every event from Mehndi to Valima.",
+  "description": "A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima.",
   "order": -24,
   "preview_scene": "event",
   "preview_at": 0.8,
@@ -361,34 +361,13 @@
           "dur": 28
         }
       ],
-      "background_override": "../il_mughal_courtyard/background.mp4",
+      "background_override": "../il_baraat_dance/background.mp4",
       "look": {
-        "text_dy": 165,
-        "max_text_width": 700,
-        "ink_colors": {
-          "script": [
-            126,
-            30,
-            52
-          ],
-          "caps": [
-            104,
-            74,
-            32
-          ],
-          "serif": [
-            88,
-            58,
-            42
-          ],
-          "art": [
-            150,
-            108,
-            40
-          ]
-        }
+        "text_dy": -470,
+        "max_text_width": 760,
+        "ink_colors": null
       },
-      "bg_from": 300
+      "bg_from": 200
     },
     {
       "id": "bride",
@@ -620,34 +599,43 @@
             }
           }
         },
-        "sangeet|sangit|dholki": {
-          "background": "../il_dholki_night/background.mp4",
+        "sangeet|sangit|dholki|dholak|geet": {
+          "background": "../il_dholak_geet/background.mp4",
           "look": {
-            "text_dy": -100,
-            "max_text_width": 640,
-            "ink_colors": null
+            "text_dy": -460,
+            "max_text_width": 760,
+            "ink_colors": {
+              "script": [
+                126,
+                30,
+                52
+              ],
+              "caps": [
+                104,
+                74,
+                32
+              ],
+              "serif": [
+                88,
+                58,
+                42
+              ],
+              "art": [
+                150,
+                108,
+                40
+              ]
+            }
           }
         },
         "baraat|barat|shaadi|shadi|wedding": {
-          "background": "../il_baraat_entrance/background.mp4",
+          "background": "../il_baraat_dance/background.mp4",
           "look": {
-            "text_dy": -60,
-            "max_text_width": 560,
+            "text_dy": -470,
+            "max_text_width": 760,
             "ink_colors": null
           },
-          "slots": [
-            {
-              "type": "image",
-              "src": "illustrations/couple_red.png",
-              "size": 640,
-              "x": 540,
-              "y": 1580,
-              "in": 60,
-              "dur": 20,
-              "walk_from_x": 1500,
-              "walk_frames": 150
-            }
-          ]
+          "bg_from": 400
         },
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../il_rukhsati_doli/background.mp4",
@@ -803,40 +791,19 @@
           "dur": 26
         }
       ],
-      "background_override": "../il_blush_florals/background.mp4",
+      "background_override": "../il_baraat_fireworks/background.mp4",
       "look": {
-        "text_dy": 40,
-        "max_text_width": 620,
-        "ink_colors": {
-          "script": [
-            126,
-            30,
-            52
-          ],
-          "caps": [
-            104,
-            74,
-            32
-          ],
-          "serif": [
-            88,
-            58,
-            42
-          ],
-          "art": [
-            150,
-            108,
-            40
-          ]
-        }
+        "text_dy": -540,
+        "max_text_width": 760,
+        "ink_colors": null
       },
-      "bg_from": 700
+      "bg_from": 300
     },
     {
       "id": "closing",
       "start_frame": 0,
       "end_frame": 270,
-      "bg_from": 300,
+      "bg_from": 700,
       "transition_in": "fade",
       "skip_if_empty": [
         "closing_line",
@@ -894,40 +861,21 @@
           "reveal": "blur"
         },
         {
-          "type": "clip",
-          "src": "clips/couple_walk.webm",
-          "size": 600,
+          "type": "image",
+          "src": "illustrations/baraat_dancers.png",
+          "size": 720,
           "x": 540,
-          "y": 1630,
-          "in": 30
+          "y": 1560,
+          "in": 4,
+          "dur": 30,
+          "reveal": "blur"
         }
       ],
-      "background_override": "../il_valima_hall/background.mp4",
+      "background_override": "../il_baraat_fireworks/background.mp4",
       "look": {
-        "text_dy": -30,
-        "max_text_width": 520,
-        "ink_colors": {
-          "script": [
-            126,
-            30,
-            52
-          ],
-          "caps": [
-            104,
-            74,
-            32
-          ],
-          "serif": [
-            88,
-            58,
-            42
-          ],
-          "art": [
-            150,
-            108,
-            40
-          ]
-        }
+        "text_dy": -580,
+        "max_text_width": 760,
+        "ink_colors": null
       }
     }
   ],
