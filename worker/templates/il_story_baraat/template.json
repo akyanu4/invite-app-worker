@@ -902,17 +902,15 @@
     "Illustrated",
     "Story"
   ],
-  "music_id": "festive",
+  "music_id": "guitar",
   "ink_colors": null,
   "text_reveal": "blur",
   "max_text_width": 560,
   "text_dy": -60,
   "preview_events": [
-    "Mehndi",
-    "Manjha",
-    "Dholki Night",
-    "Nikah Ceremony",
     "Baraat",
+    "Dholak Geet",
+    "Nikah Ceremony",
     "Valima Reception"
   ]
 }

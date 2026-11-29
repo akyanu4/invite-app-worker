@@ -939,7 +939,7 @@
     "Illustrated",
     "Story"
   ],
-  "music_id": "festive",
+  "music_id": "guitar",
   "ink_colors": {
     "script": [
       126,
@@ -967,10 +967,8 @@
   "text_dy": -380,
   "preview_events": [
     "Mehndi",
-    "Manjha",
-    "Dholki Night",
-    "Nikah Ceremony",
-    "Baraat",
-    "Valima Reception"
+    "Haldi",
+    "Dholak Geet",
+    "Nikah Ceremony"
   ]
 }

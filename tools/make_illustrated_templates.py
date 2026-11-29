@@ -61,6 +61,11 @@ D = {
 }
 
 
+# the soft acoustic and acoustic guitar tracks are the default for every marriage design (the older synth
+# tracks stay in the list for anyone who picks them)
+BETTER_MUSIC = {'romantic': 'acoustic', 'royal': 'acoustic', 'festive': 'guitar', 'party': 'guitar'}
+
+
 def look(name):
     t = D[name]
     return {'text_dy': t[1], 'max_text_width': t[2], 'ink_colors': t[3]}
@@ -91,6 +96,7 @@ def couple_scene(sc, pic, top):
 
 for name, (title, dy, width, ink, couple, music, tags, about) in D.items():
     t = copy.deepcopy(base)
+    music = BETTER_MUSIC.get(music, music)
     t.update(name=name, title=title, description=about, tags=tags + ['Illustrated'], music_id=music,
              category='marriage', order=-20 + list(D).index(name), text_dy=dy, max_text_width=width,
              background='background.mp4')
@@ -154,13 +160,13 @@ EVENTS_SHOWN = ['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 
 STORY_TAGS = ['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati', 'Illustrated', 'Story']
 
 
-def make_story(name, title, order, couple_design, music, about, per_card, ev):
+def make_story(name, title, order, couple_design, music, about, per_card, ev, preview=None):
     """A story design: a different painting for every card and every event, so the video tells the whole story.
     The couple card keeps couple_design's painting with its couple standing."""
     story = json.loads((ROOT / couple_design / 'template.json').read_text(encoding='utf-8'))
     story.update(name=name, title=title, order=order, description=about, tags=STORY_TAGS,
                  background=f'../{couple_design}/background.mp4', music_id=music, preview_scene='event',
-                 preview_events=EVENTS_SHOWN)
+                 preview_events=preview or EVENTS_SHOWN)  # the first event is the design's picture in the list
     for sc in story['scenes']:
         c = per_card.get(sc['id'])
         if c:
@@ -181,24 +187,26 @@ def make_story(name, title, order, couple_design, music, about, per_card, ev):
 
 
 # 1. Illustrated Wedding Story: palace doors, mosque arch, rose courtyard, the couple walks out at the end
-make_story('il_wedding_story', 'Illustrated Wedding Story', -21, 'il_mughal_courtyard', 'royal',
+make_story('il_wedding_story', 'Illustrated Wedding Story', -21, 'il_mughal_courtyard', 'acoustic',
            'The whole story in paintings: a different scene for every card, the doors open to welcome guests, '
            'and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing.',
            {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
             'groom': card('il_moonlit_arch', 300), 'bride': card('il_rose_courtyard', 500),
             'save': card('il_blush_florals', 700),
             'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
-           events())
+           events(),
+           preview=['Nikah Ceremony', 'Mehndi', 'Baraat', 'Rukhsati', 'Valima Reception'])
 
 # 2. Garden Story: soft roses and florals all the way, couple in mint and black
-make_story('il_story_garden', 'Rose Garden Story', -22, 'il_rose_courtyard', 'romantic',
+make_story('il_story_garden', 'Rose Garden Story', -22, 'il_rose_courtyard', 'acoustic',
            'A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, '
            'and the couple walks out of a doorway at the end.',
            {'bismillah': card('il_ivory_frame', 60), 'invite': card('il_floral_arch', 200),
             'groom': card('il_moonlit_arch', 400), 'bride': card('il_blush_florals', 300),
             'save': card('il_ivory_frame', 600),
             'closing': card('il_floral_arch', 800, [walking_clip(600, 30)])},
-           events(nikah='il_moonlit_arch'))
+           events(nikah='il_moonlit_arch'),
+           preview=['Rukhsati', 'Nikah Ceremony', 'Mehndi', 'Valima Reception'])
 
 # 3. Moonlit Night Story: lanterns and the mosque under the moon, palace doors, couple in ivory
 make_story('il_story_moonlit', 'Moonlit Night Story', -23, 'il_moonlit_arch', 'guitar',
@@ -207,17 +215,19 @@ make_story('il_story_moonlit', 'Moonlit Night Story', -23, 'il_moonlit_arch', 'g
             'groom': card('il_mughal_courtyard', 300), 'bride': card('il_ivory_frame', 500),
             'save': card('il_floral_arch', 700),
             'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
-           events(nikah='il_moonlit_arch'))
+           events(nikah='il_moonlit_arch'),
+           preview=['Nikah Ceremony', 'Baraat', 'Rukhsati', 'Valima Reception'])
 
 # 4. Baraat Story: dancing with the dhol, the groom on his horse, fireworks and sparklers
-make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entrance', 'festive',
+make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entrance', 'guitar',
            'A festive story led by the Baraat: the couple in red on the red carpet, the groom on his horse with the '
            'dhol and dancers, fireworks over the gate, and a painting for every event from Mehndi to Valima.',
            {'bismillah': card('il_floral_arch', 60), 'invite': card('il_royal_doors', 0),
             'groom': card('il_baraat_dance', 200), 'bride': card('il_rose_courtyard', 500),
             'save': card('il_baraat_fireworks', 300),
             'closing': card('il_baraat_fireworks', 700, [standing('baraat_dancers', 720)], -580)},
-           events(baraat=card('il_baraat_dance', 400)))
+           events(baraat=card('il_baraat_dance', 400)),
+           preview=['Baraat', 'Dholak Geet', 'Nikah Ceremony', 'Valima Reception'])
 
 # The same groom and bride all through a story. Two looks exist in the pictures so far:
 #  bearded groom (navy sherwani / navy suit) and a bride with long wavy black hair: valima_hugs, couple_chairs,
@@ -238,7 +248,7 @@ CLEAN_EVENTS = {
 }
 
 # 5. Family Story: the bearded groom and his family in every scene
-make_story('il_story_family', 'Family Story', -25, 'il_blush_florals', 'royal',
+make_story('il_story_family', 'Family Story', -25, 'il_blush_florals', 'acoustic',
            'A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, '
            'haldi with the bride, hugs at the Valima and everyone together on stage at the end.',
            {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
@@ -247,16 +257,82 @@ make_story('il_story_family', 'Family Story', -25, 'il_blush_florals', 'royal',
             'bride': card('il_haldi_family', 300),
             'save': card('il_reception_suit', 500),
             'closing': card('il_blush_florals', 700, [standing('stage_family', 800)], -330)},
-           events(first=BEARD_EVENTS))
+           events(first=BEARD_EVENTS),
+           preview=['Valima', 'Nikah Ceremony', 'Haldi', 'Reception'])
 
 # 6. Mehndi & Haldi Story: the clean-shaven groom throughout
-make_story('il_story_mehndi', 'Mehndi & Haldi Story', -26, 'il_mehndi_sofa', 'festive',
+make_story('il_story_mehndi', 'Mehndi & Haldi Story', -26, 'il_mehndi_sofa', 'guitar',
            'A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with '
            'the elders and the couple on stage at the Valima.',
            {'bismillah': card('il_mehndi_canopy', 40), 'invite': card('il_manjha_drapes', 100),
             'groom': card('il_nikah_family', 300), 'bride': card('il_haldi_family', 100),
             'save': card('il_couple_chairs', 400),
             'closing': card('il_floral_arch', 800, [walking_clip(600, 30)])},
-           events(first=CLEAN_EVENTS))
+           events(first=CLEAN_EVENTS),
+           preview=['Mehndi', 'Haldi', 'Dholak Geet', 'Nikah Ceremony'])
 
-print('wrote', len(D) + 6, 'designs')
+
+# ---- Sketch stories: the same scenes drawn in pencil (tools/make_sketch.py -> worker/templates/sk_*/background.mp4)
+def sk(n, bg_from=None, slots=None, dy=None):
+    """A card on the pencil-sketch version of painting n, with dark sepia text."""
+    d = card(n, bg_from, slots, dy)
+    d['background'] = f'../sk_{n[3:]}/background.mp4'
+    d['look']['ink_colors'] = INK
+    return d
+
+
+def sk_standing(pic, height):
+    return standing('sk_' + pic, height)
+
+
+SK_EVENTS = {
+    r'mehndi|mehendi|henna': sk('il_mehndi_canopy'),
+    r'haldi|ubtan|manjha|manja': sk('il_manjha_drapes'),
+    r'sangeet|sangit|dholki|dholak|geet': sk('il_dholak_geet'),
+    r'baraat|barat|shaadi|shadi|wedding': sk('il_baraat_dance', 400),
+    r'rukhsati|ruksati|rukhsat|vidaai|bidaai': sk('il_rukhsati_doli'),
+    r'reception': sk('il_couple_chairs'),
+    r'valima|walima|dawat': sk('il_valima_hall'),
+    r'nikah|nikkah|nikha|nikaah': sk('il_nikah_family'),
+}
+
+
+def make_sketch_story(name, title, order, couple, music, about, per_card, ev, preview=None):
+    make_story(name, title, order, 'il_blush_florals', music, about, per_card, ev, preview)
+    t = json.loads((ROOT / name / 'template.json').read_text(encoding='utf-8'))
+    t['tags'] = STORY_TAGS + ['Sketch']
+    t['background'] = '../sk_blush_florals/background.mp4'
+    t['ink_colors'] = INK
+    out = ROOT / name / 'template.json'
+    out.write_text(json.dumps(t, indent=2, ensure_ascii=False), encoding='utf-8')
+
+
+# 7. Sketch Wedding Story: the classic story in pencil, clean-shaven groom
+make_sketch_story('sk_story_classic', 'Pencil Sketch Story', -27, None, 'acoustic',
+                  'The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with '
+                  'the elders, the baraat with the dhol and the doli, with a soft touch of colour.',
+                  {'bismillah': sk('il_floral_arch', 40), 'invite': sk('il_ivory_frame', 100),
+                   'couple': sk('il_mughal_courtyard', 200, [sk_standing('couple_nikah', 700)], -360),
+                   'groom': sk('il_moonlit_arch', 300), 'bride': sk('il_rose_courtyard', 500),
+                   'save': sk('il_blush_florals', 700), 'closing': sk('il_mughal_courtyard', 900)},
+                  SK_EVENTS,
+           preview=['Nikah Ceremony', 'Baraat', 'Rukhsati', 'Mehndi'])
+
+# 8. Sketch Family Story: the bearded groom with his family, all in pencil
+make_sketch_story('sk_story_family', 'Sketch Family Story', -28, None, 'guitar',
+                  'Pencil sketches of the families: the couple on their chairs, the elders at the nikah, haldi with '
+                  'the bride, hugs at the Valima, dancers at the baraat and everyone together at the end.',
+                  {'bismillah': sk('il_floral_arch', 40), 'invite': sk('il_ivory_frame', 100),
+                   'couple': sk('il_rose_courtyard', 100, [sk_standing('couple_chairs', 700)], -360),
+                   'groom': sk('il_ivory_frame', 200, [sk_standing('nikah_family', 620)], -380),
+                   'bride': sk('il_haldi_family', 300), 'save': sk('il_reception_suit', 500),
+                   'closing': sk('il_blush_florals', 700, [sk_standing('stage_family', 800)], -330)},
+                  {**{r'nikah|nikkah|nikha|nikaah': sk('il_ivory_frame', None, [sk_standing('nikah_family', 620)], -380),
+                      r'haldi|ubtan|manjha|manja': sk('il_haldi_family'),
+                      r'reception': sk('il_reception_suit'),
+                      r'valima|walima|dawat': sk('il_valima_hall', None, [sk_standing('valima_hugs', 760)], -330),
+                      r'baraat|barat|shaadi|shadi|wedding': sk('il_baraat_fireworks', 300, [sk_standing('baraat_dancers', 700)], -580)},
+                   **{k: v for k, v in SK_EVENTS.items() if not any(w in k for w in ('nikah', 'haldi', 'reception', 'valima', 'baraat'))}},
+           preview=['Valima', 'Baraat', 'Haldi', 'Nikah Ceremony'])
+
+print('wrote', len(D) + 8, 'designs')

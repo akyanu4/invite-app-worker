@@ -962,7 +962,7 @@
     "Illustrated",
     "Story"
   ],
-  "music_id": "romantic",
+  "music_id": "acoustic",
   "ink_colors": {
     "script": [
       126,
@@ -989,11 +989,9 @@
   "max_text_width": 700,
   "text_dy": 80,
   "preview_events": [
-    "Mehndi",
-    "Manjha",
-    "Dholki Night",
+    "Rukhsati",
     "Nikah Ceremony",
-    "Baraat",
+    "Mehndi",
     "Valima Reception"
   ]
 }

@@ -989,11 +989,9 @@
   "max_text_width": 700,
   "text_dy": 100,
   "preview_events": [
-    "Mehndi",
-    "Manjha",
-    "Dholki Night",
     "Nikah Ceremony",
     "Baraat",
+    "Rukhsati",
     "Valima Reception"
   ]
 }
