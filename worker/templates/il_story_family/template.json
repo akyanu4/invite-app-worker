@@ -1,14 +1,14 @@
 {
   "name": "il_story_family",
   "title": "Family Story",
-  "description": "A story with the families in it: the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end.",
+  "description": "A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, haldi with the bride, hugs at the Valima and everyone together on stage at the end.",
   "order": -25,
   "preview_scene": "event",
   "preview_at": 0.8,
   "width": 1080,
   "height": 1920,
   "fps": "30000/1001",
-  "background": "../il_couple_chairs/background.mp4",
+  "background": "../il_blush_florals/background.mp4",
   "fonts": {
     "script": "GreatVibes-Regular.ttf",
     "caps": "Cinzel-VF.ttf",
@@ -270,8 +270,46 @@
           "y": 1262,
           "in": 74,
           "dur": 24
+        },
+        {
+          "type": "image",
+          "src": "illustrations/couple_chairs.png",
+          "size": 700,
+          "x": 540,
+          "y": 1570,
+          "in": 4,
+          "dur": 30,
+          "reveal": "blur"
         }
-      ]
+      ],
+      "background_override": "../il_rose_courtyard/background.mp4",
+      "look": {
+        "text_dy": -360,
+        "max_text_width": 700,
+        "ink_colors": {
+          "script": [
+            126,
+            30,
+            52
+          ],
+          "caps": [
+            104,
+            74,
+            32
+          ],
+          "serif": [
+            88,
+            58,
+            42
+          ],
+          "art": [
+            150,
+            108,
+            40
+          ]
+        }
+      },
+      "bg_from": 100
     },
     {
       "id": "groom",
@@ -346,12 +384,22 @@
           "y": 1290,
           "in": 62,
           "dur": 28
+        },
+        {
+          "type": "image",
+          "src": "illustrations/nikah_family.png",
+          "size": 620,
+          "x": 540,
+          "y": 1610,
+          "in": 4,
+          "dur": 30,
+          "reveal": "blur"
         }
       ],
-      "background_override": "../il_nikah_family/background.mp4",
+      "background_override": "../il_ivory_frame/background.mp4",
       "look": {
-        "text_dy": -520,
-        "max_text_width": 760,
+        "text_dy": -380,
+        "max_text_width": 640,
         "ink_colors": {
           "script": [
             126,
@@ -578,8 +626,8 @@
             }
           }
         },
-        "mehndi|mehendi|henna": {
-          "background": "../il_mehndi_sofa/background.mp4",
+        "nikah|nikkah|nikha|nikaah": {
+          "background": "../il_ivory_frame/background.mp4",
           "look": {
             "text_dy": -380,
             "max_text_width": 640,
@@ -605,7 +653,19 @@
                 40
               ]
             }
-          }
+          },
+          "slots": [
+            {
+              "type": "image",
+              "src": "illustrations/nikah_family.png",
+              "size": 620,
+              "x": 540,
+              "y": 1610,
+              "in": 4,
+              "dur": 30,
+              "reveal": "blur"
+            }
+          ]
         },
         "reception": {
           "background": "../il_reception_suit/background.mp4",
@@ -676,6 +736,35 @@
               "reveal": "blur"
             }
           ]
+        },
+        "mehndi|mehendi|henna": {
+          "background": "../il_mehndi_canopy/background.mp4",
+          "look": {
+            "text_dy": -40,
+            "max_text_width": 640,
+            "ink_colors": {
+              "script": [
+                104,
+                22,
+                44
+              ],
+              "caps": [
+                44,
+                64,
+                30
+              ],
+              "serif": [
+                40,
+                56,
+                28
+              ],
+              "art": [
+                120,
+                84,
+                24
+              ]
+            }
+          }
         },
         "sangeet|sangit|dholki": {
           "background": "../il_dholki_night/background.mp4",
@@ -773,35 +862,6 @@
               "in": 50
             }
           ]
-        },
-        "nikah|nikkah|nikha|nikaah": {
-          "background": "../il_nikah_family/background.mp4",
-          "look": {
-            "text_dy": -520,
-            "max_text_width": 760,
-            "ink_colors": {
-              "script": [
-                126,
-                30,
-                52
-              ],
-              "caps": [
-                104,
-                74,
-                32
-              ],
-              "serif": [
-                88,
-                58,
-                42
-              ],
-              "art": [
-                150,
-                108,
-                40
-              ]
-            }
-          }
         }
       }
     },
@@ -860,10 +920,10 @@
           "dur": 26
         }
       ],
-      "background_override": "../il_mehndi_sofa/background.mp4",
+      "background_override": "../il_reception_suit/background.mp4",
       "look": {
-        "text_dy": -380,
-        "max_text_width": 640,
+        "text_dy": -420,
+        "max_text_width": 760,
         "ink_colors": {
           "script": [
             126,
@@ -1037,8 +1097,8 @@
     ]
   },
   "text_reveal": "blur",
-  "max_text_width": 760,
-  "text_dy": -520,
+  "max_text_width": 620,
+  "text_dy": 40,
   "preview_events": [
     "Mehndi",
     "Manjha",

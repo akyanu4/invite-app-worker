@@ -214,32 +214,44 @@ make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entran
            events(baraat=card('il_baraat_entrance', None, [walking('couple_red', 640, 1500, 540, 60)])))
 
 
-# family scenes: the groom's family at the nikah, haldi with the bride's family, hugs at the valima, reception
-FAMILY_EVENTS = {
+# The same groom and bride all through a story. Two looks exist in the pictures so far:
+#  bearded groom (navy sherwani / navy suit) and a bride with long wavy black hair: valima_hugs, couple_chairs,
+#    nikah_family, stage_family cut-outs and the Reception Evening painting;
+#  clean-shaven groom: couple_nikah/valima/red cut-outs, the walking clip and the Nikah-with-Family,
+#    Couple-on-Stage and Mehndi-Sofa paintings.
+BEARD_EVENTS = {
     r'haldi|ubtan|manjha|manja': card('il_haldi_family'),
-    r'mehndi|mehendi|henna': card('il_mehndi_sofa'),
+    r'nikah|nikkah|nikha|nikaah': card('il_ivory_frame', None, [standing('nikah_family', 620)], -380),
     r'reception': card('il_reception_suit'),
     r'valima|walima|dawat': card('il_valima_hall', None, [standing('valima_hugs', 760)], -330),
 }
+CLEAN_EVENTS = {
+    r'haldi|ubtan|manjha|manja': card('il_haldi_family'),
+    r'mehndi|mehendi|henna': card('il_mehndi_sofa'),
+    r'nikah|nikkah|nikha|nikaah': card('il_nikah_family'),
+    r'valima|walima|reception|dawat': card('il_couple_chairs'),
+}
 
-# 5. Family Story: the families in every scene
-make_story('il_story_family', 'Family Story', -25, 'il_couple_chairs', 'royal',
-           'A story with the families in it: the groom with his elders at the nikah, haldi with the bride, '
-           'hugs at the Valima and everyone together on stage at the end.',
+# 5. Family Story: the bearded groom and his family in every scene
+make_story('il_story_family', 'Family Story', -25, 'il_blush_florals', 'royal',
+           'A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, '
+           'haldi with the bride, hugs at the Valima and everyone together on stage at the end.',
            {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
-            'groom': card('il_nikah_family', 200), 'bride': card('il_haldi_family', 300),
-            'save': card('il_mehndi_sofa', 500),
+            'couple': card('il_rose_courtyard', 100, [standing('couple_chairs', 700)], -360),
+            'groom': card('il_ivory_frame', 200, [standing('nikah_family', 620)], -380),
+            'bride': card('il_haldi_family', 300),
+            'save': card('il_reception_suit', 500),
             'closing': card('il_blush_florals', 700, [standing('stage_family', 800)], -330)},
-           events(nikah='il_nikah_family', first=FAMILY_EVENTS))
+           events(first=BEARD_EVENTS))
 
-# 6. Mehndi & Haldi Story: colour and family up front, the couple on the mehndi sofa
+# 6. Mehndi & Haldi Story: the clean-shaven groom throughout
 make_story('il_story_mehndi', 'Mehndi & Haldi Story', -26, 'il_mehndi_sofa', 'festive',
            'A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with '
-           'the elders, and the reception in a suit.',
+           'the elders and the couple on stage at the Valima.',
            {'bismillah': card('il_mehndi_canopy', 40), 'invite': card('il_manjha_drapes', 100),
             'groom': card('il_nikah_family', 300), 'bride': card('il_haldi_family', 100),
             'save': card('il_couple_chairs', 400),
-            'closing': card('il_reception_suit', 700)},
-           events(nikah='il_nikah_family', first=FAMILY_EVENTS))
+            'closing': card('il_floral_arch', 800, [walking_clip(600, 30)])},
+           events(first=CLEAN_EVENTS))
 
 print('wrote', len(D) + 6, 'designs')

@@ -1,7 +1,7 @@
 {
   "name": "il_story_mehndi",
   "title": "Mehndi & Haldi Story",
-  "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders, and the reception in a suit.",
+  "description": "A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with the elders and the couple on stage at the Valima.",
   "order": -26,
   "preview_scene": "event",
   "preview_at": 0.8,
@@ -607,10 +607,10 @@
             }
           }
         },
-        "reception": {
-          "background": "../il_reception_suit/background.mp4",
+        "nikah|nikkah|nikha|nikaah": {
+          "background": "../il_nikah_family/background.mp4",
           "look": {
-            "text_dy": -420,
+            "text_dy": -520,
             "max_text_width": 760,
             "ink_colors": {
               "script": [
@@ -636,11 +636,11 @@
             }
           }
         },
-        "valima|walima|dawat": {
-          "background": "../il_valima_hall/background.mp4",
+        "valima|walima|reception|dawat": {
+          "background": "../il_couple_chairs/background.mp4",
           "look": {
-            "text_dy": -330,
-            "max_text_width": 520,
+            "text_dy": -520,
+            "max_text_width": 760,
             "ink_colors": {
               "script": [
                 126,
@@ -663,19 +663,7 @@
                 40
               ]
             }
-          },
-          "slots": [
-            {
-              "type": "image",
-              "src": "illustrations/valima_hugs.png",
-              "size": 760,
-              "x": 540,
-              "y": 1540,
-              "in": 4,
-              "dur": 30,
-              "reveal": "blur"
-            }
-          ]
+          }
         },
         "sangeet|sangit|dholki": {
           "background": "../il_dholki_night/background.mp4",
@@ -710,74 +698,6 @@
           "background": "../il_rukhsati_doli/background.mp4",
           "look": {
             "text_dy": -300,
-            "max_text_width": 760,
-            "ink_colors": {
-              "script": [
-                126,
-                30,
-                52
-              ],
-              "caps": [
-                104,
-                74,
-                32
-              ],
-              "serif": [
-                88,
-                58,
-                42
-              ],
-              "art": [
-                150,
-                108,
-                40
-              ]
-            }
-          }
-        },
-        "valima|walima|reception|dawat": {
-          "background": "../il_valima_hall/background.mp4",
-          "look": {
-            "text_dy": -30,
-            "max_text_width": 520,
-            "ink_colors": {
-              "script": [
-                126,
-                30,
-                52
-              ],
-              "caps": [
-                104,
-                74,
-                32
-              ],
-              "serif": [
-                88,
-                58,
-                42
-              ],
-              "art": [
-                150,
-                108,
-                40
-              ]
-            }
-          },
-          "slots": [
-            {
-              "type": "clip",
-              "src": "clips/couple_walk.webm",
-              "size": 620,
-              "x": 540,
-              "y": 1620,
-              "in": 50
-            }
-          ]
-        },
-        "nikah|nikkah|nikha|nikaah": {
-          "background": "../il_nikah_family/background.mp4",
-          "look": {
-            "text_dy": -520,
             "max_text_width": 760,
             "ink_colors": {
               "script": [
@@ -893,7 +813,7 @@
       "id": "closing",
       "start_frame": 0,
       "end_frame": 270,
-      "bg_from": 700,
+      "bg_from": 800,
       "transition_in": "fade",
       "skip_if_empty": [
         "closing_line",
@@ -949,12 +869,20 @@
           "in": 58,
           "dur": 26,
           "reveal": "blur"
+        },
+        {
+          "type": "clip",
+          "src": "clips/couple_walk.webm",
+          "size": 600,
+          "x": 540,
+          "y": 1630,
+          "in": 30
         }
       ],
-      "background_override": "../il_reception_suit/background.mp4",
+      "background_override": "../il_floral_arch/background.mp4",
       "look": {
-        "text_dy": -420,
-        "max_text_width": 760,
+        "text_dy": 0,
+        "max_text_width": 720,
         "ink_colors": {
           "script": [
             126,
