@@ -793,12 +793,15 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             ax, ay = s["pop"]
             d3 = float(s.get("pop_frames", 24) / fps)
             u = f"min(1,max(0,(t-{tin:.3f})/{d3:.3f}))"
-            sc = f"(1-pow(1-{u},3)*1.0+0.07*sin(PI*{u}))"
-            px, py = s["x"] - w / 2 + ax * w, s["y"] - h / 2 + ay * h  # the corner it grows from
-            fc.append(f"[{i}:v]format=rgba,scale=w='max(2,trunc(iw*{sc}/2)*2)':h='max(2,trunc(ih*{sc}/2)*2)':"
-                      f"eval=frame,fade=t=in:st={tin:.3f}:d=0.25:alpha=1,"
-                      f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1[t{i}]")
-            fc.append(f"[b{n}][t{i}]overlay=x='{px:.0f}-w*{ax}':y='{py:.0f}-h*{ay}':eval=frame[b{n + 1}]")
+            sc = f"max(0.02,(1-pow(1-{u},3))+0.07*sin(PI*{u}))"
+            W0, H0 = int(w) // 2 * 2, int(h) // 2 * 2
+            # the picture shrinks inside a frame of fixed size (newer ffmpeg refuses frames that change size)
+            fc.append(f"[{i}:v]format=rgba,scale={W0}:{H0},fade=t=in:st={tin:.3f}:d=0.25:alpha=1,"
+                      f"fade=t=out:st={tout:.3f}:d={float(fo):.3f}:alpha=1,"
+                      f"scale=w='max(2,trunc({W0}*min(1,{sc})/2)*2)':h='max(2,trunc({H0}*min(1,{sc})/2)*2)':eval=frame,"
+                      f"pad=w={W0}:h={H0}:x='(ow-iw)*{ax}':y='(oh-ih)*{ay}':color=black@0:eval=frame,"
+                      f"format=rgba[t{i}]")
+            fc.append(f"[b{n}][t{i}]overlay=x={int(s['x'] - W0 / 2)}:y={int(s['y'] - H0 / 2)}[b{n + 1}]")
             n += 1
             i += 1
             continue
