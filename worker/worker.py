@@ -821,10 +821,12 @@ def make_sample(name):
             f.unlink(missing_ok=True)
 
 
-def next_missing_sample():
-    """The first design (in the app's order) whose full sample video is missing or out of date."""
-    todo = [(tpl.get("order", 100), name, tpl) for name, tpl in list_templates() if not sample_is_fresh(name, tpl)]
-    return min(todo)[1] if todo else None
+def next_missing_sample(skip=()):
+    """The next design whose full sample video is missing or out of date: designs with no sample at all
+    first, then those whose sample is older than the design (in the app's order)."""
+    todo = [(bool(sample_info(name).get("url")), tpl.get("order", 100), name)
+            for name, tpl in list_templates() if name not in skip and not sample_is_fresh(name, tpl)]
+    return min(todo)[2] if todo else None
 
 
 def style_codes():
@@ -848,16 +850,33 @@ def style_codes():
     return codes
 
 
+def _upload_once(path, public_id, kind, seen):
+    """Uploads a preview file unless the same file (same size and time) was uploaded before."""
+    import cloudinary.uploader
+    st = path.stat()
+    key, stamp = public_id, f"{st.st_size}:{int(st.st_mtime)}"
+    if seen.get(key, {}).get("stamp") == stamp:
+        return seen[key]["url"]
+    up = cloudinary.uploader.upload(str(path), public_id=public_id, overwrite=True, invalidate=True,
+                                    resource_type=kind)
+    seen[key] = {"stamp": stamp, "url": up["secure_url"]}
+    return up["secure_url"]
+
+
 def publish_templates():
     """Uploads every template's preview and a catalog.json that the app reads to show the choices."""
     import cloudinary.uploader
     codes = style_codes()
+    seen_file = OUTPUT / "_uploaded.json"  # previews already uploaded: skip them unless they changed
+    try:
+        seen = json.loads(seen_file.read_text(encoding="utf-8"))
+    except Exception:
+        seen = {}
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     catalog = []
     for name, tpl in list_templates():
         prev = make_preview(name)
-        up = cloudinary.uploader.upload(str(prev), public_id=f"{base}/templates/{name}", overwrite=True,
-                                        invalidate=True, resource_type="image")
+        up = {"secure_url": _upload_once(prev, f"{base}/templates/{name}", "image", seen)}
         entry = {
             "id": name,
             "code": codes.get(name, ""),
@@ -870,16 +889,15 @@ def publish_templates():
                 (t["title"] for t in music_library() if t["id"] == tpl.get("music_id")), ""),
             "preview_url": up["secure_url"],
         }
-        if sample_is_fresh(name, tpl):
+        if sample_info(name).get("url"):  # an older sample stays on show until the new one is ready
             entry["sample_video_url"] = sample_info(name)["url"]
         clip = prev.with_suffix(".mp4")
         if clip.exists():
-            upv = cloudinary.uploader.upload(str(clip), public_id=f"{base}/templates/{name}_preview",
-                                             overwrite=True, invalidate=True, resource_type="video")
-            entry["preview_video_url"] = upv["secure_url"]
+            entry["preview_video_url"] = _upload_once(clip, f"{base}/templates/{name}_preview", "video", seen)
         catalog.append(entry)
-    tmp = OUTPUT / "_catalog.json"
     OUTPUT.mkdir(exist_ok=True)
+    seen_file.write_text(json.dumps(seen), encoding="utf-8")
+    tmp = OUTPUT / "_catalog.json"
     tmp.write_text(json.dumps({"templates": catalog, "updated": time.strftime("%Y-%m-%dT%H:%M:%S")},
                               indent=2, ensure_ascii=False), encoding="utf-8")
     cloudinary.uploader.upload(str(tmp), resource_type="raw", public_id=f"{base}/templates/catalog.json",
@@ -929,6 +947,7 @@ def mode_api(interval):
     idle = max(1.0, float(os.environ.get("INVITE_IDLE_POLL_MINUTES", "15"))) * 60
     busy_until = time.time() + 300
     samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0"
+    failed = set()
     log(f"taking orders from {os.environ['INVITE_API_URL']} (every {interval}s when busy, "
         f"every {idle / 60:g} min when idle)")
     while True:
@@ -941,7 +960,7 @@ def mode_api(interval):
         if not job:
             if time.time() >= busy_until and samples_on:
                 try:
-                    name = next_missing_sample()
+                    name = next_missing_sample(failed)
                 except Exception:
                     name = None
                 if name:  # idle: make one design's full sample video, then tell the site
@@ -950,7 +969,7 @@ def mode_api(interval):
                         publish_templates()
                     except Exception as e:
                         log("could not make the sample video for", name, ":", e)
-                        samples_on = False  # don't retry every minute; restart the worker to try again
+                        failed.add(name)  # skip this design until the worker restarts; carry on with the rest
                     continue
             wait = interval if time.time() < busy_until else idle
             time.sleep(wait)
