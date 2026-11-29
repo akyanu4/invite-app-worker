@@ -777,6 +777,57 @@ def join_scenes(tpl, clips, music, out_path, align=None):
     return length
 
 
+# The usual order of the functions, used when dates are missing or two fall on the same day
+EVENT_ORDER = [
+    r"dholki|dholak|geet|sangeet|sangit",
+    r"haldi|manjha|manja|ubtan|mayun|mayoun",
+    r"mehndi|mehendi|mehandi|henna|sanchak|sachaq|sachak",
+    r"baraat|barat",
+    r"nikah|nikkah|nikha|nikaah|shaadi|shadi|wedding",
+    r"rukhsati|ruksati|rukhsat|vidaai|bidaai",
+    r"valima|walima|reception|dawat",
+]
+_MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                                       "dec"], 1)}
+
+
+def _event_rank(title):
+    for i, pat in enumerate(EVENT_ORDER):
+        if re.search(pat, title or "", re.I):
+            return i
+    return len(EVENT_ORDER) // 2  # an unknown function goes in the middle, keeping its place among others
+
+
+def _event_day(date):
+    """(year, month, day) from texts like "FRI, 12 FEB 2027", "12th February", "2027-02-12"; None if unclear."""
+    d = (date or "").lower()
+    m = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", d)
+    if m:
+        return int(m[1]), int(m[2]), int(m[3])
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?([a-z]{3})[a-z]*\.?,?\s*(\d{4})?", d) or \
+        re.search(r"([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?", d)
+    if not m:
+        return None
+    a, b, y = m.groups()
+    day, mon = (a, b) if a.isdigit() else (b, a)
+    if mon[:3] not in _MONTHS:
+        return None
+    return int(y) if y else 0, _MONTHS[mon[:3]], int(day)
+
+
+def order_events(events):
+    """Puts the functions in order: by date when every one has a readable date, otherwise in the usual order
+    (Dholki, Haldi/Manjha, Mehndi/Sanchak, Baraat, Nikah, Rukhsati, Valima). Same day: the usual order."""
+    if not events or len(events) < 2:
+        return events
+    days = [_event_day(e.get("date")) for e in events]
+    use_dates = all(days)
+    if use_dates and len({d[0] for d in days}) > 1 and any(d[0] == 0 for d in days):
+        use_dates = False  # some dates have a year and some not: can't compare them safely
+    keyed = [((days[i] if use_dates else (0, 0, 0)), _event_rank(e.get("title")), i, e) for i, e in enumerate(events)]
+    return [k[3] for k in sorted(keyed, key=lambda k: k[:3])]
+
+
 def render_job(job, out_path, preview_path=None):
     tname = job.get("template") or "rose_gold"
     tdir = TEMPLATES / tname
@@ -799,6 +850,7 @@ def render_job(job, out_path, preview_path=None):
         events = job["events"]
     if not events and any(s.get("repeat") == "events" for s in tpl["scenes"]):
         raise ValueError("Job has no events (date/venue).")
+    events = order_events(events)
 
     work = Path(tempfile.mkdtemp(prefix="invite_"))
     try:
@@ -1084,7 +1136,7 @@ def make_sample(name):
     fields, events = sample_fields(tpl.get("category"))
     if tpl.get("preview_events") and events:  # designs with a scene per event: show several events
         base_ev = events[-1]
-        events = [dict(base_ev, title=t) for t in tpl["preview_events"][:4]]
+        events = order_events([dict(base_ev, title=t) for t in tpl["preview_events"][:4]])
     started = _design_mtime(name, tpl)
     OUTPUT.mkdir(exist_ok=True)
     full, wm = OUTPUT / f"sample_{name}.mp4", OUTPUT / f"sample_{name}_wm.mp4"
