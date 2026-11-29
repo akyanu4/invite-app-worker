@@ -497,17 +497,20 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
 
     def cost(shift):
         tot = area = 0.0
+        worst = 0.0
         for x0, y0, x1, y1 in boxes(shift):
             if y0 < 22 or y1 > 466:
                 return 9.0
             r = busy[y0:y1, max(0, x0):min(270, x1)]
             tot += float(r.sum())
             area += r.size
-        return tot / max(area, 1) + 0.00035 * abs(shift)
+            worst = max(worst, float(r.mean()) if r.size else 0.0)
+        # every line must sit in open space, not just most of them: a small label on the arch counts too
+        return tot / max(area, 1) + 0.8 * worst + 0.00035 * abs(shift)
 
     c0 = cost(0)
     best = min(range(-760, 761, 8), key=cost)
-    shift = best if cost(best) < c0 - 0.03 else 0
+    shift = best if cost(best) < c0 - 0.04 else 0
     dy += shift
     # a line still touching a decorated edge (a pillar, flowers) gets a little narrower; never more than a
     # quarter smaller, so every word stays easy to read
