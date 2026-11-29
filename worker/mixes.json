@@ -1,0 +1,2672 @@
+{
+ "mixes": [
+  {
+   "name": "mx_floral_arch_emerald_5cubl",
+   "base": "il_floral_arch",
+   "set": {
+    "title": "Floral Arch Emerald",
+    "description": "Painted ivory arch with gold vines, roses and glowing lanterns. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -19.5,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_floral_arch_plum_1shbl",
+   "base": "il_floral_arch",
+   "set": {
+    "title": "Floral Arch Plum",
+    "description": "Painted ivory arch with gold vines, roses and glowing lanterns. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -19.49,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_floral_arch_navy_4enbl",
+   "base": "il_floral_arch",
+   "set": {
+    "title": "Floral Arch Navy",
+    "description": "Painted ivory arch with gold vines, roses and glowing lanterns. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -19.48,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_floral_arch_teal_2ensw",
+   "base": "il_floral_arch",
+   "set": {
+    "title": "Floral Arch Teal",
+    "description": "Painted ivory arch with gold vines, roses and glowing lanterns. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -19.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_mughal_courtyard_emerald_4jasw",
+   "base": "il_mughal_courtyard",
+   "set": {
+    "title": "Mughal Courtyard Emerald",
+    "description": "A marble courtyard under a crescent moon, with the couple in ivory and gold. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -18.5,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_mughal_courtyard_navy_3shle",
+   "base": "il_mughal_courtyard",
+   "set": {
+    "title": "Mughal Courtyard Navy",
+    "description": "A marble courtyard under a crescent moon, with the couple in ivory and gold. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 3,
+    "opening": "shutters",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -18.49,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_mughal_courtyard_plum_5shle",
+   "base": "il_mughal_courtyard",
+   "set": {
+    "title": "Mughal Courtyard Plum",
+    "description": "A marble courtyard under a crescent moon, with the couple in ivory and gold. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "shutters",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -18.48,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_mughal_courtyard_teal_0pesw",
+   "base": "il_mughal_courtyard",
+   "set": {
+    "title": "Mughal Courtyard Teal",
+    "description": "A marble courtyard under a crescent moon, with the couple in ivory and gold. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 0,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -18.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_moonlit_arch_navy_2gobl",
+   "base": "il_moonlit_arch",
+   "set": {
+    "title": "Moonlit Arch Navy",
+    "description": "Lanterns and white roses frame a moonlit mosque view. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -17.5,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_moonlit_arch_copper_1ensw",
+   "base": "il_moonlit_arch",
+   "set": {
+    "title": "Moonlit Arch Copper",
+    "description": "Lanterns and white roses frame a moonlit mosque view. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 1,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -17.49,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_moonlit_arch_plum_4scsw",
+   "base": "il_moonlit_arch",
+   "set": {
+    "title": "Moonlit Arch Plum",
+    "description": "Lanterns and white roses frame a moonlit mosque view. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -17.48,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_moonlit_arch_emerald_1shbl",
+   "base": "il_moonlit_arch",
+   "set": {
+    "title": "Moonlit Arch Emerald",
+    "description": "Lanterns and white roses frame a moonlit mosque view. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -17.47,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_rose_courtyard_plum_5shbl",
+   "base": "il_rose_courtyard",
+   "set": {
+    "title": "Rose Courtyard Plum",
+    "description": "Painted rose vines, lanterns and a marble courtyard, with the couple in mint and black. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "shutters",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -16.5,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_rose_courtyard_teal_0jabl",
+   "base": "il_rose_courtyard",
+   "set": {
+    "title": "Rose Courtyard Teal",
+    "description": "Painted rose vines, lanterns and a marble courtyard, with the couple in mint and black. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -16.49,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_rose_courtyard_emerald_3cubl",
+   "base": "il_rose_courtyard",
+   "set": {
+    "title": "Rose Courtyard Emerald",
+    "description": "Painted rose vines, lanterns and a marble courtyard, with the couple in mint and black. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -16.48,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_rose_courtyard_navy_2gosw",
+   "base": "il_rose_courtyard",
+   "set": {
+    "title": "Rose Courtyard Navy",
+    "description": "Painted rose vines, lanterns and a marble courtyard, with the couple in mint and black. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -16.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_frame_navy_0jabl",
+   "base": "il_ivory_frame",
+   "set": {
+    "title": "Ivory Frame Navy",
+    "description": "A painted Mughal frame with blush roses. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -15.5,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_frame_teal_2lale",
+   "base": "il_ivory_frame",
+   "set": {
+    "title": "Ivory Frame Teal",
+    "description": "A painted Mughal frame with blush roses. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 2,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -15.49,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_frame_copper_0jasw",
+   "base": "il_ivory_frame",
+   "set": {
+    "title": "Ivory Frame Copper",
+    "description": "A painted Mughal frame with blush roses. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -15.48,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_ivory_frame_plum_2gole",
+   "base": "il_ivory_frame",
+   "set": {
+    "title": "Ivory Frame Plum",
+    "description": "A painted Mughal frame with blush roses. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -15.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_blush_florals_teal_4scle",
+   "base": "il_blush_florals",
+   "set": {
+    "title": "Blush Florals Teal",
+    "description": "Watercolour peonies and roses on soft ivory with gold sparkles. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -14.5,
+    "tags": [
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_blush_florals_plum_4scbl",
+   "base": "il_blush_florals",
+   "set": {
+    "title": "Blush Florals Plum",
+    "description": "Watercolour peonies and roses on soft ivory with gold sparkles. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -14.49,
+    "tags": [
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_blush_florals_navy_0ensw",
+   "base": "il_blush_florals",
+   "set": {
+    "title": "Blush Florals Navy",
+    "description": "Watercolour peonies and roses on soft ivory with gold sparkles. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -14.48,
+    "tags": [
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "name": "mx_blush_florals_emerald_0enbl",
+   "base": "il_blush_florals",
+   "set": {
+    "title": "Blush Florals Emerald",
+    "description": "Watercolour peonies and roses on soft ivory with gold sparkles. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -14.47,
+    "tags": [
+     "Emerald",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_royal_doors_teal_1shle",
+   "base": "il_royal_doors",
+   "set": {
+    "title": "Royal Doors Teal",
+    "description": "Carved golden doors open and the camera moves through into a marble garden. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 1,
+    "opening": "shutters",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -2.5,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_royal_doors_emerald_1labl",
+   "base": "il_royal_doors",
+   "set": {
+    "title": "Royal Doors Emerald",
+    "description": "Carved golden doors open and the camera moves through into a marble garden. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -2.49,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_royal_doors_copper_0jale",
+   "base": "il_royal_doors",
+   "set": {
+    "title": "Royal Doors Copper",
+    "description": "Carved golden doors open and the camera moves through into a marble garden. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -2.48,
+    "tags": [
+     "Copper",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_royal_doors_navy_0pele",
+   "base": "il_royal_doors",
+   "set": {
+    "title": "Royal Doors Navy",
+    "description": "Carved golden doors open and the camera moves through into a marble garden. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -2.47,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_couple_chairs_navy_5scle",
+   "base": "il_couple_chairs",
+   "set": {
+    "title": "Couple on Stage Navy",
+    "description": "The couple seated on carved gold chairs before a wall of roses and chandeliers. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -6.5,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_couple_chairs_emerald_3pesw",
+   "base": "il_couple_chairs",
+   "set": {
+    "title": "Couple on Stage Emerald",
+    "description": "The couple seated on carved gold chairs before a wall of roses and chandeliers. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -6.49,
+    "tags": [
+     "Emerald",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_couple_chairs_copper_2jale",
+   "base": "il_couple_chairs",
+   "set": {
+    "title": "Couple on Stage Copper",
+    "description": "The couple seated on carved gold chairs before a wall of roses and chandeliers. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -6.48,
+    "tags": [
+     "Copper",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_couple_chairs_teal_2pele",
+   "base": "il_couple_chairs",
+   "set": {
+    "title": "Couple on Stage Teal",
+    "description": "The couple seated on carved gold chairs before a wall of roses and chandeliers. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -6.47,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_family_teal_3pebl",
+   "base": "il_nikah_family",
+   "set": {
+    "title": "Nikah with Family Teal",
+    "description": "The groom with his father and uncles on the nikah mattress under jasmine garlands. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -7.5,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_family_navy_0scsw",
+   "base": "il_nikah_family",
+   "set": {
+    "title": "Nikah with Family Navy",
+    "description": "The groom with his father and uncles on the nikah mattress under jasmine garlands. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -7.49,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_family_emerald_0cusw",
+   "base": "il_nikah_family",
+   "set": {
+    "title": "Nikah with Family Emerald",
+    "description": "The groom with his father and uncles on the nikah mattress under jasmine garlands. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 0,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -7.48,
+    "tags": [
+     "Emerald",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_nikah_family_plum_1jasw",
+   "base": "il_nikah_family",
+   "set": {
+    "title": "Nikah with Family Plum",
+    "description": "The groom with his father and uncles on the nikah mattress under jasmine garlands. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -7.47,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_sofa_navy_1shsw",
+   "base": "il_mehndi_sofa",
+   "set": {
+    "title": "Mehndi Sofa Navy",
+    "description": "The couple together on a cream and gold sofa with lanterns and jasmine strings. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -5.5,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Mehndi",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_sofa_teal_1pesw",
+   "base": "il_mehndi_sofa",
+   "set": {
+    "title": "Mehndi Sofa Teal",
+    "description": "The couple together on a cream and gold sofa with lanterns and jasmine strings. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 1,
+    "opening": "petals",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -5.49,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Mehndi",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_sofa_emerald_1scsw",
+   "base": "il_mehndi_sofa",
+   "set": {
+    "title": "Mehndi Sofa Emerald",
+    "description": "The couple together on a cream and gold sofa with lanterns and jasmine strings. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -5.48,
+    "tags": [
+     "Emerald",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Mehndi"
+    ]
+   }
+  },
+  {
+   "name": "mx_mehndi_sofa_plum_1pebl",
+   "base": "il_mehndi_sofa",
+   "set": {
+    "title": "Mehndi Sofa Plum",
+    "description": "The couple together on a cream and gold sofa with lanterns and jasmine strings. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -5.47,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Mehndi",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_reception_suit_teal_4gole",
+   "base": "il_reception_suit",
+   "set": {
+    "title": "Reception Evening Teal",
+    "description": "The groom in a navy suit and the bride in blush under fairy lights. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 4,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -3.5,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_reception_suit_emerald_4scbl",
+   "base": "il_reception_suit",
+   "set": {
+    "title": "Reception Evening Emerald",
+    "description": "The groom in a navy suit and the bride in blush under fairy lights. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -3.49,
+    "tags": [
+     "Emerald",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_reception_suit_copper_2jabl",
+   "base": "il_reception_suit",
+   "set": {
+    "title": "Reception Evening Copper",
+    "description": "The groom in a navy suit and the bride in blush under fairy lights. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -3.48,
+    "tags": [
+     "Copper",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_reception_suit_navy_1jasw",
+   "base": "il_reception_suit",
+   "set": {
+    "title": "Reception Evening Navy",
+    "description": "The groom in a navy suit and the bride in blush under fairy lights. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -3.47,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholak_geet_teal_4shle",
+   "base": "il_dholak_geet",
+   "set": {
+    "title": "Dholak Geet Teal",
+    "description": "Women singing with the dholak around the bride, under lanterns and fairy lights. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 4,
+    "opening": "shutters",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": 0.5,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Sangeet",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholak_geet_emerald_3labl",
+   "base": "il_dholak_geet",
+   "set": {
+    "title": "Dholak Geet Emerald",
+    "description": "Women singing with the dholak around the bride, under lanterns and fairy lights. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 0.51,
+    "tags": [
+     "Emerald",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholak_geet_copper_2scbl",
+   "base": "il_dholak_geet",
+   "set": {
+    "title": "Dholak Geet Copper",
+    "description": "Women singing with the dholak around the bride, under lanterns and fairy lights. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 0.52,
+    "tags": [
+     "Copper",
+     "Family",
+     "Illustrated",
+     "Light",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_dholak_geet_navy_4cubl",
+   "base": "il_dholak_geet",
+   "set": {
+    "title": "Dholak Geet Navy",
+    "description": "Women singing with the dholak around the bride, under lanterns and fairy lights. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 0.53,
+    "tags": [
+     "Family",
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Sangeet"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_family_copper_0labl",
+   "base": "il_haldi_family",
+   "set": {
+    "title": "Haldi with Family Copper",
+    "description": "The bride in yellow with her aunties and cousins applying haldi. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -4.5,
+    "tags": [
+     "Colourful",
+     "Copper",
+     "Family",
+     "Haldi",
+     "Illustrated"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_family_navy_2labl",
+   "base": "il_haldi_family",
+   "set": {
+    "title": "Haldi with Family Navy",
+    "description": "The bride in yellow with her aunties and cousins applying haldi. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -4.49,
+    "tags": [
+     "Colourful",
+     "Family",
+     "Haldi",
+     "Illustrated",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_family_emerald_5pele",
+   "base": "il_haldi_family",
+   "set": {
+    "title": "Haldi with Family Emerald",
+    "description": "The bride in yellow with her aunties and cousins applying haldi. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -4.48,
+    "tags": [
+     "Colourful",
+     "Emerald",
+     "Family",
+     "Haldi",
+     "Illustrated"
+    ]
+   }
+  },
+  {
+   "name": "mx_haldi_family_plum_5shsw",
+   "base": "il_haldi_family",
+   "set": {
+    "title": "Haldi with Family Plum",
+    "description": "The bride in yellow with her aunties and cousins applying haldi. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -4.47,
+    "tags": [
+     "Colourful",
+     "Family",
+     "Haldi",
+     "Illustrated",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_roses_copper_1labl",
+   "base": "bw_blue_roses",
+   "set": {
+    "title": "Blue Roses Copper",
+    "description": "Navy and white roses on a soft blue watercolour wash; lines glide in. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 1,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -13.5,
+    "tags": [
+     "Blue",
+     "Copper",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_roses_navy_1labl",
+   "base": "bw_blue_roses",
+   "set": {
+    "title": "Blue Roses Navy",
+    "description": "Navy and white roses on a soft blue watercolour wash; lines glide in. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -13.49,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_roses_plum_2enbl",
+   "base": "bw_blue_roses",
+   "set": {
+    "title": "Blue Roses Plum",
+    "description": "Navy and white roses on a soft blue watercolour wash; lines glide in. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -13.48,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_roses_emerald_5labl",
+   "base": "bw_blue_roses",
+   "set": {
+    "title": "Blue Roses Emerald",
+    "description": "Navy and white roses on a soft blue watercolour wash; lines glide in. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -13.47,
+    "tags": [
+     "Blue",
+     "Emerald",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_arch_plum_2pele",
+   "base": "bw_blue_arch",
+   "set": {
+    "title": "Blue Floral Arch Plum",
+    "description": "A silver Mughal arch with blue roses and lanterns on blue watercolour. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -13.4,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_arch_navy_1enle",
+   "base": "bw_blue_arch",
+   "set": {
+    "title": "Blue Floral Arch Navy",
+    "description": "A silver Mughal arch with blue roses and lanterns on blue watercolour. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "envelope",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -13.39,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_arch_maroon_3cule",
+   "base": "bw_blue_arch",
+   "set": {
+    "title": "Blue Floral Arch Maroon",
+    "description": "A silver Mughal arch with blue roses and lanterns on blue watercolour. Maroon lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      126,
+      30,
+      52
+     ],
+     "caps": [
+      104,
+      74,
+      32
+     ],
+     "serif": [
+      88,
+      58,
+      42
+     ],
+     "art": [
+      150,
+      108,
+      40
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -13.38,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Maroon"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_arch_copper_5labl",
+   "base": "bw_blue_arch",
+   "set": {
+    "title": "Blue Floral Arch Copper",
+    "description": "A silver Mughal arch with blue roses and lanterns on blue watercolour. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -13.370000000000001,
+    "tags": [
+     "Blue",
+     "Copper",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_jharokha_emerald_2enbl",
+   "base": "bw_blue_jharokha",
+   "set": {
+    "title": "Blue Jharokha Emerald",
+    "description": "A carved jharokha frame with blue and white roses on pale blue. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -13.3,
+    "tags": [
+     "Blue",
+     "Emerald",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_jharokha_maroon_2pele",
+   "base": "bw_blue_jharokha",
+   "set": {
+    "title": "Blue Jharokha Maroon",
+    "description": "A carved jharokha frame with blue and white roses on pale blue. Maroon lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      126,
+      30,
+      52
+     ],
+     "caps": [
+      104,
+      74,
+      32
+     ],
+     "serif": [
+      88,
+      58,
+      42
+     ],
+     "art": [
+      150,
+      108,
+      40
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -13.290000000000001,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Maroon"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_jharokha_plum_4shle",
+   "base": "bw_blue_jharokha",
+   "set": {
+    "title": "Blue Jharokha Plum",
+    "description": "A carved jharokha frame with blue and white roses on pale blue. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 4,
+    "opening": "shutters",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -13.280000000000001,
+    "tags": [
+     "Blue",
+     "Floral",
+     "Illustrated",
+     "Light",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_blue_jharokha_copper_5lale",
+   "base": "bw_blue_jharokha",
+   "set": {
+    "title": "Blue Jharokha Copper",
+    "description": "A carved jharokha frame with blue and white roses on pale blue. Copper lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -13.270000000000001,
+    "tags": [
+     "Blue",
+     "Copper",
+     "Floral",
+     "Illustrated",
+     "Light"
+    ]
+   }
+  }
+ ]
+}

@@ -26,3 +26,5 @@ worker/templates/**/*.mp3
 
 # full sample videos, made by the worker
 worker/templates/*/sample.json
+worker/mix_designs/
+worker/templates/*/preview.json

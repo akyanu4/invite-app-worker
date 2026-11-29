@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getOrder } from '../api';
 import { Badge, Chip, Header, IconButton, type IconName } from '../components';
@@ -22,6 +22,8 @@ function statusBadge(o?: Order) {
   return <Badge label="Preview ready" tone="gold" />;
 }
 
+const PAGE = 30;
+
 export function HomeScreen(props: {
   categories: Category[];
   templates: TemplateInfo[] | null;
@@ -38,6 +40,8 @@ export function HomeScreen(props: {
   const { history, templates, categories, category, config, shop } = props;
   const inst = useInstallPrompt();
   const [tag, setTag] = useState<string>('');
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(PAGE);
   const [sort, setSort] = useState<Sort>('featured');
   const [orders, setOrders] = useState<Record<string, Order>>({});
 
@@ -65,11 +69,24 @@ export function HomeScreen(props: {
     () => [...new Set((inCategory ?? []).flatMap((t) => t.tags ?? []))].sort((a, b) => Number(b === 'Story') - Number(a === 'Story') || a.localeCompare(b)),
     [inCategory],
   );
-  const shown = useMemo(() => {
+  const matching = useMemo(() => {
     if (!inCategory) return null;
-    const list = tag ? inCategory.filter((t) => t.tags?.includes(tag)) : [...inCategory];
+    let list = tag ? inCategory.filter((t) => t.tags?.includes(tag)) : [...inCategory];
+    const q = query.trim().toLowerCase();
+    if (q) {
+      // a style number: "QIN012", "qin 12" or just "12"
+      const num = /^(qin)?\s*0*(\d+)$/.exec(q);
+      list = num
+        ? list.filter((t) => Number((t.code ?? '').slice(3)) === Number(num[2]))
+        : list.filter((t) =>
+            [t.title, t.code, t.description, ...(t.tags ?? [])].some((v) => (v ?? '').toLowerCase().includes(q)),
+          );
+    }
     return list.sort((a, b) => (sort === 'az' ? a.title.localeCompare(b.title) : (a.order ?? 100) - (b.order ?? 100)));
-  }, [inCategory, tag, sort]);
+  }, [inCategory, tag, sort, query]);
+  // a long list loads a page at a time
+  useEffect(() => setLimit(PAGE), [tag, query, sort, category]);
+  const shown = useMemo(() => (matching ? matching.slice(0, limit) : null), [matching, limit]);
 
   const shopPrice = shop?.status === 'approved';
   const price = config ? (shopPrice ? config.prices.shop : config.prices.customer) : null;
@@ -171,6 +188,30 @@ export function HomeScreen(props: {
             </Text>
           </Pressable>
         </View>
+        {(inCategory?.length ?? 0) > 8 && (
+          <View
+            style={[s.row, { borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12,
+                             backgroundColor: C.surface, marginBottom: 12 }]}
+          >
+            <Ionicons name="search" size={18} color={C.muted} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search by style number or name, e.g. QIN012"
+              placeholderTextColor={C.faint}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="search"
+              accessibilityLabel="Search designs"
+              style={{ flex: 1, paddingVertical: 11, paddingHorizontal: 8, fontFamily: F.body, fontSize: 15, color: C.ink }}
+            />
+            {!!query && (
+              <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
+                <Ionicons name="close-circle" size={18} color={C.muted} />
+              </Pressable>
+            )}
+          </View>
+        )}
         {tags.length > 1 && (inCategory?.length ?? 0) > 1 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} contentContainerStyle={{ paddingRight: 8 }}>
             <Chip label="All styles" on={!tag} onPress={() => setTag('')} />
@@ -182,11 +223,36 @@ export function HomeScreen(props: {
         {shown && shown.length === 0 ? (
           <View style={[s.panel, { alignItems: 'center', paddingVertical: 28, marginBottom: 16 }]}>
             <Ionicons name="color-palette-outline" size={28} color={C.gold} />
-            <Text style={[s.body, { fontFamily: F.semi, marginTop: 8 }]}>No {cat?.title.toLowerCase()} designs yet</Text>
-            <Text style={[s.small, { marginTop: 2, textAlign: 'center' }]}>New designs appear here as soon as they are added.</Text>
+            {query || tag ? (
+              <>
+                <Text style={[s.body, { fontFamily: F.semi, marginTop: 8 }]}>No designs match</Text>
+                <Text style={[s.small, { marginTop: 2, textAlign: 'center' }]}>
+                  Check the style number, or clear the search and filters to see every design.
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={[s.body, { fontFamily: F.semi, marginTop: 8 }]}>No {cat?.title.toLowerCase()} designs yet</Text>
+                <Text style={[s.small, { marginTop: 2, textAlign: 'center' }]}>New designs appear here as soon as they are added.</Text>
+              </>
+            )}
           </View>
         ) : (
-          <TemplateGrid templates={shown} onPick={props.onPickTemplate} />
+          <>
+            <TemplateGrid templates={shown} onPick={props.onPickTemplate} />
+            {!!matching && matching.length > limit && (
+              <Pressable
+                onPress={() => setLimit(limit + PAGE)}
+                style={[s.row, { justifyContent: 'center', paddingVertical: 14, borderWidth: 1, borderColor: C.line,
+                                 borderRadius: 12, marginTop: 4, marginBottom: 8 }]}
+                accessibilityRole="button"
+              >
+                <Text style={{ fontFamily: F.semi, fontSize: 14, color: C.maroon }}>
+                  Show more designs ({matching.length - limit} more)
+                </Text>
+              </Pressable>
+            )}
+          </>
         )}
 
         {history.length > 0 && (

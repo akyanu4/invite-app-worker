@@ -678,14 +678,14 @@ def letters_clip(png, out, fps, seed=0):
     return out, total
 
 
-def render_scene(tpl, tdir, scene, fields, work, idx):
+def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
     # "bg_from": take this scene's background from another stretch of the video (added scenes reuse calm parts)
     start = scene.get("bg_from", scene["start_frame"]) / fps
     dur = nframes / fps
     fo = tpl.get("text_fade_out_frames", 14) / fps
-    fonts = font_set(tdir.name, tpl)
+    fonts = font_set(name or tpl.get("name") or tdir.name, tpl)
     fmt = defaultdict(str, fields)
     scene = _add_parents_lines(scene, fmt)
 
@@ -984,11 +984,11 @@ def order_events(events):
 
 def render_job(job, out_path, preview_path=None):
     tname = job.get("template") or "rose_gold"
-    tdir = TEMPLATES / tname
-    if not (tdir / "template.json").exists():
+    try:
+        tpl, tdir, _ = load_design(tname)
+    except ValueError:
         have = ", ".join(n for n, _ in list_templates())
         raise ValueError(f"Unknown template '{tname}'. Installed: {have}")
-    tpl = json.loads((tdir / "template.json").read_text(encoding="utf-8"))
 
     category = job.get("category") or tpl.get("category", "marriage")
     cat = load_categories().get(category, {})
@@ -1011,7 +1011,7 @@ def render_job(job, out_path, preview_path=None):
         clips = []
         for i, (sc, f, tr) in enumerate(build_scene_list(tpl, fields, events)):
             log(f"scene {i + 1}: {sc['id']}")
-            p, d = render_scene(tpl, tdir, sc, f, work, i)
+            p, d = render_scene(tpl, tdir, sc, f, work, i, name=tname)
             clips.append((p, d, tr))
         op = add_opening(job, tpl, tname, category, fields, clips, work)
         if op:
@@ -1120,10 +1120,11 @@ def publish_music():
     import cloudinary.uploader
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     out = []
+    seen = _seen()
     for t in music_library():
-        up = cloudinary.uploader.upload(str(MUSIC_DIR / f"{t['id']}.m4a"), public_id=f"{base}/music/{t['id']}",
-                                        resource_type="video", overwrite=True, invalidate=True)
-        out.append({**t, "url": up["secure_url"]})
+        url = _upload_once(MUSIC_DIR / f"{t['id']}.m4a", f"{base}/music/{t['id']}", "video", seen)
+        out.append({**t, "url": url})
+    _save_seen(seen)
     return out
 
 
@@ -1171,6 +1172,51 @@ def job_id_of(job, fallback):
 
 
 # --------------------------------------------------------------------------- template catalog
+MIXES = ROOT / "mixes.json"          # designs made by mixing a base design with other colours, fonts, music...
+MIX_OUT = ROOT / "mix_designs"       # where a mixed design keeps its preview and sample records
+_design_cache = {}
+
+
+def _deep_update(base, over):
+    for k, v in over.items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            _deep_update(base[k], v)
+        else:
+            base[k] = v
+    return base
+
+
+def _mixes():
+    try:
+        st = MIXES.stat()
+    except OSError:
+        return {}
+    key = ("mixes", st.st_mtime, st.st_size)
+    if _design_cache.get("mixes_key") != key:
+        data = json.loads(MIXES.read_text(encoding="utf-8"))
+        _design_cache["mixes"] = {m["name"]: m for m in data.get("mixes", [])}
+        _design_cache["mixes_key"] = key
+    return _design_cache["mixes"]
+
+
+def load_design(name):
+    """(tpl, asset_dir, out_dir): a folder design, or a mix = a base design with some settings changed
+    (colours, fonts, opening, music, animation). Asset_dir holds its backgrounds; out_dir its preview/sample."""
+    tdir = TEMPLATES / name
+    if (tdir / "template.json").exists():
+        return json.loads((tdir / "template.json").read_text(encoding="utf-8")), tdir, tdir
+    m = _mixes().get(name)
+    if not m:
+        raise ValueError(f"Unknown design '{name}'")
+    base = TEMPLATES / m["base"]
+    tpl = json.loads((base / "template.json").read_text(encoding="utf-8"))
+    _deep_update(tpl, m.get("set", {}))
+    tpl["name"] = name
+    out = MIX_OUT / name
+    out.mkdir(parents=True, exist_ok=True)
+    return tpl, base, out
+
+
 def list_templates():
     out = []
     for tj in sorted(TEMPLATES.glob("*/template.json")):
@@ -1179,7 +1225,109 @@ def list_templates():
             log(f"skipping design '{tj.parent.name}': its background video is missing")
             continue
         out.append((tj.parent.name, tpl))
+    for name, m in _mixes().items():
+        if (TEMPLATES / name).exists() or not (TEMPLATES / m.get("base", "") / "template.json").exists():
+            continue
+        try:
+            out.append((name, load_design(name)[0]))
+        except Exception as e:
+            log(f"skipping mixed design '{name}':", e)
     return sorted(out, key=lambda t: (t[1].get("order", 100), t[0]))
+
+
+# ---------- fingerprints: a design is drawn again only when something it uses has changed
+def render_version(name):
+    """Lettering/layout rules version for this design. render_versions.json maps name patterns to versions
+    ({"*": "a", "bw_*": "b"}); a change to "bw_*" redraws only the blue designs."""
+    import fnmatch
+    try:
+        vers = json.loads((ROOT / "render_versions.json").read_text(encoding="utf-8"))
+    except Exception:
+        vers = {}
+    best, blen = vers.get("*", ""), 0
+    for pat, v in vers.items():
+        if pat != "*" and fnmatch.fnmatch(name, pat) and len(pat) > blen:
+            best, blen = v, len(pat)
+    return best
+
+
+def _files_of(tpl, adir):
+    """Every file a design reads: backgrounds, pictures, calligraphy, fonts, music."""
+    files = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("background", "background_override") and isinstance(v, str):
+                    files.add(adir / v)
+                elif k == "src" and isinstance(v, str):
+                    files.add(ROOT / "art" / v)
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(tpl)
+    fs = tpl.get("font_set")
+    for v in (fs.values() if isinstance(fs, dict) else tpl.get("fonts", {}).values()):
+        files.add(FONTS / v)
+    if tpl.get("music"):
+        files.add(adir / tpl["music"])
+    return files
+
+
+def design_fingerprint(name, tpl, adir, kind="preview"):
+    import hashlib
+    h = hashlib.sha1(json.dumps(tpl, sort_keys=True).encode("utf-8"))
+    for f in sorted(_files_of(tpl, adir), key=str):
+        try:
+            st = f.stat()
+            h.update(f"{f.name}:{st.st_size}:{int(st.st_mtime)}".encode())
+        except OSError:
+            h.update(f"{f.name}:missing".encode())
+    extras = [ROOT / "jobs" / "sample_job.json", ROOT / "categories.json"]
+    if kind == "sample":
+        extras.append(MUSIC_DIR / "music.json")
+        if tpl.get("music_id"):
+            extras.append(MUSIC_DIR / f"{tpl['music_id']}.m4a")
+    for f in extras:
+        try:
+            h.update(f.read_bytes() if f.suffix == ".json" else str(f.stat().st_size).encode())
+        except OSError:
+            pass
+    h.update(render_version(name).encode())
+    if kind == "sample":
+        h.update(str(style_codes().get(name, "")).encode())  # the opening depends on the style number
+    return h.hexdigest()[:16]
+
+
+def _legacy_newest(tpl, adir, extras):
+    newest = 0.0
+    for f in [adir / "template.json", adir / tpl["background"]] + extras:
+        try:
+            newest = max(newest, f.stat().st_mtime)
+        except OSError:
+            pass
+    return newest
+
+
+def preview_is_fresh(name, tpl=None):
+    tpl, adir, odir = (tpl, *load_design(name)[1:]) if tpl else load_design(name)
+    out, clip = odir / "preview.jpg", odir / "preview.mp4"
+    if not (out.exists() and clip.exists()):
+        return False
+    fp = design_fingerprint(name, tpl, adir)
+    meta = odir / "preview.json"
+    try:
+        return json.loads(meta.read_text(encoding="utf-8")).get("fp") == fp
+    except Exception:
+        pass
+    # previews made before fingerprints: keep them if they are newer than everything they use (once)
+    if min(out.stat().st_mtime, clip.stat().st_mtime) > _legacy_newest(
+            tpl, adir, [ROOT / "jobs" / "sample_job.json", ROOT / "categories.json", ROOT / "render_style.txt"]):
+        meta.write_text(json.dumps({"fp": fp}), encoding="utf-8")
+        return True
+    return False
 
 
 def sample_fields(category=None):
@@ -1195,17 +1343,11 @@ def sample_fields(category=None):
 def make_preview(name, force=False):
     """Renders the template's preview scene with the sample details and saves
     preview.jpg (still) and preview.mp4 (short muted loop for the design picker)."""
-    tdir = TEMPLATES / name
-    tpl = json.loads((tdir / "template.json").read_text(encoding="utf-8"))
-    out, clip_out = tdir / "preview.jpg", tdir / "preview.mp4"
-    newest = max((tdir / f).stat().st_mtime for f in ("template.json", tpl["background"]))
-    # render_style.txt changes when the lettering or layout rules change: every preview is drawn again
-    for sample in (ROOT / "jobs" / "sample_job.json", ROOT / "categories.json", ROOT / "render_style.txt"):
-        if sample.exists():
-            newest = max(newest, sample.stat().st_mtime)
-    if (not force and out.exists() and clip_out.exists()
-            and min(out.stat().st_mtime, clip_out.stat().st_mtime) > newest):
+    tpl, tdir, odir = load_design(name)
+    out, clip_out = odir / "preview.jpg", odir / "preview.mp4"
+    if not force and preview_is_fresh(name, tpl):
         return out
+    fp = design_fingerprint(name, tpl, tdir)
     fields, events = sample_fields(tpl.get("category"))
     merged = dict(tpl.get("defaults", {}))
     merged.update(fields)
@@ -1216,11 +1358,13 @@ def make_preview(name, force=False):
     work = Path(tempfile.mkdtemp(prefix="preview_"))
     if tpl.get("preview_events") and scene.get("repeat") == "events":
         try:
-            return _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work)
+            res = _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work, name)
+            (odir / "preview.json").write_text(json.dumps({"fp": fp}), encoding="utf-8")
+            return res
         finally:
             shutil.rmtree(work, ignore_errors=True)
     try:
-        clip, dur = render_scene(tpl, tdir, scene, merged, work, 0)
+        clip, dur = render_scene(tpl, tdir, scene, merged, work, 0, name=name)
         at = dur * tpl.get("preview_at", 0.7)
         run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(clip), "-frames:v", "1",
              "-vf", "scale=540:-2", "-q:v", "3", str(out)])
@@ -1233,18 +1377,19 @@ def make_preview(name, force=False):
              "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(clip_out)])
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    log("preview ready:", out, f"+ clip ({clip_out.stat().st_size // 1024} KB)")
+    (odir / "preview.json").write_text(json.dumps({"fp": fp}), encoding="utf-8")
+    log("preview ready:", name, f"({clip_out.stat().st_size // 1024} KB clip)")
     return out
 
 
-def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work):
+def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work, name=None):
     """Preview for designs that change background per event: a few event cards one after another."""
     parts = []
     for i, title in enumerate(tpl["preview_events"]):
         f = dict(merged)
         f.update(events[-1] if events else {})  # the last sample event (a hall), not the mosque
         f["title"] = title
-        clip, dur = render_scene(tpl, tdir, event_scene(scene, title), f, work, i)
+        clip, dur = render_scene(tpl, tdir, event_scene(scene, title), f, work, i, name=name)
         part = work / f"part{i}.mp4"
         run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * 0.45:.2f}", "-t", "2.2", "-i", str(clip), "-an",
              "-vf", "scale=360:-2,fps=24", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", str(part)])
@@ -1259,40 +1404,42 @@ def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work):
     return out
 
 
-def _design_mtime(name, tpl):
-    tdir = TEMPLATES / name
-    newest = max((tdir / f).stat().st_mtime for f in ("template.json", tpl["background"]))
-    for extra in (ROOT / "categories.json", MUSIC_DIR / "music.json", ROOT / "render_style.txt"):
-        if extra.exists():
-            newest = max(newest, extra.stat().st_mtime)
-    return newest
-
-
 def sample_info(name):
-    """{"mtime": .., "url": ..} of the design's uploaded full sample video, if any."""
-    p = TEMPLATES / name / "sample.json"
+    """{"fp": .., "url": ..} of the design's uploaded full sample video, if any."""
     try:
+        p = load_design(name)[2] / "sample.json"
         return json.loads(p.read_text(encoding="utf-8"))
     except Exception:
         return {}
 
 
-def sample_is_fresh(name, tpl):
+def sample_is_fresh(name, tpl=None):
     info = sample_info(name)
-    return bool(info.get("url")) and info.get("mtime", 0) >= _design_mtime(name, tpl)
+    if not info.get("url"):
+        return False
+    tpl2, adir, odir = load_design(name)
+    tpl = tpl or tpl2
+    fp = design_fingerprint(name, tpl, adir, "sample")
+    if "fp" in info:
+        return info["fp"] == fp
+    # samples made before fingerprints: keep them if newer than what they use, and remember that
+    if info.get("mtime", 0) >= _legacy_newest(tpl, adir, [ROOT / "categories.json", MUSIC_DIR / "music.json",
+                                                          ROOT / "render_style.txt"]):
+        (odir / "sample.json").write_text(json.dumps({**info, "fp": fp}), encoding="utf-8")
+        return True
+    return False
 
 
 def make_sample(name):
     """Renders the whole invitation with the occasion's example details, watermarks it, uploads it and
     remembers its address in sample.json. Customers watch it before ordering."""
     import cloudinary.uploader
-    tdir = TEMPLATES / name
-    tpl = json.loads((tdir / "template.json").read_text(encoding="utf-8"))
+    tpl, tdir, odir = load_design(name)
     fields, events = sample_fields(tpl.get("category"))
     if tpl.get("preview_events") and events:  # designs with a scene per event: show several events
         base_ev = events[-1]
         events = order_events([dict(base_ev, title=t) for t in tpl["preview_events"][:4]])
-    started = _design_mtime(name, tpl)
+    fp = design_fingerprint(name, tpl, tdir, "sample")
     OUTPUT.mkdir(exist_ok=True)
     full, wm = OUTPUT / f"sample_{name}.mp4", OUTPUT / f"sample_{name}_wm.mp4"
     try:
@@ -1301,7 +1448,7 @@ def make_sample(name):
         base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
         up = cloudinary.uploader.upload_large(str(wm), resource_type="video", overwrite=True, invalidate=True,
                                               public_id=f"{base}/templates/{name}_sample")
-        (tdir / "sample.json").write_text(json.dumps({"mtime": started, "url": up["secure_url"]}), encoding="utf-8")
+        (odir / "sample.json").write_text(json.dumps({"fp": fp, "url": up["secure_url"]}), encoding="utf-8")
         log("sample video ready:", name)
         return up["secure_url"]
     finally:
@@ -1351,20 +1498,43 @@ def _upload_once(path, public_id, kind, seen):
     return up["secure_url"]
 
 
-def publish_templates():
-    """Uploads every template's preview and a catalog.json that the app reads to show the choices."""
+def _seen():
+    try:
+        return json.loads((OUTPUT / "_uploaded.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_seen(seen):
+    OUTPUT.mkdir(exist_ok=True)
+    (OUTPUT / "_uploaded.json").write_text(json.dumps(seen), encoding="utf-8")
+
+
+def upload_preview(name):
+    """Uploads a design's preview picture and clip (only if they changed since the last upload)."""
+    base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
+    odir = load_design(name)[2]
+    seen = _seen()
+    _upload_once(odir / "preview.jpg", f"{base}/templates/{name}", "image", seen)
+    if (odir / "preview.mp4").exists():
+        _upload_once(odir / "preview.mp4", f"{base}/templates/{name}_preview", "video", seen)
+    _save_seen(seen)
+
+
+def publish_catalog():
+    """Sends the design list to the app straight away, with every preview uploaded so far. Draws nothing:
+    designs whose preview isn't ready yet join the list when it is (see refresh_one_preview)."""
     import cloudinary.uploader
     codes = style_codes()
-    seen_file = OUTPUT / "_uploaded.json"  # previews already uploaded: skip them unless they changed
-    try:
-        seen = json.loads(seen_file.read_text(encoding="utf-8"))
-    except Exception:
-        seen = {}
+    seen = _seen()
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
-    catalog = []
+    tracks = {t["id"]: t["title"] for t in music_library()}
+    catalog, waiting = [], 0
     for name, tpl in list_templates():
-        prev = make_preview(name)
-        up = {"secure_url": _upload_once(prev, f"{base}/templates/{name}", "image", seen)}
+        pic = seen.get(f"{base}/templates/{name}", {}).get("url")
+        if not pic:
+            waiting += 1
+            continue
         entry = {
             "id": name,
             "code": codes.get(name, ""),
@@ -1374,18 +1544,17 @@ def publish_templates():
             "tags": tpl.get("tags", []),
             "order": tpl.get("order", 100),
             "opening": OPENING_TITLES.get(opening_for(name, tpl, tpl.get("category", "marriage")) or "", ""),
-            "music_title": tpl.get("music_title") or next(
-                (t["title"] for t in music_library() if t["id"] == tpl.get("music_id")), ""),
-            "preview_url": up["secure_url"],
+            "music_title": tpl.get("music_title") or tracks.get(tpl.get("music_id"), ""),
+            "preview_url": pic,
         }
-        if sample_info(name).get("url"):  # an older sample stays on show until the new one is ready
-            entry["sample_video_url"] = sample_info(name)["url"]
-        clip = prev.with_suffix(".mp4")
-        if clip.exists():
-            entry["preview_video_url"] = _upload_once(clip, f"{base}/templates/{name}_preview", "video", seen)
+        clip = seen.get(f"{base}/templates/{name}_preview", {}).get("url")
+        if clip:
+            entry["preview_video_url"] = clip
+        info = sample_info(name)
+        if info.get("url"):  # an older sample stays on show until the new one is ready
+            entry["sample_video_url"] = info["url"]
         catalog.append(entry)
     OUTPUT.mkdir(exist_ok=True)
-    seen_file.write_text(json.dumps(seen), encoding="utf-8")
     tmp = OUTPUT / "_catalog.json"
     tmp.write_text(json.dumps({"templates": catalog, "updated": time.strftime("%Y-%m-%dT%H:%M:%S")},
                               indent=2, ensure_ascii=False), encoding="utf-8")
@@ -1399,9 +1568,40 @@ def publish_templates():
             log("could not upload the music library:", e)
             music = []
         api_post("/api/worker/catalog", {"categories": cats, "templates": catalog, "music": music})
-        log("sent the design list to", os.environ["INVITE_API_URL"])
-    log(f"published {len(catalog)} template(s): " + ", ".join(t["id"] for t in catalog))
+    log(f"published {len(catalog)} design(s)" + (f"; {waiting} more waiting for their preview" if waiting else ""))
     return catalog
+
+
+def next_stale_preview(skip=()):
+    """The next design whose preview is missing (first) or out of date, in the app's order."""
+    todo = []
+    for name, tpl in list_templates():
+        if name in skip:
+            continue
+        try:
+            if preview_is_fresh(name, tpl):
+                continue
+        except Exception:
+            pass
+        odir = load_design(name)[2]
+        todo.append(((odir / "preview.jpg").exists(), tpl.get("order", 100), name))
+    return min(todo)[2] if todo else None
+
+
+def refresh_one_preview(skip=()):
+    """Draws and uploads one missing or out-of-date preview. Returns its name, or None when all are fresh."""
+    name = next_stale_preview(skip)
+    if name:
+        make_preview(name)
+        upload_preview(name)
+    return name
+
+
+def publish_templates():
+    """Old entry point: brings every preview up to date, then publishes (used by the 'publish' command)."""
+    while refresh_one_preview():
+        pass
+    return publish_catalog()
 
 
 # --------------------------------------------------------------------------- app server (orders queue)
@@ -1426,7 +1626,7 @@ def mode_api(interval):
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     OUTPUT.mkdir(exist_ok=True)
     try:
-        publish_templates()
+        publish_catalog()  # straight away, with the previews already made; missing ones follow below
     except Exception:
         log("could not publish the design list:")
         traceback.print_exc()
@@ -1437,6 +1637,14 @@ def mode_api(interval):
     busy_until = time.time() + 300
     samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0"
     failed = set()
+    new_previews, last_publish = 0, time.time()
+
+    def _publish_quietly():
+        try:
+            publish_catalog()
+        except Exception as e:
+            log("could not publish the design list:", e)
+
     log(f"taking orders from {os.environ['INVITE_API_URL']} (every {interval}s when busy, "
         f"every {idle / 60:g} min when idle)")
     while True:
@@ -1447,6 +1655,29 @@ def mode_api(interval):
             time.sleep(60)
             continue
         if not job:
+            if time.time() >= busy_until:
+                # idle: first bring previews up to date (one at a time, so orders are never kept waiting);
+                # the app's list is updated every few previews and whenever they are all done
+                try:
+                    pname = next_stale_preview(failed)
+                except Exception:
+                    traceback.print_exc()
+                    pname = None
+                if pname:
+                    try:
+                        make_preview(pname)
+                        upload_preview(pname)
+                        new_previews += 1
+                    except Exception as e:
+                        log("could not make the preview for", pname, ":", e)
+                        failed.add(pname)
+                    if new_previews >= 5 or time.time() - last_publish > 180:
+                        _publish_quietly()
+                        new_previews, last_publish = 0, time.time()
+                    continue
+                if new_previews:
+                    _publish_quietly()
+                    new_previews, last_publish = 0, time.time()
             if time.time() >= busy_until and samples_on:
                 try:
                     name = next_missing_sample(failed)
@@ -1455,7 +1686,7 @@ def mode_api(interval):
                 if name:  # idle: make one design's full sample video, then tell the site
                     try:
                         make_sample(name)
-                        publish_templates()
+                        _publish_quietly()
                     except Exception as e:
                         log("could not make the sample video for", name, ":", e)
                         failed.add(name)  # skip this design until the worker restarts; carry on with the rest
