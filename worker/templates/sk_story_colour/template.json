@@ -721,10 +721,10 @@
           ]
         },
         "baraat|barat|shaadi|shadi|wedding": {
-          "background": "../il_rose_courtyard/background.mp4",
+          "background": "../il_floral_arch/background.mp4",
           "look": {
             "text_dy": -380,
-            "max_text_width": 700,
+            "max_text_width": 720,
             "ink_colors": {
               "script": [
                 126,
@@ -748,7 +748,7 @@
               ]
             }
           },
-          "bg_from": 400,
+          "bg_from": 600,
           "slots": [
             {
               "type": "image",

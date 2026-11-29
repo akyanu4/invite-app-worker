@@ -675,9 +675,9 @@
           }
         },
         "baraat|barat|shaadi|shadi|wedding": {
-          "background": "../sk_baraat_dance/background.mp4",
+          "background": "../sk_baraat_fireworks/background.mp4",
           "look": {
-            "text_dy": -470,
+            "text_dy": -580,
             "max_text_width": 760,
             "ink_colors": {
               "script": [
@@ -702,7 +702,19 @@
               ]
             }
           },
-          "bg_from": 400
+          "bg_from": 300,
+          "slots": [
+            {
+              "type": "image",
+              "src": "illustrations/sk_baraat_dancers.png",
+              "size": 700,
+              "x": 540,
+              "y": 1570,
+              "in": 4,
+              "dur": 30,
+              "reveal": "blur"
+            }
+          ]
         },
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../sk_rukhsati_doli/background.mp4",
