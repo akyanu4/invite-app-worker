@@ -1701,6 +1701,26 @@ def mode_api(interval):
     failed = set()
     new_previews, last_publish = 0, time.time()
 
+    code_files = [Path(__file__).resolve(), Path(__file__).resolve().parent / "openings.py"]
+    code_stamp = [f.stat().st_mtime if f.exists() else 0 for f in code_files]
+
+    def _restart_if_updated():
+        """A new worker.py/openings.py was copied in: start the new version and stop this one. Only called
+        between orders, so no customer's video is ever cut off."""
+        now = [f.stat().st_mtime if f.exists() else 0 for f in code_files]
+        if now == code_stamp:
+            return
+        time.sleep(3)  # let the copy finish
+        try:
+            compile(code_files[0].read_text(encoding="utf-8"), str(code_files[0]), "exec")
+        except SyntaxError as e:
+            log("the new worker.py has an error, keeping the running version:", e)
+            code_stamp[:] = now
+            return
+        log("new worker version found: restarting itself (no order is running)")
+        subprocess.Popen([sys.executable] + sys.argv, cwd=str(ROOT))
+        sys.exit(0)
+
     def _publish_quietly():
         try:
             publish_catalog()
@@ -1717,6 +1737,7 @@ def mode_api(interval):
             time.sleep(60)
             continue
         if not job:
+            _restart_if_updated()
             if time.time() >= busy_until:
                 # idle: first bring previews up to date (one at a time, so orders are never kept waiting);
                 # the app's list is updated every few previews and whenever they are all done
