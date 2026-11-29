@@ -63,7 +63,7 @@ D = {
 
 # the soft acoustic and acoustic guitar tracks are the default for every marriage design (the older synth
 # tracks stay in the list for anyone who picks them)
-BETTER_MUSIC = {'romantic': 'acoustic', 'royal': 'acoustic', 'festive': 'guitar', 'party': 'guitar'}
+BETTER_MUSIC = {'romantic': 'guitar', 'royal': 'guitar', 'festive': 'guitar', 'party': 'guitar', 'acoustic': 'guitar'}
 
 
 def look(name):
@@ -187,7 +187,7 @@ def make_story(name, title, order, couple_design, music, about, per_card, ev, pr
 
 
 # 1. Illustrated Wedding Story: palace doors, mosque arch, rose courtyard, the couple walks out at the end
-make_story('il_wedding_story', 'Illustrated Wedding Story', -21, 'il_mughal_courtyard', 'acoustic',
+make_story('il_wedding_story', 'Illustrated Wedding Story', -21, 'il_mughal_courtyard', 'guitar',
            'The whole story in paintings: a different scene for every card, the doors open to welcome guests, '
            'and the doli curtains blow at the Rukhsati and the couple walks in at the Baraat, Valima and closing.',
            {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
@@ -198,7 +198,7 @@ make_story('il_wedding_story', 'Illustrated Wedding Story', -21, 'il_mughal_cour
            preview=['Nikah Ceremony', 'Mehndi', 'Baraat', 'Rukhsati', 'Valima Reception'])
 
 # 2. Garden Story: soft roses and florals all the way, couple in mint and black
-make_story('il_story_garden', 'Rose Garden Story', -22, 'il_rose_courtyard', 'acoustic',
+make_story('il_story_garden', 'Rose Garden Story', -22, 'il_rose_courtyard', 'guitar',
            'A soft garden story: ivory frames, roses and blush florals on every card, a painting for each event, '
            'and the couple walks out of a doorway at the end.',
            {'bismillah': card('il_ivory_frame', 60), 'invite': card('il_floral_arch', 200),
@@ -248,7 +248,7 @@ CLEAN_EVENTS = {
 }
 
 # 5. Family Story: the bearded groom and his family in every scene
-make_story('il_story_family', 'Family Story', -25, 'il_blush_florals', 'acoustic',
+make_story('il_story_family', 'Family Story', -25, 'il_blush_florals', 'guitar',
            'A story with the families in it: the couple on their stage chairs, the groom with his elders at the nikah, '
            'haldi with the bride, hugs at the Valima and everyone together on stage at the end.',
            {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
@@ -308,7 +308,7 @@ def make_sketch_story(name, title, order, couple, music, about, per_card, ev, pr
 
 
 # 7. Sketch Wedding Story: the classic story in pencil, clean-shaven groom
-make_sketch_story('sk_story_classic', 'Pencil Sketch Story', -27, None, 'acoustic',
+make_sketch_story('sk_story_classic', 'Pencil Sketch Story', -27, None, 'guitar',
                   'The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with '
                   'the elders, the baraat with the dhol and the doli, with a soft touch of colour.',
                   {'bismillah': sk('il_floral_arch', 40), 'invite': sk('il_ivory_frame', 100),
