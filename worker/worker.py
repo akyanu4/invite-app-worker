@@ -1637,12 +1637,16 @@ def publish_catalog():
 def next_stale_preview(skip=()):
     """The next design whose preview is missing (first) or out of date, in the app's order."""
     todo = []
+    seen = _seen()
+    base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     for name, tpl in list_templates():
         if name in skip:
             continue
         try:
             if preview_is_fresh(name, tpl):
-                continue
+                if f"{base}/templates/{name}" in seen:
+                    continue
+                return name  # drawn but never uploaded (e.g. the worker stopped in between): upload it now
         except Exception:
             pass
         odir = load_design(name)[2]
