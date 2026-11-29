@@ -2,7 +2,7 @@
   "name": "il_royal_doors",
   "title": "Royal Doors",
   "description": "Carved golden doors open and the camera moves through into a marble garden.",
-  "order": -8,
+  "order": -3,
   "preview_scene": "couple",
   "preview_at": 0.8,
   "width": 1080,

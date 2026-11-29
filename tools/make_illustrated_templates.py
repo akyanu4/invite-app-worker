@@ -40,6 +40,16 @@ D = {
                         'Plum velvet, fairy lights, lanterns and a dholak on cushions.'),
     'il_rukhsati_doli': ('Rukhsati Doli', -300, 760, INK, None, 'romantic', ['Rukhsati', 'Light'],
                          'A flower-decked doli at dawn with petals in the air.'),
+    'il_nikah_family': ('Nikah with Family', -520, 760, INK, None, 'romantic', ['Nikah', 'Light', 'Family'],
+                        'The groom with his father and uncles on the nikah mattress under jasmine garlands.'),
+    'il_couple_chairs': ('Couple on Stage', -520, 760, INK, None, 'royal', ['Valima', 'Light', 'Family'],
+                         'The couple seated on carved gold chairs before a wall of roses and chandeliers.'),
+    'il_mehndi_sofa': ('Mehndi Sofa', -380, 640, INK, None, 'festive', ['Mehndi', 'Light', 'Family'],
+                       'The couple together on a cream and gold sofa with lanterns and jasmine strings.'),
+    'il_haldi_family': ('Haldi with Family', -420, 760, INK_MANJHA, None, 'festive', ['Haldi', 'Colourful', 'Family'],
+                        'The bride in yellow with her aunties and cousins applying haldi.'),
+    'il_reception_suit': ('Reception Evening', -420, 760, INK, None, 'guitar', ['Valima', 'Light', 'Family'],
+                          'The groom in a navy suit and the bride in blush under fairy lights.'),
     'il_royal_doors': ('Royal Doors', 0, 640, INK, None, 'romantic', ['Nikah', 'Light'],
                        'Carved golden doors open and the camera moves through into a marble garden.'),
 }
@@ -104,8 +114,10 @@ def walking_clip(height, at=30):  # the couple really walking towards us, in an 
             'y': 1930 - height // 2, 'in': at}
 
 
-def card(n, bg_from=None, slots=None):
+def card(n, bg_from=None, slots=None, dy=None):
     d = {'background': f'../{n}/background.mp4', 'look': look(n)}
+    if dy is not None:  # text moved up to leave room for people standing at the bottom
+        d['look']['text_dy'] = dy
     if bg_from is not None:
         d['bg_from'] = bg_from
     if slots:
@@ -113,8 +125,13 @@ def card(n, bg_from=None, slots=None):
     return d
 
 
-def events(nikah='il_mughal_courtyard', valima=None, baraat=None):
-    return {
+def standing(pic, height):  # a cut-out group standing at the bottom of the card
+    return {'type': 'image', 'src': f'illustrations/{pic}.png', 'size': height, 'x': 540,
+            'y': 1920 - height // 2, 'in': 4, 'dur': 30, 'reveal': 'blur'}
+
+
+def events(nikah='il_mughal_courtyard', valima=None, baraat=None, first=None):
+    d = {
         r'mehndi|mehendi|henna': card('il_mehndi_canopy'),
         r'haldi|ubtan|manjha|manja': card('il_manjha_drapes'),
         r'sangeet|sangit|dholki': card('il_dholki_night'),
@@ -123,6 +140,8 @@ def events(nikah='il_mughal_courtyard', valima=None, baraat=None):
         r'valima|walima|reception|dawat': valima or card('il_valima_hall', None, [walking_clip(620, 50)]),
         r'nikah|nikkah|nikha|nikaah': card(nikah),
     }
+    first = first or {}  # scenes chosen for this story are matched before the usual ones
+    return {**first, **{k: v for k, v in d.items() if k not in first}}
 
 
 EVENTS_SHOWN = ['Mehndi', 'Manjha', 'Dholki Night', 'Nikah Ceremony', 'Baraat', 'Valima Reception']
@@ -194,4 +213,33 @@ make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entran
             'closing': card('il_valima_hall', 300, [walking_clip(600, 30)])},
            events(baraat=card('il_baraat_entrance', None, [walking('couple_red', 640, 1500, 540, 60)])))
 
-print('wrote', len(D) + 4, 'designs')
+
+# family scenes: the groom's family at the nikah, haldi with the bride's family, hugs at the valima, reception
+FAMILY_EVENTS = {
+    r'haldi|ubtan|manjha|manja': card('il_haldi_family'),
+    r'mehndi|mehendi|henna': card('il_mehndi_sofa'),
+    r'reception': card('il_reception_suit'),
+    r'valima|walima|dawat': card('il_valima_hall', None, [standing('valima_hugs', 760)], -330),
+}
+
+# 5. Family Story: the families in every scene
+make_story('il_story_family', 'Family Story', -25, 'il_couple_chairs', 'royal',
+           'A story with the families in it: the groom with his elders at the nikah, haldi with the bride, '
+           'hugs at the Valima and everyone together on stage at the end.',
+           {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
+            'groom': card('il_nikah_family', 200), 'bride': card('il_haldi_family', 300),
+            'save': card('il_mehndi_sofa', 500),
+            'closing': card('il_blush_florals', 700, [standing('stage_family', 800)], -330)},
+           events(nikah='il_nikah_family', first=FAMILY_EVENTS))
+
+# 6. Mehndi & Haldi Story: colour and family up front, the couple on the mehndi sofa
+make_story('il_story_mehndi', 'Mehndi & Haldi Story', -26, 'il_mehndi_sofa', 'festive',
+           'A colourful story: mehndi drapes, haldi with the family, the couple on the sofa, the nikah with '
+           'the elders, and the reception in a suit.',
+           {'bismillah': card('il_mehndi_canopy', 40), 'invite': card('il_manjha_drapes', 100),
+            'groom': card('il_nikah_family', 300), 'bride': card('il_haldi_family', 100),
+            'save': card('il_couple_chairs', 400),
+            'closing': card('il_reception_suit', 700)},
+           events(nikah='il_nikah_family', first=FAMILY_EVENTS))
+
+print('wrote', len(D) + 6, 'designs')
