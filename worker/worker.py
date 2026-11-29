@@ -423,8 +423,9 @@ def font_set(name, tpl):
     return {key: FONTS / v for key, v in fs.items()}
 
 
-# The couple's names and the hall's name are what guests look for: drawn bigger and bold.
-EMPHASIS = ("{venue}", "{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}")
+# The couple's names, the hall and the families inviting are what guests look for: drawn bigger and bold.
+EMPHASIS = ("{venue}", "{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}", "{invite_hosts}",
+            "{compliments}")
 EMPHASIS_SCALE = {False: 1.1, True: 1.3}  # script names grow a little, small capitals (the hall) more
 
 
@@ -458,8 +459,8 @@ def _busy_map(frame, dark_text):
     sat = cv2.cvtColor(frame, cv2.COLOR_RGB2HSV)[..., 1].astype(np.float32)
     if dark_text:  # dark letters need a light, plain ground
         tone = np.clip((175 - g) / 90, 0, 1) + np.clip((sat - 90) / 120, 0, 1) * 0.5
-    else:  # gold letters need a dark ground
-        tone = np.clip((g - 150) / 80, 0, 1)
+    else:  # gold letters: the design chose its ground; only avoid the brightest glare
+        tone = np.clip((g - 235) / 20, 0, 1) * 0.5
     return cv2.GaussianBlur(np.clip(ed + tone * 0.8, 0, 1), (0, 0), 3)
 
 
