@@ -335,4 +335,32 @@ make_sketch_story('sk_story_family', 'Sketch Family Story', -28, None, 'guitar',
                    **{k: v for k, v in SK_EVENTS.items() if not any(w in k for w in ('nikah', 'haldi', 'reception', 'valima', 'baraat'))}},
            preview=['Valima', 'Baraat', 'Haldi', 'Nikah Ceremony'])
 
-print('wrote', len(D) + 8, 'designs')
+
+# 9. Sketched people on colourful paintings: pencil characters (bearded groom) over the painted scenes
+def mix(n, bg_from=None, pic=None, height=0, dy=None):
+    return card(n, bg_from, [sk_standing(pic, height)] if pic else None, dy)
+
+
+make_story('sk_story_colour', 'Sketch Characters Story', -29, 'il_blush_florals', 'guitar',
+           'Pencil-drawn people on colourful paintings: the couple on their chairs, the elders at the nikah, the '
+           'women with the dholak, dancers at the baraat, hugs at the Valima and the whole family at the end.',
+           {'bismillah': card('il_floral_arch', 40), 'invite': card('il_royal_doors', 0),
+            'couple': mix('il_rose_courtyard', 100, 'couple_chairs', 700, -360),
+            'groom': mix('il_ivory_frame', 200, 'nikah_family', 620, -380),
+            'bride': mix('il_mehndi_canopy', 300, 'dholak_women', 560, -380),
+            'save': mix('il_moonlit_arch', 500, 'couple_suit', 760, -330),
+            'closing': mix('il_mughal_courtyard', 900, 'stage_family', 800, -330)},
+           {r'mehndi|mehendi|henna': mix('il_mehndi_canopy', None, 'dholak_women', 560, -380),
+            r'haldi|ubtan|manjha|manja': card('il_manjha_drapes'),
+            r'sangeet|sangit|dholki|dholak|geet': mix('il_dholki_night', None, 'dholak_women', 560, -380),
+            r'baraat|barat|shaadi|shadi|wedding': mix('il_baraat_entrance', None, 'baraat_dancers', 700, -440),
+            r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('il_rukhsati_doli'),
+            r'reception': mix('il_rose_courtyard', None, 'couple_suit', 760, -330),
+            r'valima|walima|dawat': mix('il_valima_hall', None, 'valima_hugs', 760, -330),
+            r'nikah|nikkah|nikha|nikaah': mix('il_mughal_courtyard', None, 'nikah_family', 620, -380)},
+           preview=['Baraat', 'Nikah Ceremony', 'Valima', 'Dholak Geet'])
+_t = json.loads((ROOT / 'sk_story_colour' / 'template.json').read_text(encoding='utf-8'))
+_t['tags'] = STORY_TAGS + ['Sketch']
+(ROOT / 'sk_story_colour' / 'template.json').write_text(json.dumps(_t, indent=2, ensure_ascii=False), encoding='utf-8')
+
+print('wrote', len(D) + 9, 'designs')
