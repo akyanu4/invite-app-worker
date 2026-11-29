@@ -1526,6 +1526,44 @@ def upload_preview(name):
     _save_seen(seen)
 
 
+# Themes for the styles list: the app takes turns between them so customers see variety, and filters by them.
+THEMES = ["Stories", "Floral & pastel", "Mughal & royal", "Sketch", "Night & gold", "Colourful",
+          "Family scenes", "Classic"]
+THEME_OF = {"il_floral_arch": "Mughal & royal", "il_ivory_frame": "Mughal & royal", "il_moonlit_arch": "Mughal & royal",
+            "il_mughal_courtyard": "Mughal & royal", "il_rose_courtyard": "Mughal & royal",
+            "il_royal_doors": "Mughal & royal", "il_rukhsati_doli": "Mughal & royal", "il_valima_hall": "Mughal & royal",
+            "golden_doors": "Mughal & royal", "ivory_jharokha": "Mughal & royal", "rose_gold": "Floral & pastel"}
+FUNCTIONS = ["Nikah", "Mehndi", "Haldi", "Sangeet", "Baraat", "Valima", "Rukhsati"]
+
+
+def design_theme(name, tpl):
+    tags = set(tpl.get("tags", []))
+    if tpl.get("theme"):
+        return tpl["theme"]
+    if "Story" in tags:
+        return "Stories"
+    base = _mixes().get(name, {}).get("base", name)
+    if base in THEME_OF:
+        return THEME_OF[base]
+    for tag, theme in (("Sketch", "Sketch"), ("Blue", "Floral & pastel"), ("Floral", "Floral & pastel"),
+                       ("Pastel", "Floral & pastel"), ("Family", "Family scenes"), ("Dark", "Night & gold"),
+                       ("Colourful", "Colourful")):
+        if tag in tags:
+            return theme
+    return "Classic"
+
+
+def design_colour(name, tpl):
+    """(colour name, swatch hex) for the colour dots; a mix is named after its lettering colour."""
+    ink = (tpl.get("ink_colors") or {}).get("script") or [180, 138, 60]
+    hexc = "#%02X%02X%02X" % tuple(int(v) for v in ink[:3])
+    m = _mixes().get(name)
+    if m:
+        known = {"Maroon", "Emerald", "Navy", "Plum", "Copper", "Teal"}
+        return next((t for t in tpl.get("tags", []) if t in known), "Colour"), hexc
+    return "Original", hexc
+
+
 def publish_catalog():
     """Sends the design list to the app straight away, with every preview uploaded so far. Draws nothing:
     designs whose preview isn't ready yet join the list when it is (see refresh_one_preview)."""
@@ -1551,7 +1589,11 @@ def publish_catalog():
             "opening": OPENING_TITLES.get(opening_for(name, tpl, tpl.get("category", "marriage")) or "", ""),
             "music_title": tpl.get("music_title") or tracks.get(tpl.get("music_id"), ""),
             "preview_url": pic,
+            "theme": design_theme(name, tpl),
+            "events": [f for f in FUNCTIONS if f in tpl.get("tags", [])],
+            "group": _mixes().get(name, {}).get("base", name),
         }
+        entry["colour"], entry["swatch"] = design_colour(name, tpl)
         clip = seen.get(f"{base}/templates/{name}_preview", {}).get("url")
         if clip:
             entry["preview_video_url"] = clip

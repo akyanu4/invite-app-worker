@@ -151,6 +151,10 @@ export default function App() {
           onBack={home}
           onType={() => setRoute({ name: 'details', design, fields: startFields(cat), events: [] })}
           onScan={() => setRoute({ name: 'card', design })}
+          variants={(templates ?? [])
+            .filter((x) => (x.group ?? x.id) === (design.group ?? design.id))
+            .sort((a, b) => Number((b.group ?? b.id) === b.id) - Number((a.group ?? a.id) === a.id) || (a.order ?? 100) - (b.order ?? 100))}
+          onSwitch={(d) => setRoute({ name: 'template', design: d })}
         />
       );
       break;

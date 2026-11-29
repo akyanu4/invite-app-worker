@@ -19,6 +19,15 @@ export type Category = {
 
 export type TemplateInfo = {
   id: string;
+  /** Theme used to mix the list and filter it, e.g. "Floral & pastel". */
+  theme?: string;
+  /** Functions this design suits: Nikah, Mehndi, Haldi, Sangeet, Baraat, Valima, Rukhsati. */
+  events?: string[];
+  /** Designs sharing a group are colour versions of one design (the group is the original's id). */
+  group?: string;
+  /** Colour name and swatch of this version, e.g. "Emerald", "#106048". */
+  colour?: string;
+  swatch?: string;
   /** Fixed style number shown with the design, e.g. QIN001. */
   code?: string;
   title: string;

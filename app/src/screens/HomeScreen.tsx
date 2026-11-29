@@ -23,6 +23,10 @@ function statusBadge(o?: Order) {
 }
 
 const PAGE = 30;
+const THEME_ORDER = ['Stories', 'Floral & pastel', 'Mughal & royal', 'Night & gold', 'Sketch', 'Colourful', 'Family scenes', 'Classic'];
+const FUNCTION_ORDER = ['Nikah', 'Mehndi', 'Haldi', 'Sangeet', 'Baraat', 'Valima', 'Rukhsati'];
+const FUNCTION_LABEL: Record<string, string> = { Sangeet: 'Dholki & Sangeet' };
+const indexOr = (list: string[], v: string) => (list.includes(v) ? list.indexOf(v) : list.length);
 
 export function HomeScreen(props: {
   categories: Category[];
@@ -39,7 +43,8 @@ export function HomeScreen(props: {
 }) {
   const { history, templates, categories, category, config, shop } = props;
   const inst = useInstallPrompt();
-  const [tag, setTag] = useState<string>('');
+  const [theme, setTheme] = useState<string>('');
+  const [fn, setFn] = useState<string>('');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [sort, setSort] = useState<Sort>('featured');
@@ -64,28 +69,59 @@ export function HomeScreen(props: {
     () => (templates ? templates.filter((t) => (t.category ?? 'marriage') === cat?.id) : null),
     [templates, cat?.id]
   );
-  // "Story" (illustrated end to end) comes first, the rest A-Z
-  const tags = useMemo(
-    () => [...new Set((inCategory ?? []).flatMap((t) => t.tags ?? []))].sort((a, b) => Number(b === 'Story') - Number(a === 'Story') || a.localeCompare(b)),
+  // colour versions of one design share a group: the list shows one card per group
+  const groups = useMemo(() => {
+    const m = new Map<string, TemplateInfo[]>();
+    for (const t of inCategory ?? []) {
+      const g = t.group ?? t.id;
+      m.set(g, [...(m.get(g) ?? []), t]);
+    }
+    for (const [g, list] of m) list.sort((a, b) => Number(b.id === g) - Number(a.id === g) || (a.order ?? 100) - (b.order ?? 100));
+    return m;
+  }, [inCategory]);
+  const variantsOf = (t: TemplateInfo) => groups.get(t.group ?? t.id) ?? [t];
+  const themes = useMemo(
+    () => THEME_ORDER.filter((th) => (inCategory ?? []).some((t) => t.theme === th)),
+    [inCategory],
+  );
+  const functions = useMemo(
+    () => FUNCTION_ORDER.filter((f) => (inCategory ?? []).some((t) => t.events?.includes(f))),
     [inCategory],
   );
   const matching = useMemo(() => {
     if (!inCategory) return null;
-    let list = tag ? inCategory.filter((t) => t.tags?.includes(tag)) : [...inCategory];
     const q = query.trim().toLowerCase();
-    if (q) {
-      // a style number: "QIN012", "qin 12" or just "12"
-      const num = /^(qin)?\s*0*(\d+)$/.exec(q);
-      list = num
-        ? list.filter((t) => Number((t.code ?? '').slice(3)) === Number(num[2]))
-        : list.filter((t) =>
-            [t.title, t.code, t.description, ...(t.tags ?? [])].some((v) => (v ?? '').toLowerCase().includes(q)),
-          );
+    const num = /^(qin)?\s*0*(\d+)$/.exec(q);
+    const hit = (t: TemplateInfo) =>
+      !q ||
+      (num
+        ? Number((t.code ?? '').slice(3)) === Number(num[2])
+        : [t.title, t.code, t.description, t.theme, t.colour, ...(t.tags ?? [])].some((v) => (v ?? '').toLowerCase().includes(q)));
+    const cards: TemplateInfo[] = [];
+    for (const members of groups.values()) {
+      const first = members[0];
+      if (theme && first.theme !== theme) continue;
+      if (fn && !first.events?.includes(fn)) continue;
+      // a search for one colour's style number shows that colour; otherwise the original
+      const card = q ? members.find(hit) : first;
+      if (card) cards.push(card);
     }
-    return list.sort((a, b) => (sort === 'az' ? a.title.localeCompare(b.title) : (a.order ?? 100) - (b.order ?? 100)));
-  }, [inCategory, tag, sort, query]);
+    if (sort === 'az') return cards.sort((a, b) => a.title.localeCompare(b.title));
+    // Featured: take turns between themes, so the first screen shows one of each
+    const byTheme = new Map<string, TemplateInfo[]>();
+    for (const c of cards.sort((a, b) => (a.order ?? 100) - (b.order ?? 100))) {
+      const k = c.theme ?? '';
+      byTheme.set(k, [...(byTheme.get(k) ?? []), c]);
+    }
+    const lanes = [...byTheme.entries()]
+      .sort((a, b) => indexOr(THEME_ORDER, a[0]) - indexOr(THEME_ORDER, b[0]))
+      .map((e) => e[1]);
+    const out: TemplateInfo[] = [];
+    for (let i = 0; out.length < cards.length; i++) for (const lane of lanes) if (lane[i]) out.push(lane[i]);
+    return out;
+  }, [inCategory, groups, theme, fn, sort, query]);
   // a long list loads a page at a time
-  useEffect(() => setLimit(PAGE), [tag, query, sort, category]);
+  useEffect(() => setLimit(PAGE), [theme, fn, query, sort, category]);
   const shown = useMemo(() => (matching ? matching.slice(0, limit) : null), [matching, limit]);
 
   const shopPrice = shop?.status === 'approved';
@@ -133,7 +169,8 @@ export function HomeScreen(props: {
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   onPress={() => {
-                    setTag('');
+                    setTheme('');
+                    setFn('');
                     props.onCategory(c.id);
                   }}
                   style={({ pressed }) => ({
@@ -212,18 +249,27 @@ export function HomeScreen(props: {
             )}
           </View>
         )}
-        {tags.length > 1 && (inCategory?.length ?? 0) > 1 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} contentContainerStyle={{ paddingRight: 8 }}>
-            <Chip label="All styles" on={!tag} onPress={() => setTag('')} />
-            {tags.map((t) => (
-              <Chip key={t} label={t} on={tag === t} onPress={() => setTag(tag === t ? '' : t)} />
+        {themes.length > 1 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ paddingRight: 8 }}>
+            <Chip label="All styles" on={!theme} onPress={() => setTheme('')} />
+            {themes.map((t) => (
+              <Chip key={t} label={t} on={theme === t} onPress={() => setTheme(theme === t ? '' : t)} />
+            ))}
+          </ScrollView>
+        )}
+        {functions.length > 1 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} contentContainerStyle={{ paddingRight: 8, alignItems: 'center' }}>
+            <Text style={[s.small, { marginRight: 8 }]}>For</Text>
+            <Chip label="Any function" on={!fn} onPress={() => setFn('')} />
+            {functions.map((f) => (
+              <Chip key={f} label={FUNCTION_LABEL[f] ?? f} on={fn === f} onPress={() => setFn(fn === f ? '' : f)} />
             ))}
           </ScrollView>
         )}
         {shown && shown.length === 0 ? (
           <View style={[s.panel, { alignItems: 'center', paddingVertical: 28, marginBottom: 16 }]}>
             <Ionicons name="color-palette-outline" size={28} color={C.gold} />
-            {query || tag ? (
+            {query || theme || fn ? (
               <>
                 <Text style={[s.body, { fontFamily: F.semi, marginTop: 8 }]}>No designs match</Text>
                 <Text style={[s.small, { marginTop: 2, textAlign: 'center' }]}>
@@ -239,7 +285,7 @@ export function HomeScreen(props: {
           </View>
         ) : (
           <>
-            <TemplateGrid templates={shown} onPick={props.onPickTemplate} />
+            <TemplateGrid templates={shown} onPick={props.onPickTemplate} variants={variantsOf} />
             {!!matching && matching.length > limit && (
               <Pressable
                 onPress={() => setLimit(limit + PAGE)}

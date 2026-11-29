@@ -11,6 +11,8 @@ export function TemplateGrid(props: {
   templates: TemplateInfo[] | null;
   selected?: string;
   onPick: (t: TemplateInfo) => void;
+  /** Colour versions of a design, shown as dots under its name. */
+  variants?: (t: TemplateInfo) => TemplateInfo[];
 }) {
   const list = props.templates;
   if (!list) {
@@ -59,6 +61,22 @@ export function TemplateGrid(props: {
             <Text numberOfLines={1} style={{ marginTop: t.code ? 1 : 7, fontFamily: on ? F.bold : F.semi, fontSize: 13, color: on ? C.maroon : C.ink }}>
               {t.title}
             </Text>
+            {(() => {
+              const vs = props.variants?.(t) ?? [];
+              if (vs.length < 2) return null;
+              return (
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5 }} accessibilityLabel={`${vs.length} colours`}>
+                  {vs.slice(0, 6).map((v) => (
+                    <View
+                      key={v.id}
+                      style={{ width: 11, height: 11, borderRadius: 6, marginRight: 4, backgroundColor: v.swatch ?? C.gold,
+                               borderWidth: v.id === t.id ? 1.5 : 0, borderColor: C.ink }}
+                    />
+                  ))}
+                  {vs.length > 6 && <Text style={{ fontFamily: F.body, fontSize: 11, color: C.muted }}>+{vs.length - 6}</Text>}
+                </View>
+              );
+            })()}
           </Pressable>
         );
       })}

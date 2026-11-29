@@ -30,8 +30,12 @@ export function TemplateScreen(props: {
   onBack: () => void;
   onType: () => void;
   onScan: () => void;
+  /** Colour versions of this design (including itself); tapping one switches to it. */
+  variants?: TemplateInfo[];
+  onSwitch?: (t: TemplateInfo) => void;
 }) {
   const t = props.design;
+  const vs = props.variants ?? [];
   const cat = props.category;
   const [watching, setWatching] = useState(false);
   const includes = [
@@ -92,7 +96,33 @@ export function TemplateScreen(props: {
           <Text style={[s.small, { textAlign: 'center', marginTop: 10 }]}>Full sample video coming soon</Text>
         )}
 
-        {!!t.code && <Text style={[s.small, { marginTop: 22, color: C.gold, letterSpacing: 0.5 }]}>Style {t.code}</Text>}
+        {vs.length > 1 && (
+          <View style={{ marginTop: 18, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
+              {vs.map((v) => {
+                const on = v.id === t.id;
+                return (
+                  <Pressable
+                    key={v.id}
+                    onPress={() => !on && props.onSwitch?.(v)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={`${v.colour ?? 'Colour'} version, style ${v.code ?? ''}`}
+                    hitSlop={6}
+                    style={{ width: 34, height: 34, borderRadius: 17, margin: 5, alignItems: 'center', justifyContent: 'center',
+                             borderWidth: on ? 2 : 1, borderColor: on ? C.ink : C.line }}
+                  >
+                    <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: v.swatch ?? C.gold }} />
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={[s.small, { marginTop: 2 }]}>
+              {t.colour && t.colour !== 'Original' ? `${t.colour} lettering` : 'Original colours'} · {vs.length} colours
+            </Text>
+          </View>
+        )}
+        {!!t.code && <Text style={[s.small, { marginTop: vs.length > 1 ? 14 : 22, color: C.gold, letterSpacing: 0.5 }]}>Style {t.code}</Text>}
         <Text style={[s.title, { marginTop: t.code ? 2 : 22 }]}>{t.title}</Text>
         {!!t.description && <Text style={[s.muted, { marginTop: 6 }]}>{t.description}</Text>}
 
