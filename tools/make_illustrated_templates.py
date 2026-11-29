@@ -86,7 +86,7 @@ def couple_scene(sc, pic, top):
         elif k in pos:
             x['y'], x['size'] = pos[k]
             keep.append(x)
-    height = 1900 - (top + 530)
+    height = int((1900 - (top + 530)) * 0.9)  # a little shorter, leaving room for the bigger names
     keep.append({'type': 'image', 'src': f'illustrations/{pic}.png', 'size': height, 'x': 540,
                  'y': 1900 - height // 2, 'in': 2, 'dur': 30, 'reveal': 'blur'})
     s['slots'] = keep
@@ -312,7 +312,7 @@ make_sketch_story('sk_story_classic', 'Pencil Sketch Story', -27, None, 'guitar'
                   'The whole wedding drawn in pencil on cream paper: arches, the mosque under the moon, the nikah with '
                   'the elders, the baraat with the dhol and the doli, with a soft touch of colour.',
                   {'bismillah': sk('il_floral_arch', 40), 'invite': sk('il_ivory_frame', 100),
-                   'couple': sk('il_mughal_courtyard', 200, [sk_standing('couple_nikah', 700)], -360),
+                   'couple': sk('il_mughal_courtyard', 200, [sk_standing('couple_nikah', 620)], -360),
                    'groom': sk('il_moonlit_arch', 300), 'bride': sk('il_rose_courtyard', 500),
                    'save': sk('il_blush_florals', 700), 'closing': sk('il_mughal_courtyard', 900)},
                   SK_EVENTS,

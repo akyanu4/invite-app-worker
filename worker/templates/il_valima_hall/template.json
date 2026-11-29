@@ -220,9 +220,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_valima.png",
-          "size": 970,
+          "size": 873,
           "x": 540,
-          "y": 1415,
+          "y": 1464,
           "in": 2,
           "dur": 30,
           "reveal": "blur"

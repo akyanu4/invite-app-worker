@@ -220,9 +220,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_red.png",
-          "size": 1070,
+          "size": 963,
           "x": 540,
-          "y": 1365,
+          "y": 1419,
           "in": 2,
           "dur": 30,
           "reveal": "blur"

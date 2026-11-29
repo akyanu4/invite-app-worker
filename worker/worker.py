@@ -447,8 +447,11 @@ def _reflow(pngs):
 def _edge_map(frame):
     """How much drawn detail (frames, flowers, people) each spot has, 0..1. frame: RGB at quarter size."""
     g = cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY).astype(np.float32)
-    ed = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3))
-    return np.clip(cv2.GaussianBlur(ed, (0, 0), 2.0) / 45, 0, 1)
+    ed = cv2.GaussianBlur(np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3),
+                                   cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)), (0, 0), 2.0)
+    # pencil sketches have faint lines: judge detail against the picture's own strongest lines
+    scale = float(np.clip(np.percentile(ed, 97) * 0.8, 12, 45))
+    return np.clip(ed / scale, 0, 1)
 
 
 def _busy_map(frame, dark_text):
@@ -486,19 +489,25 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
             x0, y0 = int((s["x"] - w / 2) / 4), int((s["y"] - h / 2) / 4)
             ys, xs = slice(max(0, y0), min(480, y0 + a.shape[0])), slice(max(0, x0), min(270, x0 + a.shape[1]))
             sub = a[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
-            busy[ys, xs] = np.maximum(busy[ys, xs], cv2.dilate(sub, np.ones((5, 5), np.uint8)))
+            # people are never written over: a wide margin around them counts as fully busy
+            busy[ys, xs] = np.maximum(busy[ys, xs], np.clip(cv2.dilate(sub, np.ones((11, 11), np.uint8)) * 2, 0, 1))
     pad = 34  # text images carry 40px of empty margin
 
-    def boxes(shift):
+    mid = (min(s["y"] for _, _, _, s in texts) + max(s["y"] for _, _, _, s in texts)) / 2
+
+    def ypos(s, f):  # f < 1 draws the lines closer together around the middle of the block
+        return mid + (s["y"] - mid) * f
+
+    def boxes(shift, f=1.0):
         for p, w, h, s in texts:
-            cy = s["y"] + dy + shift
+            cy = ypos(s, f) + dy + shift
             yield (int((s["x"] - w / 2 + pad) / 4), int((cy - h / 2 + pad) / 4),
                    int((s["x"] + w / 2 - pad) / 4), int((cy + h / 2 - pad) / 4))
 
-    def cost(shift):
+    def cost(shift, f=1.0):
         tot = area = 0.0
         worst = 0.0
-        for x0, y0, x1, y1 in boxes(shift):
+        for x0, y0, x1, y1 in boxes(shift, f):
             if y0 < 22 or y1 > 466:
                 return 9.0
             r = busy[y0:y1, max(0, x0):min(270, x1)]
@@ -506,11 +515,27 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
             area += r.size
             worst = max(worst, float(r.mean()) if r.size else 0.0)
         # every line must sit in open space, not just most of them: a small label on the arch counts too
-        return tot / max(area, 1) + 0.8 * worst + 0.00035 * abs(shift)
+        return tot / max(area, 1) + 0.8 * worst + 0.00035 * abs(shift) + (1 - f) * 0.25
 
     c0 = cost(0)
-    best = min(range(-760, 761, 8), key=cost)
-    shift = best if cost(best) < c0 - 0.04 else 0
+    # where the open space is too short for the block, the lines may also come a little closer together
+    best_c, shift, squeeze = c0, 0, 1.0
+    def fits(f):  # drawn closer together, no two lines may touch
+        spans = sorted((ypos(s, f) - h / 2 + 46, ypos(s, f) + h / 2 - 46) for _, _, h, s in texts)
+        return all(a[1] <= b[0] for a, b in zip(spans, spans[1:]))
+
+    for f in (1.0, 0.9, 0.82):
+        if f < 1.0 and not fits(f):
+            break
+        b = min(range(-760, 761, 8), key=lambda v: cost(v, f))
+        c = cost(b, f)
+        if c < best_c - 0.04:
+            best_c, shift, squeeze = c, b, f
+    if squeeze < 1.0:
+        for k, (p, w, h, s) in enumerate(pngs):
+            if s.get("type") not in ("image", "clip"):
+                pngs[k] = (p, w, h, {**s, "y": ypos(s, squeeze)})
+        texts = [(p, w, h, s) for p, w, h, s in pngs if s.get("type") not in ("image", "clip")]
     dy += shift
     # a line still touching a decorated edge (a pillar, flowers) gets a little narrower; never more than a
     # quarter smaller, so every word stays easy to read

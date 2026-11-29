@@ -274,9 +274,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_nikah.png",
-          "size": 680,
+          "size": 612,
           "x": 540,
-          "y": 1560,
+          "y": 1594,
           "in": 2,
           "dur": 30,
           "reveal": "blur"
