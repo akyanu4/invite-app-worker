@@ -903,11 +903,18 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
 
     pngs = []
     clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
-    split_date = (scene.get("look") or {}).get("date_layout", tpl.get("date_layout")) == "split"
+    date_layout = (scene.get("look") or {}).get("date_layout", tpl.get("date_layout"))
+    split_date = date_layout == "split"
+    pipe_date = date_layout == "pipe"  # one line: "16 APRIL 2026  |  7:00 PM", leaving more room for the picture
     for k, s in enumerate(scene["slots"]):
         p = work / f"s{idx}_{k}.png"
         if s.get("type") == "clip":
             continue
+        if pipe_date and s.get("text") == "{time}":
+            continue  # on the date's own line
+        if pipe_date and s.get("text") == "{date}" and fmt["date"].strip():
+            s = {**s, "text": "{date}  |  {time}" if fmt["time"].strip() else "{date}",
+                 "size": int(s["size"] * 0.82), "_grow": -105}
         if s.get("type") == "divider":
             w, h = divider_png(s.get("width", 300), p, style_of(s))
         elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
@@ -943,15 +950,23 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
                 big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
                 # names of people stay on one line; a hall or a family list may go onto two lines
-                two = s["font"] != "script" or any(k in s["text"] for k in ("{compliments}", "{invite_hosts}"))
+                two = s["font"] != "script" or any(k in s["text"] for k in ("{compliments}", "{invite_hosts}",
+                                                                             "{groom_name}", "{bride_name}"))
                 w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
                 s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
             else:
                 w, h = text_png(text, fp, size, mw(s), p, style_of(s))
-                s = {**s, "_text": text, "_size": size}
+                two = False
+                if s["font"] != "script" and len(text.split()) >= 3 and "\n" not in text:
+                    # a long line (a parent's full name, "the Most Beneficent...") goes on two lines
+                    # rather than being shrunk too small to read
+                    w2, h2 = text_png(text, fp, size, mw(s), p, style_of(s), wrap=True)
+                    if h2 > h * 1.4:  # it did wrap
+                        two, h0, w, h = True, h, w2, h2
+                s = {**s, "_text": text, "_size": size, "_two": two, **({"_grow": h - h0} if two else {})}
         pngs.append((p, w, h, s))
     pngs = _reflow(pngs)
-    if tpl.get("auto_place", True):
+    if scene.get("auto_place", tpl.get("auto_place", True)):
         bg_path = tdir / (scene.get("background_override") or tpl["background"])
         dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of,
                             hold=bool(tpl.get("_text_nudge")))
@@ -1251,7 +1266,8 @@ OPENING_TITLES = {"envelope": "Black and gold envelope", "curtain": "Velvet curt
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
                   "bluepetals": "Blue rose petals", "hallcard": "Card in a palace hall",
-                  "bismillah": "Bismillah in gold", "velvetbox": "Emerald velvet box", "haveli": "Haveli doors"}
+                  "bismillah": "Bismillah in gold", "velvetbox": "Emerald velvet box", "haveli": "Haveli doors",
+                  "marblepanel": "Marble panel in a courtyard"}
 
 
 def opening_for(name, tpl, category, asked=None):
@@ -1432,7 +1448,35 @@ def _mixes():
     return _design_cache["mixes"]
 
 
-def load_design(name):
+def load_design(name, *a, **k):
+    tpl, adir, odir = _load_design_raw(name, *a, **k)
+    return _readable(tpl), adir, odir
+
+
+def _readable(tpl):
+    """Bigger small lines for every design (guests found addresses and invitation lines hard to read on a phone):
+    small text grows most, names and titles stay as they are, and each card's lines spread apart to match."""
+    import copy
+    t = copy.deepcopy(tpl)
+    for sc in t.get("scenes", []):
+        words = [x for x in sc.get("slots", []) if x.get("type") in (None, "text")]
+        if not words:
+            continue
+        grew = []
+        for x in words:
+            z = x["size"]
+            k = 1.35 if z <= 45 else 1.25 if z <= 60 else 1.15 if z <= 80 else 1.08 if z <= 100 else 1.0
+            x["size"] = int(round(z * k))
+            grew.append(k)
+        spread = 1 + (sum(grew) / len(grew) - 1) * 0.6
+        block = [x for x in sc["slots"] if x.get("type") in (None, "text", "divider", "art")]
+        mid = (min(x["y"] for x in block) + max(x["y"] for x in block)) / 2
+        for x in block:
+            x["y"] = int(mid + (x["y"] - mid) * spread)
+    return t
+
+
+def _load_design_raw(name):
     """(tpl, asset_dir, out_dir): a folder design, or a mix = a base design with some settings changed
     (colours, fonts, opening, music, animation). Asset_dir holds its backgrounds; out_dir its preview/sample."""
     tdir = TEMPLATES / name

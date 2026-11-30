@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
-KINDS = ["haveli", "velvetbox", "bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
+KINDS = ["marblepanel", "haveli", "velvetbox", "bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
 GOLD = np.array([212, 170, 92], np.float32)
 GOLD_HI = np.array([250, 226, 160], np.float32)
 
@@ -1392,7 +1392,60 @@ def haveli_opening(target, out_mp4, initials, script_font, fps, names=None):
     return (n + 3) / rate
 
 
-OWN = {"haveli": haveli_opening}  # openings drawn from a still picture, with their own timing
+# --------------------------------------------------------------------------- marble panel (from a still picture)
+MARBLE = Path(__file__).resolve().parent / "art" / "openings" / "marble_panel.jpg"
+MARBLE_PLAIN = (352, 360, 735, 1305)   # the panel's plain middle, in 1080x1920 pixels
+MARBLE_CROP = (247, 307, 838, 1358)    # where the camera ends: the first card's own background is this crop
+
+
+def marble_opening(target, out_mp4, initials, script_font, fps, names=None):
+    """A white marble jali panel in a Mughal courtyard: a light sweeps across it, the couple's names are written in
+    gold on its plain middle, then the camera moves in until the panel's middle fills the screen and becomes the
+    first card."""
+    img = np.asarray(Image.open(MARBLE).convert("RGB").resize((W, H)), np.float32)
+    art = _names_art(names or [initials], script_font)
+    cx0, cy0, cx1, cy1 = MARBLE_CROP
+    z_end = W / (cx1 - cx0)
+    c_end = ((cx0 + cx1) / 2, (cy0 + cy1) / 2)
+    px0, py0, px1, py1 = MARBLE_PLAIN
+    T_WRITE, T_PUSH, T_END = (1.0, 3.0), (3.6, 5.8), 6.6
+    rate = float(Fraction(fps))
+    n = int(round(T_END * rate))
+    wr = Writer(out_mp4, fps)
+    try:
+        for i in range(n):
+            t = i / rate
+            f = img.copy()
+            # a soft light passing over the marble
+            sweep = seg(t, 0.2, 1.6)
+            if 0 < sweep < 1:
+                xs = np.arange(W, dtype=np.float32)[None, :]
+                ys = np.arange(H, dtype=np.float32)[:, None]
+                band = np.exp(-(((xs - ys * 0.35) - (sweep * 1700 - 500)) / 90) ** 2)
+                m = np.zeros((H, W), np.float32)
+                m[py0 - 60:py1 + 60, px0 - 60:px1 + 60] = 1
+                over(f, np.broadcast_to(np.array([255, 250, 236], np.float32), f.shape), band * m * 0.35)
+            # the names, written in gold on the plain middle; they fade as the camera reaches the first card
+            fade = 1 - ease(seg(t, T_PUSH[1] - 0.5, T_PUSH[1] + 0.2))
+            if t >= T_WRITE[0] and fade > 0:
+                g = _names_on_rect(f.copy(), art, (px0 + 20, py0 + 120, px1 - px0 - 40, py1 - py0 - 300),
+                                   ease(seg(t, *T_WRITE)))
+                f = blend(f, g, fade)
+            u = ease(seg(t, *T_PUSH))
+            z = blend(1.0 + 0.04 * seg(t, 0, T_PUSH[0]), z_end, u)
+            fx, fy = blend(W / 2, c_end[0], u), blend(H / 2, c_end[1], u)
+            M = np.float32([[z, 0, W / 2 - fx * z], [0, z, H / 2 - fy * z]])
+            f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            f = blend(f, target, ease(seg(t, T_PUSH[1] - 0.2, T_END)))
+            wr.put(f)
+        for _ in range(3):
+            wr.put(target)
+    finally:
+        wr.close()
+    return (n + 3) / rate
+
+
+OWN = {"haveli": haveli_opening, "marblepanel": marble_opening}  # openings drawn from a still picture, with their own timing
 
 
 SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seconds
