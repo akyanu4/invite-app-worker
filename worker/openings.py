@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
-KINDS = ["bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
+KINDS = ["velvetbox", "bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
 GOLD = np.array([212, 170, 92], np.float32)
 GOLD_HI = np.array([250, 226, 160], np.float32)
 
@@ -1093,6 +1093,179 @@ def _names_on_card(f, k, track, art, sc, xoff):
     return f
 
 
+# --------------------------------------------------------------------------- filmed openings
+# Openings made from a filmed clip (art/openings/<file>). Each clip starts on something plain where the couple's
+# initials go (a gold medallion, a plaque), and ends on a blank card where their names are written.
+#   fit:     "fill" (a portrait clip fills the screen) or "band" (a landscape clip across the middle, with a soft
+#            blurred copy of itself above and below)
+#   plate:   (x, y, w, h) of the plain gold area in the clip's first frame, in the clip's own pixels
+#   plate_until: clip seconds after which the plate moves (the lid opens): the initials are gone by then
+#   squash:  how flat the initials look on the plate (seen at an angle)
+#   card:    (x, y, w, h) of the blank card in the clip's last frame
+FILMED = {
+    "velvetbox": {"file": "velvet_box.mp4", "fit": "band", "plate": (338, 128, 150, 52), "plate_until": 1.7,
+                  "squash": 0.42, "card": (88, 44, 646, 404), "speed": 0.85, "zoom": 1.3},
+}
+
+
+def _filmed_frames(path, fit, zoom=1.0):
+    cap = cv2.VideoCapture(str(path))
+    rate = cap.get(cv2.CAP_PROP_FPS) or 24
+    raw = []
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        raw.append(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))
+    cap.release()
+    h, w = raw[0].shape[:2]
+    cut = int((w - w / zoom) / 2) if fit == "band" else 0  # trim the sides so the subject is bigger
+    if cut:
+        raw = [f[:, cut:w - cut] for f in raw]
+    h, w = raw[0].shape[:2]
+    if fit == "band":
+        sc = W / w
+        bh = int(round(h * sc))
+        top = (H - bh) // 2
+        feather = np.clip(np.minimum(np.arange(bh), bh - 1 - np.arange(bh)) / 60, 0, 1).astype(np.float32)[:, None]
+    else:
+        sc = H / h
+        top = 0
+    out = []
+    for f in raw:
+        f = f.astype(np.float32)
+        if fit == "band":
+            fg = cv2.resize(f, (W, bh), interpolation=cv2.INTER_LANCZOS4)
+            fg = np.clip(fg * 1.5 - cv2.GaussianBlur(fg, (0, 0), 2.0) * 0.5, 0, 255)
+            bs = H / h  # behind: the same frame, big, blurred and a little darker
+            big = cv2.resize(f, (int(w * bs), H), interpolation=cv2.INTER_LINEAR)
+            x = (big.shape[1] - W) // 2
+            bg = cv2.GaussianBlur(big[:, x:x + W], (0, 0), 60) * 0.45
+            bg = bg * (0.6 + 0.4 * radial(H, W, W / 2, H / 2, H * 0.62)[..., None])  # darker towards the edges
+            frame = bg.copy()
+            frame[top:top + bh] = bg[top:top + bh] * (1 - feather[..., None]) + fg * feather[..., None]
+        else:
+            ww = int(round(w * sc))
+            big = cv2.resize(f, (ww, H), interpolation=cv2.INTER_LANCZOS4)
+            x = (ww - W) // 2
+            frame = np.clip(big[:, x:x + W] * 1.5 - cv2.GaussianBlur(big[:, x:x + W], (0, 0), 2.0) * 0.5, 0, 255)
+        out.append(frame)
+    to_screen = (lambda px, py: ((px - cut) * sc, top + py * sc)) if fit == "band" else \
+        (lambda px, py: (px * sc - (int(round(w * sc)) - W) // 2, py * sc))
+    return out, raw, rate, sc, to_screen
+
+
+def _track_plate(raw, plate):
+    """The gold plate's box in each frame until it can't be found (the lid opens): follows its gold colour."""
+    x, y, w, h = plate
+    boxes = []
+    for f in raw:
+        hsv = cv2.cvtColor(f, cv2.COLOR_RGB2HSV)
+        gold = ((hsv[..., 0] > 10) & (hsv[..., 0] < 35) & (hsv[..., 1] > 90) & (hsv[..., 2] > 120)).astype(np.uint8)
+        x0, y0 = max(0, x - w // 2), max(0, y - h)
+        sub = gold[y0:y + 2 * h, x0:x + w + w // 2]
+        n, lab, st, cen = cv2.connectedComponentsWithStats(sub)
+        best = max(range(1, n), key=lambda i: st[i, 4], default=None)
+        if best is None or st[best, 4] < 0.5 * w * h * 0.78:
+            boxes.append(None)
+            continue
+        bx, by, bw, bh = st[best, :4]
+        x, y, w, h = int(bx + x0), int(by + y0), int(bw), int(bh)
+        boxes.append((x, y, w, h))
+    return boxes
+
+
+def filmed_opening(kind, target, out_mp4, initials, script_font, fps, names=None):
+    cfg = FILMED[kind]
+    path = Path(__file__).resolve().parent / "art" / "openings" / cfg["file"]
+    frames, raw, src_rate, sc, to_screen = _filmed_frames(path, cfg["fit"], cfg.get("zoom", 1.0))
+    cut = int((raw[0].shape[1] * cfg.get("zoom", 1.0) - raw[0].shape[1]) / 2) if cfg["fit"] == "band" else 0
+    px, py, pw, ph = cfg["plate"]
+    boxes = _track_plate(raw, (px - cut, py, pw, ph))
+    boxes = [None if b is None else (b[0] + cut, b[1], b[2], b[3]) for b in boxes]
+    speed = cfg.get("speed", 1.0)
+    rate = float(Fraction(fps))
+    hold, rest, tail = 1.3, (1.6 if names else 0.4), 0.9
+    clip_len = len(frames) / src_rate / speed
+    total = hold + clip_len + rest + tail
+    # the initials, pressed into the plate
+    _, _, pw0, ph0 = cfg["plate"]
+    S = int(pw0 * sc)
+    fs = int(S * 0.55)
+    while fs > 12 and ImageFont.truetype(str(script_font), fs).getbbox(initials)[2] > S * 0.78:
+        fs -= 2
+    ini = text_mask(initials, script_font, fs, S, S)
+    ini = cv2.GaussianBlur(cv2.dilate(ini, np.ones((4, 4), np.uint8)), (0, 0), 0.7)
+    gy, gx = np.gradient(cv2.GaussianBlur(ini, (0, 0), 1.2))
+    light = np.clip(0.55 + (gx + gy) * 9, 0.2, 1.6)
+    ink = np.broadcast_to(np.array([112, 76, 26], np.float32), (S, S, 3)) * light[..., None]
+    ink = ink + np.clip(light - 1.0, 0, 1)[..., None] * 170
+    # the names, for the card in the last frame
+    cx0, cy0, cw0, ch0 = cfg["card"]
+    (cxa, cya), (cxb, cyb) = to_screen(cx0, cy0), to_screen(cx0 + cw0, cy0 + ch0)
+    art = _names_art(names, script_font) if names else None
+    n = int(round(total * rate))
+    wr = Writer(out_mp4, fps)
+    try:
+        for i in range(n):
+            t = i / rate
+            pos = min(len(frames) - 1.0, max(0.0, (t - hold) * src_rate * speed))
+            k = int(pos)
+            f = blend(frames[k], frames[min(k + 1, len(frames) - 1)], pos - k) if pos > k else frames[k].copy()
+            # initials on the plate, until the lid starts to move
+            a = ease(seg(t, 0.2, 0.8)) * (1 - ease(seg(t - hold, cfg["plate_until"] - 0.35, cfg["plate_until"])))
+            box = boxes[k] if k < len(boxes) else None
+            if a > 0 and box is not None:
+                bx, by, bw, bh = box
+                (sx, sy), _ = to_screen(bx + bw / 2, by + bh / 2), None
+                pw = max(4, int(bw * sc * 0.9))
+                ph = max(4, int(pw * cfg.get("squash", 1.0)))
+                m = cv2.resize(ini, (pw, ph), interpolation=cv2.INTER_AREA)
+                rgb = cv2.resize(ink, (pw, ph), interpolation=cv2.INTER_AREA)
+                x0, y0 = int(sx - pw / 2), int(sy - ph / 2)
+                if 0 <= x0 and 0 <= y0 and x0 + pw <= W and y0 + ph <= H:
+                    over(f[y0:y0 + ph, x0:x0 + pw], rgb, m * a)
+            # the names written on the card once it is still
+            if art is not None and t >= hold + clip_len:
+                f = _names_on_rect(f, art, (cxa, cya, cxb - cxa, cyb - cya),
+                                   ease(seg(t, hold + clip_len, hold + clip_len + rest * 0.75)))
+            # then the card fills the screen and becomes the first card
+            u = ease(seg(t, hold + clip_len + rest, total))
+            if u > 0:
+                ccx, ccy = (cxa + cxb) / 2, (cya + cyb) / 2
+                z = blend(1.0, max(W / (cxb - cxa), 1.0) * 1.08, u)
+                M = np.float32([[z, 0, W / 2 - ccx * z], [0, z, H / 2 - ccy * z]])
+                f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                f = blend(f, target, ease(seg(t, hold + clip_len + rest + 0.15, total)))
+            wr.put(f)
+        for _ in range(3):
+            wr.put(target)
+    finally:
+        wr.close()
+    return (n + 3) / rate
+
+
+def _names_on_rect(f, art, rect, u):
+    """The names written (up to progress u) in raised gold, centred in a still card's rectangle."""
+    if u <= 0:
+        return f
+    nrgb, nalpha, nshadow, nrows = art
+    x, y, w, h = rect
+    z = min(w * 0.8 / nalpha.shape[1], h * 0.78 / nalpha.shape[0])
+    ww, hh = int(nalpha.shape[1] * z), int(nalpha.shape[0] * z)
+    x0, y0 = int(x + (w - ww) / 2), int(y + (h - hh) / 2)
+    reveal, tip = _write_mask(nrows, nalpha.shape, u)
+    def fit(a):
+        return cv2.resize(a, (ww, hh), interpolation=cv2.INTER_AREA)
+    sub = f[y0:y0 + hh, x0:x0 + ww]
+    r = fit(reveal)
+    over(sub, np.zeros_like(sub), fit(nshadow) * r * 0.28)
+    over(sub, fit(nrgb), np.clip(fit(nalpha) * r, 0, 1))
+    if tip is not None:
+        over(f, np.broadcast_to(GOLD_HI, f.shape), radial(H, W, x0 + tip[0] * z, y0 + tip[1] * z, 30) ** 2 * 0.8)
+    return f
+
+
 SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seconds
 
 
@@ -1101,6 +1274,8 @@ def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=N
     target = np.asarray(Image.open(target_png).convert("RGB").resize((W, H)), np.float32)
     if kind == "envelope" and ENVELOPE_CLIP.exists():  # the filmed black and gold envelope
         return envelope_clip(target, out_mp4, initials, script_font, fps, names)
+    if kind in FILMED:
+        return filmed_opening(kind, target, out_mp4, initials, script_font, fps, names)
     seconds = SECONDS.get(kind, seconds)
     fn = FUNCS[kind]
     ctx = {"initials": initials, "script": script_font, "caps": caps_font}

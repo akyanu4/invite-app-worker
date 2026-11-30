@@ -1251,12 +1251,12 @@ OPENING_TITLES = {"envelope": "Black and gold envelope", "curtain": "Velvet curt
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
                   "bluepetals": "Blue rose petals", "hallcard": "Card in a palace hall",
-                  "bismillah": "Bismillah in gold"}
+                  "bismillah": "Bismillah in gold", "velvetbox": "Emerald velvet box"}
 
 
 def opening_for(name, tpl, category, asked=None):
     kind = asked or tpl.get("opening")
-    if kind in openings.FUNCS or kind == "none":
+    if kind in openings.FUNCS or kind in openings.FILMED or kind == "none":
         return None if kind == "none" else kind
     choices = OPENINGS_WEDDING if category == "marriage" else OPENINGS_PARTY
     code = style_codes().get(name, "QIN000")

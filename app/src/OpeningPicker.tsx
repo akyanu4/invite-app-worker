@@ -7,6 +7,7 @@ import { C, F, s } from './theme';
 // The animated starts the worker can make (worker/openings.py). Short previews live on the website: /openings/<id>.mp4
 const WEDDING: [string, string][] = [
   ['envelope', 'Black & gold envelope'],
+  ['velvetbox', 'Emerald velvet box'],
   ['hallcard', 'Card in a palace hall'],
   ['bismillah', 'Bismillah in gold'],
   ['curtain', 'Velvet curtains'],
@@ -21,6 +22,7 @@ const WEDDING: [string, string][] = [
 const PARTY: [string, string][] = [
   ['giftbox', 'Gift box'],
   ['envelope', 'Black & gold envelope'],
+  ['velvetbox', 'Emerald velvet box'],
   ['golddust', 'Gold dust'],
   ['petals', 'Rose petals'],
   ['curtain', 'Velvet curtains'],

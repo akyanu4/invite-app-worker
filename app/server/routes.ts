@@ -189,7 +189,7 @@ async function route(req: Request): Promise<Response> {
       position: ['higher', 'auto', 'lower'].includes(ts.position) ? ts.position : 'auto',
     };
     // the opening the customer picked (the worker knows these by name); anything else = the design's own
-    const OPENINGS = ['envelope', 'hallcard', 'bismillah', 'curtain', 'shutters', 'scroll', 'jaali', 'petals',
+    const OPENINGS = ['envelope', 'velvetbox', 'hallcard', 'bismillah', 'curtain', 'shutters', 'scroll', 'jaali', 'petals',
       'bluepetals', 'lanterns', 'golddust', 'giftbox', 'none'];
     const opening = OPENINGS.includes(str(x.opening, 20)) ? str(x.opening, 20) : undefined;
     const job = {
