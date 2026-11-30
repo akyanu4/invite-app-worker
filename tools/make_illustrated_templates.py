@@ -369,4 +369,31 @@ _t = json.loads((ROOT / 'sk_story_colour' / 'template.json').read_text(encoding=
 _t['tags'] = STORY_TAGS + ['Sketch']
 (ROOT / 'sk_story_colour' / 'template.json').write_text(json.dumps(_t, indent=2, ensure_ascii=False), encoding='utf-8')
 
-print('wrote', len(D) + 9, 'designs')
+
+def small(pic, height=540):  # a small couple at the foot of the arch, the words above (like printed arch cards)
+    return [standing(pic, height)]
+
+
+ARCH = 'il_floral_arch'
+make_story('il_story_archcouple', 'Rose Arch Little Couple', -26.2, ARCH, 'guitar',
+           'One rose arch all the way through, with a small painted couple under the words on every card: '
+           'walking in together, standing for the couple card, seated side by side at the nikah and dressed up '
+           'for the reception.',
+           {'bismillah': card(ARCH, 0, small('couple_valima'), -320), 'invite': card(ARCH, 150),
+            'couple': card(ARCH, 300, small('couple_nikah', 600), -330),
+            'groom': card(ARCH, 450, small('couple_valima'), -320), 'bride': card(ARCH, 600, small('couple_red'), -320),
+            'save': card(ARCH, 750, small('couple_suit'), -320), 'closing': card(ARCH, 900)},
+           {r'mehndi|mehendi|henna': card(ARCH, 300, small('couple_red'), -320),
+            r'haldi|ubtan|manjha|manja': card(ARCH, 450, small('couple_nikah'), -320),
+            r'sangeet|sangit|dholki|dholak|geet': card(ARCH, 600, small('couple_red'), -320),
+            r'baraat|barat|shaadi|shadi|wedding': card(ARCH, 750, small('couple_valima'), -320),
+            r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card(ARCH, 900, small('couple_nikah'), -320),
+            r'reception': card(ARCH, 150, small('couple_suit'), -320),
+            r'valima|walima|dawat': card(ARCH, 150, small('couple_valima'), -320),
+            r'nikah|nikkah|nikha|nikaah': card(ARCH, None, small('couple_chairs', 470), -300)},
+           preview=['Nikah Ceremony', 'Reception', 'Mehndi', 'Valima'])
+_t = json.loads((ROOT / 'il_story_archcouple' / 'template.json').read_text(encoding='utf-8'))
+_t['date_layout'] = 'split'  # big date beside the weekday and time, as on printed arch cards
+(ROOT / 'il_story_archcouple' / 'template.json').write_text(json.dumps(_t, indent=2, ensure_ascii=False), encoding='utf-8')
+
+print('wrote', len(D) + 10, 'designs')
