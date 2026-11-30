@@ -290,20 +290,10 @@
           "in": 2,
           "dur": 30,
           "reveal": "blur"
-        },
-        {
-          "type": "image",
-          "src": "illustrations/sage_reception.png",
-          "size": 620,
-          "x": 540,
-          "y": 1610,
-          "in": 4,
-          "dur": 30,
-          "reveal": "blur"
         }
       ],
       "look": {
-        "text_dy": -340,
+        "text_dy": 0,
         "max_text_width": 620,
         "ink_colors": {
           "script": [

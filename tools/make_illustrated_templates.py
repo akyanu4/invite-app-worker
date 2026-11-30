@@ -405,7 +405,7 @@ make_story('il_story_sagearch', 'Sage Arch Little Couple', -26.3, SAGE, 'guitar'
            'One sage and ivory rose arch all the way through, with a small painted couple under the words: walking '
            'in together, reading their invitation on the sofa at the nikah, and in ivory for the reception.',
            {'bismillah': card(SAGE, 0, small('sage_walk', 600), -330), 'invite': card(SAGE, 150),
-            'couple': card(SAGE, 300, small('sage_reception', 620), -340),
+            'couple': card(SAGE, 300),  # the design's own couple card already has the reception couple
             'groom': card(SAGE, 450), 'bride': card(SAGE, 600),
             'save': card(SAGE, 750, small('sage_sofa', 470), -300), 'closing': card(SAGE, 900)},
            {r'mehndi|mehendi|henna': card(SAGE, 300, small('sage_walk', 600), -330),
