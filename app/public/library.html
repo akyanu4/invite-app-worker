@@ -13,6 +13,7 @@
    wa=WhatsApp number (digits, with country code)  name=partner name used in the order message
    cat=comma list of category ids  stories=0 hides story designs  only=comma list of QIN codes
    accent=hex colour for buttons and selected filters (no #)
+   A parent page can stop playback with postMessage({type:'qi-library-stop'}, origin).
    Videos stream from Quick Invitations storage; partners host nothing. */
 :root{--accent:#1f9d55;--ink:#1d1b1c;--muted:#5f5a5c;--line:#e3dfde;--chip:#f1eeed}
 *{box-sizing:border-box;min-width:0}
@@ -63,6 +64,7 @@ const isStory = t => /story|journey/i.test(t.id || '');
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 
 const sendHeight = () => { try { parent.postMessage({ type: 'qi-library-height', h: Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height) + 4 }, '*'); } catch (e) {} };
+window.addEventListener('message', e => { if (e.source === parent && e.data && e.data.type === 'qi-library-stop') stopAll(); });
 const ro = new ResizeObserver(sendHeight); ro.observe(document.querySelector('.wrap'));
 
 const stopAll = () => grid.querySelectorAll('video').forEach(v => { v.pause(); const box = v.parentElement; v.remove(); box.prepend(posterButton(box._t, box)); });
