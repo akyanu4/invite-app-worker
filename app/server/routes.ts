@@ -188,8 +188,12 @@ async function route(req: Request): Promise<Response> {
       size: ['smaller', 'normal', 'larger'].includes(ts.size) ? ts.size : 'normal',
       position: ['higher', 'auto', 'lower'].includes(ts.position) ? ts.position : 'auto',
     };
+    // the opening the customer picked (the worker knows these by name); anything else = the design's own
+    const OPENINGS = ['envelope', 'hallcard', 'bismillah', 'curtain', 'shutters', 'scroll', 'jaali', 'petals',
+      'bluepetals', 'lanterns', 'golddust', 'giftbox', 'none'];
+    const opening = OPENINGS.includes(str(x.opening, 20)) ? str(x.opening, 20) : undefined;
     const job = {
-      id, category, template, fields, events, card_image_url: cardUrl || undefined, ai_quality: ai,
+      id, category, template, fields, events, card_image_url: cardUrl || undefined, ai_quality: ai, opening,
       music_id: musicUrl ? undefined : musicId, music_url: musicUrl || undefined,
       text_style: textStyle.font === undefined && textStyle.size === 'normal' && textStyle.position === 'auto'
         ? undefined : textStyle,

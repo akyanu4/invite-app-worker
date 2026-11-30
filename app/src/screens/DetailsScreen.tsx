@@ -6,6 +6,7 @@ import { Button, DesignChip, Field, Header, IconButton, StepBar } from '../compo
 import { capsKeys, emptyEvent, mainNameKey } from '../fields';
 import { MusicPicker } from '../MusicPicker';
 import { LetteringPicker } from '../LetteringPicker';
+import { OpeningPicker } from '../OpeningPicker';
 import { notify } from '../platform/notify';
 import { C, F, s } from '../theme';
 import { DEFAULT_TEXT_STYLE } from '../types';
@@ -20,7 +21,7 @@ export function DetailsScreen(props: {
   initialMusic?: MusicChoice;
   onChangeDesign: (fields: Fields, events: InviteEvent[], music: MusicChoice) => void;
   onBack: () => void;
-  onSubmit: (fields: Fields, events: InviteEvent[], music: MusicChoice, lettering: TextStyle) => void;
+  onSubmit: (fields: Fields, events: InviteEvent[], music: MusicChoice, lettering: TextStyle, opening?: string) => void;
 }) {
   const cat = props.category;
   const caps = useMemo(() => capsKeys(cat), [cat]);
@@ -28,6 +29,7 @@ export function DetailsScreen(props: {
   const [events, setEvents] = useState<InviteEvent[]>(props.initialEvents.length ? props.initialEvents : [emptyEvent(cat)]);
   const [music, setMusic] = useState<MusicChoice>(props.initialMusic ?? { kind: 'design' });
   const [lettering, setLettering] = useState<TextStyle>(DEFAULT_TEXT_STYLE);
+  const [opening, setOpening] = useState<string | undefined>(undefined);
 
   const setField = (k: string, v: string) => setFields((f) => ({ ...f, [k]: caps.has(k) ? v.toUpperCase() : v }));
   const setEventField = (i: number, k: string, v: string, up?: boolean) =>
@@ -46,7 +48,7 @@ export function DetailsScreen(props: {
       notify('Add the date and venue', 'Each video needs at least one event with a date and venue.');
       return;
     }
-    props.onSubmit(fields, filled, music, lettering);
+    props.onSubmit(fields, filled, music, lettering, opening);
   }
 
   return (
@@ -149,6 +151,14 @@ export function DetailsScreen(props: {
           </View>
           <View style={{ marginTop: 26 }}>
             <LetteringPicker value={lettering} onChange={setLettering} />
+          </View>
+          <View style={{ marginTop: 26 }}>
+            <OpeningPicker
+              category={props.category.id}
+              designOpening={props.design.opening}
+              value={opening}
+              onChange={setOpening}
+            />
           </View>
         </ScrollView>
         <SafeAreaView edges={['bottom']} style={s.footer}>

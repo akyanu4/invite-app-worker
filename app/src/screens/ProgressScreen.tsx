@@ -11,8 +11,8 @@ import type { AiQuality, Fields, InviteEvent, MusicChoice, Order, TemplateInfo, 
 import type { PickedCard } from './CardScreen';
 
 export type Request =
-  | { kind: 'details'; category: string; template: string; fields: Fields; events: InviteEvent[]; music: MusicChoice; lettering?: TextStyle }
-  | { kind: 'card'; category: string; template: string; card: PickedCard; quality: AiQuality; music: MusicChoice; lettering?: TextStyle };
+  | { kind: 'details'; category: string; template: string; fields: Fields; events: InviteEvent[]; music: MusicChoice; lettering?: TextStyle; opening?: string }
+  | { kind: 'card'; category: string; template: string; card: PickedCard; quality: AiQuality; music: MusicChoice; lettering?: TextStyle; opening?: string };
 
 const POLL_MS = 15000;
 const SLOW_AFTER_S = 45 * 60;
@@ -82,6 +82,7 @@ export function ProgressScreen(props: {
           music_id: m.kind === 'library' ? m.id : undefined,
           music_url: m.kind === 'upload' ? await uploadSong(m.uri, m.name, m.mimeType) : undefined,
           text_style: request.lettering,
+          opening: request.opening,
         };
         const created =
           request.kind === 'card'

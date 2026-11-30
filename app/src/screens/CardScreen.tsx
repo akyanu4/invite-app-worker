@@ -8,6 +8,7 @@ import { notify } from '../platform/notify';
 import { C, F, s } from '../theme';
 import { MusicPicker } from '../MusicPicker';
 import { LetteringPicker } from '../LetteringPicker';
+import { OpeningPicker } from '../OpeningPicker';
 import { DEFAULT_TEXT_STYLE } from '../types';
 import type { AiQuality, MusicChoice, MusicTrack, TemplateInfo, TextStyle } from '../types';
 
@@ -17,12 +18,13 @@ export function CardScreen(props: {
   design: TemplateInfo;
   tracks: MusicTrack[];
   onBack: () => void;
-  onMake: (card: PickedCard, quality: AiQuality, music: MusicChoice, lettering: TextStyle) => void;
+  onMake: (card: PickedCard, quality: AiQuality, music: MusicChoice, lettering: TextStyle, opening?: string) => void;
 }) {
   const [card, setCard] = useState<PickedCard | null>(null);
   const [quality, setQuality] = useState<AiQuality>('accurate');
   const [music, setMusic] = useState<MusicChoice>({ kind: 'design' });
   const [lettering, setLettering] = useState<TextStyle>(DEFAULT_TEXT_STYLE);
+  const [opening, setOpening] = useState<string | undefined>(undefined);
 
   async function pick(fromCamera: boolean) {
     // In a browser the file picker / camera asks by itself, so only check permissions in the app.
@@ -101,10 +103,18 @@ export function CardScreen(props: {
         <View style={{ marginTop: 26 }}>
           <LetteringPicker value={lettering} onChange={setLettering} />
         </View>
+        <View style={{ marginTop: 26 }}>
+          <OpeningPicker
+            category={props.design.category ?? 'marriage'}
+            designOpening={props.design.opening}
+            value={opening}
+            onChange={setOpening}
+          />
+        </View>
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={s.footer}>
         <View style={s.column}>
-          <Button title="Create free preview" icon="sparkles-outline" disabled={!card} onPress={() => card && props.onMake(card, quality, music, lettering)} />
+          <Button title="Create free preview" icon="sparkles-outline" disabled={!card} onPress={() => card && props.onMake(card, quality, music, lettering, opening)} />
         </View>
       </SafeAreaView>
     </SafeAreaView>

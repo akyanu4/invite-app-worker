@@ -118,6 +118,8 @@ export async function createOrder(x: {
   music_id?: string;
   music_url?: string;
   text_style?: TextStyle;
+  /** The animated start chosen by the customer ("none" for no opening); left out = the design's own. */
+  opening?: string;
 }): Promise<Order> {
   return (await call<{ order: Order }>('/api/orders', { body: x, token: await getShopToken() })).order;
 }

@@ -180,11 +180,11 @@ export default function App() {
           design={design}
           tracks={tracks}
           onBack={() => setRoute({ name: 'template', design })}
-          onMake={(card, quality, music, lettering) =>
+          onMake={(card, quality, music, lettering, opening) =>
             setRoute({
               name: 'progress',
               design,
-              request: { kind: 'card', category: cat.id, template: design.id, card, quality, music, lettering },
+              request: { kind: 'card', category: cat.id, template: design.id, card, quality, music, lettering, opening },
             })
           }
         />
@@ -205,11 +205,11 @@ export default function App() {
           tracks={tracks}
           onChangeDesign={(fields, events, music) => setRoute({ name: 'change', design, fields, events, music })}
           onBack={() => setRoute({ name: 'template', design })}
-          onSubmit={(fields, events, music, lettering) =>
+          onSubmit={(fields, events, music, lettering, opening) =>
             setRoute({
               name: 'progress',
               design,
-              request: { kind: 'details', category: cat.id, template: design.id, fields, events, music, lettering },
+              request: { kind: 'details', category: cat.id, template: design.id, fields, events, music, lettering, opening },
             })
           }
         />
