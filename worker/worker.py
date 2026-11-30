@@ -1208,7 +1208,9 @@ def render_job(job, out_path, preview_path=None):
 # can ask for one, else each design gets one by its style number.
 OPENINGS_WEDDING = ["envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "golddust"]
 OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
-OPENING_TITLES = {"envelope": "Envelope with wax seal", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
+# When an opening's drawing changes, give it a new date here: samples of the designs using it are made again.
+OPENING_VERSIONS = {"envelope": "2026-11-29 black and gold"}
+OPENING_TITLES = {"envelope": "Black and gold envelope", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
                   "bluepetals": "Blue rose petals", "hallcard": "Card in a palace hall",
@@ -1517,6 +1519,12 @@ def design_fingerprint(name, tpl, adir, kind="preview"):
     h.update(render_version(name).encode())
     if kind == "sample":
         h.update(str(style_codes().get(name, "")).encode())  # the opening depends on the style number
+        try:  # an opening that was redrawn: only the designs using it make their sample again
+            ov = OPENING_VERSIONS.get(opening_for(name, tpl, tpl.get("category", "marriage")) or "")
+        except Exception:
+            ov = None
+        if ov:
+            h.update(ov.encode())
     return h.hexdigest()[:16]
 
 

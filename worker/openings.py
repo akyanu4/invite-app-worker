@@ -98,99 +98,295 @@ def _bg_dim(target):
 
 
 # --------------------------------------------------------------------------- 1. envelope
+# A black envelope with embossed gold roses and vines, sealed with a gold wax seal. The camera moves in to the
+# seal, the seal cracks in two, the flap folds open and a cream card with a gold border slides out and fills
+# the screen.
+ENV_W, ENV_H = 980, 1320
+ENV_X, ENV_Y = (W - ENV_W) // 2, 330
+FLAP_D = 0.56  # how far down the closed flap reaches
+
+
+def _emboss(mask, depth=2.0):
+    """Gold relief for a mask (h, w): lit from the top left."""
+    h = cv2.GaussianBlur(mask, (0, 0), depth)
+    gy, gx = np.gradient(h)
+    light = np.clip(0.8 - (gx + gy) * 16, 0.3, 1.6)
+    rgb = gold_fill(mask) * light[..., None]
+    rgb = rgb + np.clip(light - 1.1, 0, 1)[..., None] * 160  # bright foil glints
+    return np.clip(rgb, 0, 255)
+
+
+def _rose(m, cx, cy, r, ang=0.0):
+    """A small rose: a spiral of petals, drawn into mask m."""
+    cv2.circle(m, (int(cx), int(cy)), int(r * 0.95), 0.55, -1, cv2.LINE_AA)  # a raised petal body
+    for k in range(6):
+        rr = r * (1 - k * 0.15)
+        a0 = ang + k * 70
+        cv2.ellipse(m, (int(cx), int(cy)), (int(rr), int(rr * 0.82)), a0, 10, 250, 1.0, max(2, int(r / 7)),
+                    cv2.LINE_AA)
+    cv2.circle(m, (int(cx), int(cy)), max(2, int(r * 0.18)), 1.0, -1, cv2.LINE_AA)
+
+
+def _vine(m, pts, rng, leaf=26, rose_every=3):
+    """A curling stem through pts with leaves along it and roses at some of the points."""
+    pts = np.array(pts, np.float32)
+    curve = []
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        mid = (a + b) / 2 + np.array([-(b - a)[1], (b - a)[0]]) * 0.18 * (1 if i % 2 else -1)
+        for u in np.linspace(0, 1, 18, endpoint=False):
+            curve.append((1 - u) ** 2 * a + 2 * (1 - u) * u * mid + u ** 2 * b)
+    curve.append(pts[-1])
+    cv2.polylines(m, [np.array(curve, np.int32)], False, 1.0, 6, cv2.LINE_AA)
+    for j in range(4, len(curve) - 2, 6):
+        p, q = curve[j], curve[j + 1]
+        ang = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) + (55 if j % 12 else -55)
+        off = np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang))]) * leaf * 0.9
+        c = p + off
+        cv2.ellipse(m, (int(c[0]), int(c[1])), (leaf, int(leaf * 0.38)), ang, 0, 360, 1.0, -1, cv2.LINE_AA)
+        cv2.line(m, (int(p[0]), int(p[1])), (int(c[0]), int(c[1])), 1.0, 2, cv2.LINE_AA)
+    for i, p in enumerate(pts):
+        if i % rose_every == 1:
+            _rose(m, p[0], p[1], rng.uniform(42, 58), rng.uniform(0, 360))
+
+
+def _black_paper(h, w, seed):
+    rng = np.random.default_rng(seed)
+    fine = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 0.8) * 7
+    mott = cv2.resize(cv2.GaussianBlur(rng.normal(0, 1, (h // 16 + 1, w // 16 + 1)).astype(np.float32), (0, 0), 1.5),
+                      (w, h)) * 6
+    return np.clip(np.array([30, 28, 28], np.float32) + (fine + mott)[..., None], 0, 255)
+
+
+def _envelope_layers(ctx):
+    rng = np.random.default_rng(5)
+    x0, y0, ew, eh = ENV_X, ENV_Y, ENV_W, ENV_H
+    cx = x0 + ew // 2
+    paper_black = _black_paper(H, W, 3)
+    # the room: near-black with warm bokeh
+    room = np.zeros((H, W, 3), np.float32) + np.array([14, 12, 12], np.float32)
+    for _ in range(26):
+        bx, by, br = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(20, 60)
+        room += radial(H, W, bx, by, br)[..., None] * GOLD * rng.uniform(0.05, 0.2)
+    ctx["room"] = room
+    # the envelope's back, seen inside once the flap is open: cream lining with a faint gold pattern
+    inside = paper(H, W, (232, 220, 196), 4, 5)
+    ctx["inside"] = inside
+    # gold decoration on the front: vines and roses across the corners and along the flap
+    deco = np.zeros((H, W), np.float32)
+    _vine(deco, [(x0 + 30, y0 + eh - 40), (x0 + 120, y0 + eh - 220), (x0 + 60, y0 + eh - 420),
+                 (x0 + 190, y0 + eh - 560), (x0 + 130, y0 + eh - 700)], rng)
+    _vine(deco, [(x0 + ew - 30, y0 + eh - 40), (x0 + ew - 140, y0 + eh - 200), (x0 + ew - 70, y0 + eh - 400),
+                 (x0 + ew - 210, y0 + eh - 520), (x0 + ew - 120, y0 + eh - 680)], rng)
+    _vine(deco, [(x0 + 220, y0 + eh - 30), (x0 + 380, y0 + eh - 120), (cx, y0 + eh - 60),
+                 (x0 + ew - 380, y0 + eh - 120), (x0 + ew - 220, y0 + eh - 30)], rng, 22, 2)
+    flap_deco = np.zeros((H, W), np.float32)
+    _vine(flap_deco, [(x0 + 60, y0 + 50), (x0 + 220, y0 + 170), (x0 + 330, y0 + 360), (cx - 120, y0 + 520)],
+          rng, 22, 2)
+    _vine(flap_deco, [(x0 + ew - 60, y0 + 50), (x0 + ew - 220, y0 + 170), (x0 + ew - 330, y0 + 360),
+                      (cx + 120, y0 + 520)], rng, 22, 2)
+    _vine(flap_deco, [(cx - 300, y0 + 30), (cx - 120, y0 + 120), (cx, y0 + 60), (cx + 120, y0 + 120),
+                      (cx + 300, y0 + 30)], rng, 20, 2)
+    _vine(deco, [(x0 + 40, y0 + 330), (x0 + 150, y0 + 450), (x0 + 90, y0 + 600)], rng, 20, 2)
+    _vine(deco, [(x0 + ew - 40, y0 + 330), (x0 + ew - 150, y0 + 450), (x0 + ew - 90, y0 + 600)], rng, 20, 2)
+    apex = (cx, y0 + int(eh * FLAP_D))
+    # front pocket: the two sides and the bottom
+    pocket = np.zeros((H, W), np.float32)
+    cv2.fillPoly(pocket, [np.array([[x0, y0 + eh], [x0, y0 + int(eh * 0.22)], [cx, y0 + int(eh * 0.62)],
+                                    [x0 + ew, y0 + int(eh * 0.22)], [x0 + ew, y0 + eh]], np.int32)], 1.0)
+    pocket = cv2.GaussianBlur(pocket, (0, 0), 0.8)
+    fold = np.ones((H, W), np.float32)  # the fold lines, slightly lighter
+    for a, b in (((x0, y0 + eh), (cx, y0 + int(eh * 0.62))), ((x0 + ew, y0 + eh), (cx, y0 + int(eh * 0.62)))):
+        cv2.line(fold, a, b, 1.6, 3, cv2.LINE_AA)
+    fold = cv2.GaussianBlur(fold, (0, 0), 2)
+    front = paper_black * fold[..., None]
+    dm = np.clip(deco * pocket, 0, 1)
+    gold_deco = _emboss(dm)
+    front = front * (1 - dm[..., None]) + gold_deco * dm[..., None]
+    rim = cv2.morphologyEx((pocket > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((5, 5), np.uint8))
+    rim = rim.astype(np.float32)
+    front = front * (1 - rim[..., None]) + gold_fill(rim) * rim[..., None]
+    ctx["pocket"] = (front, pocket)
+    # the flap, closed (pointing down)
+    flap = np.zeros((H, W), np.float32)
+    cv2.fillPoly(flap, [np.array([[x0, y0], [x0 + ew, y0], apex], np.int32)], 1.0)
+    flap = cv2.GaussianBlur(flap, (0, 0), 0.8)
+    fm = np.clip(flap_deco * flap, 0, 1)
+    fr = paper_black * 1.08
+    fr = fr * (1 - fm[..., None]) + _emboss(fm) * fm[..., None]
+    frim = cv2.morphologyEx((flap > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((7, 7), np.uint8))
+    frim = frim.astype(np.float32)
+    fr = fr * (1 - frim[..., None]) + gold_fill(frim) * frim[..., None]
+    ctx["flap"] = (fr, flap)
+    ctx["flap_in"] = paper(H, W, (240, 230, 208), 9, 5)  # the flap's inside, cream
+    ctx["back"] = paper_black * 0.7
+    ctx["apex"] = apex
+
+
+def _gold_seal(ctx):
+    """A glossy gold wax seal with a wavy edge and the couple's initials pressed into it. Returns RGBA."""
+    s = 330
+    ang = np.arctan2(*np.mgrid[-s / 2:s / 2:complex(s), -s / 2:s / 2:complex(s)][::-1])
+    rr = np.hypot(*np.mgrid[-s / 2:s / 2:complex(s), -s / 2:s / 2:complex(s)])
+    edge = s * 0.46 + np.sin(ang * 9) * 7 + np.sin(ang * 4 + 1) * 4  # a blobby wax edge
+    m = np.clip((edge - rr) / 2.0, 0, 1).astype(np.float32)
+    dome = np.clip(1 - (rr / (s * 0.5)) ** 2, 0, 1).astype(np.float32)
+    ring = np.exp(-((rr - s * 0.36) / 4.5) ** 2).astype(np.float32)  # the pressed ring
+    letters = text_mask(ctx["initials"], ctx["script"], 120, s, s)
+    hgt = dome * 0.6 + m * 0.3 - ring * 0.25 - letters * 0.3  # pressed in: lower
+    hgt = cv2.GaussianBlur(hgt.astype(np.float32), (0, 0), 1.6)
+    gy, gx = np.gradient(hgt)
+    light = np.clip(0.82 - (gx + gy) * 34, 0.25, 1.7)
+    rgb = np.broadcast_to(np.array([214, 168, 80], np.float32), (s, s, 3)) * light[..., None]
+    rgb = rgb + np.clip(light - 1.15, 0, 1)[..., None] * 200
+    shade = cv2.GaussianBlur(m, (0, 0), 10)
+    return np.dstack([np.clip(rgb, 0, 255), m]), shade
+
+
+def _crack(s, seed=2):
+    """The crack's x position on each row of the seal, a jagged line from top to bottom."""
+    rng = np.random.default_rng(seed)
+    knots = np.cumsum(rng.normal(0, 9, 9))
+    knots -= knots.mean()
+    xs = np.interp(np.arange(s), np.linspace(0, s - 1, 9), knots) + s / 2
+    return xs.astype(np.float32)
+
+
+def _paste(dst, rgba, x, y, alpha=1.0, angle=0.0):
+    h, w = rgba.shape[:2]
+    if angle:
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+        rgba = cv2.warpAffine(rgba, M, (w, h), flags=cv2.INTER_LINEAR, borderValue=0)
+    xa, ya = int(x - w / 2), int(y - h / 2)
+    xs, ys, xe, ye = max(0, xa), max(0, ya), min(W, xa + w), min(H, ya + h)
+    if xe <= xs or ye <= ys:
+        return
+    sub = rgba[ys - ya:ye - ya, xs - xa:xe - xa]
+    over(dst[ys:ye, xs:xe], sub[..., :3], sub[..., 3] * alpha)
+
+
 def envelope(t, T, target, ctx):
-    frame = ctx.setdefault("bg", _bg_dim(target)).copy()
-    ew, eh = 960, 660
-    cx, cy = W // 2, int(H * 0.56)
-    x0, y0 = cx - ew // 2, cy - eh // 2
-    open_u = ease(seg(t, 1.0, 1.8))      # flap opens
-    slide_u = ease(seg(t, 1.8, 2.7))     # card slides up out of the envelope
-    grow_u = ease(seg(t, 2.6, 3.4))      # card grows to fill the screen
-    drop_u = ease(seg(t, 2.6, 3.3))      # envelope falls away
-    env_dy = int(drop_u * 1300)
-    body = ctx.setdefault("env", paper(eh, ew, (238, 226, 205), 3))
-    # the card inside (the first card, small)
-    cw = int(ew * 0.86)
-    ch = int(cw * H / W)
-    card = cv2.resize(target, (cw, ch), interpolation=cv2.INTER_AREA)
-    card_top = int(y0 + 40 - slide_u * (ch * 0.62))
-    def draw_flap():
-        # the top flap: closed it points down; it folds up as it opens (seen from inside: lighter)
-        apex = by0 + int(eh * 0.58 - open_u * eh * 1.12)
-        flap = np.zeros((H, W), np.float32)
-        cv2.fillPoly(flap, [np.array([[x0, by0], [x0 + ew, by0], [cx, apex]], np.int32)], 1.0)
-        flap = cv2.GaussianBlur(flap, (0, 0), 0.8)
-        tone = 1.0 if open_u < 0.5 else 1.08
-        shadow = cv2.GaussianBlur(np.roll(flap, 10, 0), (0, 0), 10) * 0.3 * (1 - open_u)
-        over(frame, np.zeros_like(frame), shadow)
-        flap_tex = ctx.setdefault("flap", paper(H, W, (238, 226, 205), 7))
-        over(frame, np.clip(flap_tex * (0.9 if open_u < 0.5 else 1.0) * tone + 6, 0, 255), flap)
+    if "room" not in ctx:
+        _envelope_layers(ctx)
+        seal, shade = _gold_seal(ctx)
+        s = seal.shape[0]
+        cut = _crack(s)
+        left = (np.arange(s)[None, :] < cut[:, None]).astype(np.float32)
+        ctx["halves"] = (seal * np.dstack([np.ones((s, s, 3)), left]), seal * np.dstack([np.ones((s, s, 3)), 1 - left]))
+        ctx["seal"], ctx["seal_shade"] = seal, shade
+        line = np.zeros((s, s), np.float32)
+        for y in range(s):
+            line[y, int(np.clip(cut[y], 0, s - 1))] = 1
+        ctx["crack_line"] = cv2.dilate(line, np.ones((3, 2), np.uint8)) * seal[..., 3]
+        cw = int(ENV_W * 0.68)
+        ch = int(cw * H / W)
+        card = paper(ch, cw, (246, 238, 222), 12, 4)
+        cv2.rectangle(card, (16, 16), (cw - 17, ch - 17), tuple(float(v) for v in GOLD), 4, cv2.LINE_AA)
+        cv2.rectangle(card, (30, 30), (cw - 31, ch - 31), tuple(float(v) for v in GOLD), 1, cv2.LINE_AA)
+        ini = text_mask(ctx["initials"], ctx["script"], 170, cw, 260)
+        over(card[int(ch * 0.16):int(ch * 0.16) + 260], gold_fill(ini), ini)
+        words = text_mask("Wedding Invitation", ctx["script"], 76, cw, 150)
+        over(card[int(ch * 0.16) + 270:int(ch * 0.16) + 420],
+             np.broadcast_to(np.array([120, 40, 52], np.float32), (150, cw, 3)), words)
+        ctx["card"] = card
+    x0, y0, ew, eh = ENV_X, ENV_Y, ENV_W, ENV_H
+    cx = x0 + ew // 2
+    ax, ay = ctx["apex"]
+    frame = ctx["room"].copy()
+    push = ease(seg(t, 0.0, 1.15))            # camera moves in to the seal
+    back_out = ease(seg(t, 1.45, 2.05))       # ... and back out as the flap opens
+    crack = seg(t, 1.0, 1.25)                 # the crack runs down the seal
+    split = ease(seg(t, 1.2, 1.6))            # the halves come apart
+    open_u = ease(seg(t, 1.45, 2.0))          # the flap folds up and leans back
+    slide = ease(seg(t, 1.95, 2.8))           # the card rises ...
+    drop = ease(seg(t, 2.15, 3.0))            # ... while the envelope drops away
+    fill = ease(seg(t, 2.75, 3.4))            # the card fills the screen
+    d = int(drop * 1250)
 
-    # back of the envelope
-    by0 = y0 + env_dy
-    if by0 < H:
-        frame[max(0, by0):min(H, by0 + eh), x0:x0 + ew] = (body * 0.86)[max(0, -by0):min(eh, H - by0)]
-    if by0 < H and open_u >= 0.5:  # an open flap stands behind the card
-        draw_flap()
-    # the card, while it is still small (hidden until the flap is open)
-    if grow_u <= 0 and open_u > 0.45:
-        ys, ye = card_top, card_top + ch
-        clip_bottom = by0 + int(eh * 0.55)  # the front pocket hides the lower part
-        ye_vis = min(ye, clip_bottom)
-        if ye_vis > ys:
-            sub = card[: ye_vis - ys]
-            yy0 = max(0, ys)
-            frame[yy0:ye_vis, cx - cw // 2:cx - cw // 2 + cw] = sub[yy0 - ys:]
-    # front pocket (two side triangles and the bottom one) with soft fold shading
-    if by0 < H:
-        pocket = np.zeros((H, W), np.float32)
-        pts = np.array([[x0, by0 + eh], [x0, by0 + int(eh * 0.25)], [cx, by0 + int(eh * 0.6)],
-                        [x0 + ew, by0 + int(eh * 0.25)], [x0 + ew, by0 + eh]], np.int32)
-        cv2.fillPoly(pocket, [pts], 1.0)
-        pocket = cv2.GaussianBlur(pocket, (0, 0), 0.8)
-        full = np.zeros((H, W, 3), np.float32)
-        yy0, yy1 = max(0, by0), min(H, by0 + eh)
-        full[yy0:yy1, x0:x0 + ew] = body[yy0 - by0:yy1 - by0]
-        shade = np.ones((H, W), np.float32)
-        cv2.line(shade, (x0, by0 + eh), (cx, by0 + int(eh * 0.6)), 0.8, 6)
-        cv2.line(shade, (x0 + ew, by0 + eh), (cx, by0 + int(eh * 0.6)), 0.8, 6)
-        shade = cv2.GaussianBlur(shade, (0, 0), 4)
-        over(frame, full * shade[..., None], pocket)
-        if open_u < 0.5:
-            draw_flap()
-        # gold wax seal with the initials, on the flap's tip until it opens
-        if open_u < 0.35:
-            k = 1 - seg(open_u, 0.1, 0.35)
-            seal = ctx.setdefault("seal", _seal(ctx))
-            s = seal.shape[0]
-            sy, sx = by0 + int(eh * 0.58) - s // 2 - int(open_u * 120), cx - s // 2
-            if 0 <= sy < H - s:
-                over(frame[sy:sy + s, sx:sx + s], seal[..., :3], seal[..., 3] * k)
-    # the card grows to the full screen
-    if grow_u > 0:
-        sc = blend(cw / W, 1.0, grow_u)
-        gw, gh = int(W * sc), int(H * sc)
-        big = cv2.resize(target, (gw, gh))
-        top = int(blend(card_top, 0, grow_u))
-        left = (W - gw) // 2
-        yy0, yy1 = max(0, top), min(H, top + gh)
-        frame[yy0:yy1, left:left + gw] = big[yy0 - top:yy1 - top]
+    def layer():
+        return [np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)]
+
+    def put(L, rgb, a):
+        L[0] = L[0] * (1 - a[..., None]) + rgb * a[..., None]
+        L[1] = L[1] + a * (1 - L[1])
+
+    def show(L):  # the envelope's layers move down by d as it drops away
+        rgb, a = L
+        if d:
+            rgb, a = np.roll(rgb, d, 0), np.roll(a, d, 0)
+            rgb[:d], a[:d] = 0, 0
+        over(frame, rgb, a)
+
+    behind, front = layer(), layer()
+    body = np.zeros((H, W), np.float32)
+    cv2.rectangle(body, (x0, y0), (x0 + ew, y0 + eh), 1.0, -1)
+    put(behind, np.zeros((H, W, 3), np.float32), cv2.GaussianBlur(np.roll(body, 26, 0), (0, 0), 24) * 0.7)
+    put(behind, ctx["back"], body)
+    if open_u > 0:
+        lining = np.zeros((H, W), np.float32)
+        cv2.rectangle(lining, (x0 + 18, y0 + 18), (x0 + ew - 18, y0 + int(eh * 0.7)), 1.0, -1)
+        put(behind, ctx["inside"] * 0.82, lining * min(1.0, open_u * 2))
+    fr, fm = ctx["flap"]
+    k = 1 - 1.42 * open_u  # 1 closed .. about -0.4 open, leaning back
+    kk = k if abs(k) > 0.02 else 0.02
+    M = np.float32([[1, 0, 0], [0, kk, y0 * (1 - kk)]])
+    fmask = cv2.warpAffine(fm, M, (W, H), flags=cv2.INTER_LINEAR, borderValue=0)
+    fimg = cv2.warpAffine(fr if k > 0 else ctx["flap_in"] * (0.78 + 0.3 * abs(k)), M, (W, H),
+                          flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if k < 0:
+        put(behind, fimg, fmask)  # open: stands behind the card
+    front_img, pm = ctx["pocket"]
+    put(front, front_img, pm)
+    if k >= 0:
+        put(front, np.zeros((H, W, 3), np.float32), cv2.GaussianBlur(np.roll(fmask, 12, 0), (0, 0), 10) * 0.5 * k)
+        put(front, fimg, fmask)
+    show(behind)
+    # the card, between the back and the front pocket
+    card = ctx["card"]
+    ch, cw = card.shape[:2]
+    card_top = int(y0 + 60 - slide * 380)
+    if slide > 0 and fill <= 0:
+        ys, ye = max(0, card_top), min(H, card_top + ch)
+        frame[ys:ye, cx - cw // 2:cx - cw // 2 + cw] = card[ys - card_top:ye - card_top]
+    show(front)
+    # the seal: whole, then cracked, then in two halves that fall away
+    seal = ctx["seal"]
+    s = seal.shape[0]
+    gone = ease(seg(t, 1.5, 1.95))
+    ssx, ssy = ax, ay - 20
+    if gone < 1:
+        if split <= 0:
+            _paste(frame, np.dstack([np.zeros((s, s, 3)), ctx["seal_shade"] * 0.8]), ssx + 8, ssy + 14)
+            _paste(frame, seal, ssx, ssy)
+            if crack > 0:  # a dark crack line growing downwards
+                cl = ctx["crack_line"].copy()
+                cl[int(s * crack):] = 0
+                _paste(frame, np.dstack([np.broadcast_to(np.array([40, 26, 10], np.float32), (s, s, 3)), cl]),
+                       ssx, ssy)
+        else:
+            lh, rh = ctx["halves"]
+            dx, dy, rot = split * 46 + gone * 90, gone * 320, split * 9 + gone * 30
+            _paste(frame, lh, ssx - dx, ssy + dy, 1 - gone, rot)
+            _paste(frame, rh, ssx + dx, ssy + dy, 1 - gone, -rot)
+    if 0 < split < 1:  # a flash of light as the seal breaks
+        over(frame, np.broadcast_to(GOLD_HI, frame.shape), radial(H, W, ax, ay - 20, 260) ** 2 * (1 - split) * 0.7)
+    # camera: in to the seal, back out, then up with the card
+    z = 1 + 0.5 * push - 0.6 * back_out
+    fx = blend(blend(W / 2, ax, push), W / 2, back_out)
+    fy = blend(blend(H / 2, ay, push), H / 2, back_out) - slide * 380 * 0.0
+    ccy = card_top + ch / 2
+    fy = blend(fy, ccy, slide)
+    zc = blend(z, W / cw * 0.92, slide)
+    zc = blend(zc, W / cw, fill)
+    M = np.float32([[zc, 0, W / 2 - fx * zc], [0, zc, H / 2 - fy * zc]])
+    if fill > 0:  # the card itself, drawn on top so it can grow past the envelope
+        cm = np.zeros((H, W), np.float32)
+        ys, ye = max(0, card_top), min(H, card_top + ch)
+        frame[ys:ye, cx - cw // 2:cx - cw // 2 + cw] = card[ys - card_top:ye - card_top]
+    frame = cv2.warpAffine(frame, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if fill > 0:
+        frame = blend(frame, target, ease(seg(t, 3.0, 3.45)))
     return frame
-
-
-def _seal(ctx):
-    s = 200
-    m = radial(s, s, s / 2, s / 2, s / 2)
-    rim = (m > 0.02).astype(np.float32)
-    rim = cv2.GaussianBlur(rim, (0, 0), 1.2)
-    col = np.zeros((s, s, 3), np.float32)
-    col[:] = (150, 32, 40)  # deep red wax
-    col *= (0.75 + 0.45 * radial(s, s, s * 0.4, s * 0.35, s * 0.7))[..., None]
-    letters = text_mask(ctx["initials"], ctx["script"], 84, s, s)
-    gl = gold_fill(letters)
-    out = np.dstack([col, rim])
-    over(out[..., :3], gl, letters)
-    return out
 
 
 # --------------------------------------------------------------------------- 2. curtain
