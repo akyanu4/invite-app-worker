@@ -11,6 +11,7 @@ base = json.loads((ROOT / 'ivory_jharokha' / 'template.json').read_text(encoding
 
 INK = {'script': [126, 30, 52], 'caps': [104, 74, 32], 'serif': [88, 58, 42], 'art': [150, 108, 40]}
 INK_MEHNDI = {'script': [104, 22, 44], 'caps': [44, 64, 30], 'serif': [40, 56, 28], 'art': [120, 84, 24]}
+INK_SAGE = {'script': [92, 82, 40], 'caps': [112, 92, 44], 'serif': [76, 72, 46], 'art': [150, 120, 56]}  # olive and gold
 INK_MANJHA = {'script': [128, 34, 20], 'caps': [110, 58, 10], 'serif': [100, 50, 12], 'art': [128, 70, 10]}
 GOLD = None
 
@@ -58,6 +59,8 @@ D = {
                             'Fireworks over a flower-lit venue gate and guests with sparklers.'),
     'il_dholak_geet': ('Dholak Geet', -460, 760, INK, None, 'festive', ['Sangeet', 'Light', 'Family'],
                        'Women singing with the dholak around the bride, under lanterns and fairy lights.'),
+    'il_sage_arch': ('Sage Rose Arch', 0, 620, INK_SAGE, ('sage_reception', 640), 'guitar', ['Nikah', 'Light'],
+                     'An ivory arch of white roses on sage green, with gold lattice and the couple in ivory.'),
 }
 
 
@@ -396,4 +399,25 @@ _t = json.loads((ROOT / 'il_story_archcouple' / 'template.json').read_text(encod
 _t['date_layout'] = 'split'  # big date beside the weekday and time, as on printed arch cards
 (ROOT / 'il_story_archcouple' / 'template.json').write_text(json.dumps(_t, indent=2, ensure_ascii=False), encoding='utf-8')
 
-print('wrote', len(D) + 10, 'designs')
+
+SAGE = 'il_sage_arch'
+make_story('il_story_sagearch', 'Sage Arch Little Couple', -26.3, SAGE, 'guitar',
+           'One sage and ivory rose arch all the way through, with a small painted couple under the words: walking '
+           'in together, reading their invitation on the sofa at the nikah, and in ivory for the reception.',
+           {'bismillah': card(SAGE, 0, small('sage_walk', 600), -330), 'invite': card(SAGE, 150),
+            'couple': card(SAGE, 300, small('sage_reception', 620), -340),
+            'groom': card(SAGE, 450), 'bride': card(SAGE, 600),
+            'save': card(SAGE, 750, small('sage_sofa', 470), -300), 'closing': card(SAGE, 900)},
+           {r'mehndi|mehendi|henna': card(SAGE, 300, small('sage_walk', 600), -330),
+            r'haldi|ubtan|manjha|manja': card(SAGE, 450, small('sage_walk', 600), -330),
+            r'sangeet|sangit|dholki|dholak|geet': card(SAGE, 600, small('sage_sofa', 470), -300),
+            r'baraat|barat|shaadi|shadi|wedding': card(SAGE, 750, small('sage_reception', 620), -340),
+            r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card(SAGE, 900, small('sage_walk', 600), -330),
+            r'valima|walima|reception|dawat': card(SAGE, 150, small('sage_reception', 620), -340),
+            r'nikah|nikkah|nikha|nikaah': card(SAGE, None, small('sage_sofa', 470), -300)},
+           preview=['Nikah Ceremony', 'Reception', 'Mehndi', 'Valima'])
+_t = json.loads((ROOT / 'il_story_sagearch' / 'template.json').read_text(encoding='utf-8'))
+_t['date_layout'] = 'split'
+(ROOT / 'il_story_sagearch' / 'template.json').write_text(json.dumps(_t, indent=2, ensure_ascii=False), encoding='utf-8')
+
+print('wrote', len(D) + 11, 'designs')
