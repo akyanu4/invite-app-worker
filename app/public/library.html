@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp invitation designs</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Embeddable library of Quick Invitations designs.
+   Partner sites load it through /embed.js (or an iframe of this page) with options in the query:
+   wa=WhatsApp number (digits, with country code)  name=partner name used in the order message
+   cat=comma list of category ids  stories=0 hides story designs  only=comma list of QIN codes
+   accent=hex colour for buttons and selected filters (no #)
+   Videos stream from Quick Invitations storage; partners host nothing. */
+:root{--accent:#1f9d55;--ink:#1d1b1c;--muted:#5f5a5c;--line:#e3dfde;--chip:#f1eeed}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{padding:4px 2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.media{position:relative;aspect-ratio:9/16;background:#1d1b1c}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer}
+.play span{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(20,18,19,.72);display:flex;align-items:center;justify-content:center}
+.code{position:absolute;left:8px;top:8px;z-index:1;pointer-events:none;background:#1d1b1c;color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.info strong{display:block;font-size:16px;line-height:1.3}
+.info p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.order{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.ask{margin-top:auto;font-size:14px;color:var(--muted)}
+.state{padding:28px 8px;color:var(--muted);text-align:center}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="chips" id="chips" role="group" aria-label="Occasion" hidden></div>
+<div class="grid" id="grid" aria-live="polite"></div>
+<p class="state" id="state">Loading designs…</p>
+</div>
+<script>
+{
+const q = new URLSearchParams(location.search);
+const wa = (q.get('wa') || '').replace(/\D/g, '');
+const partner = (q.get('name') || '').trim().slice(0, 60);
+const cats = (q.get('cat') || '').split(',').map(s => s.trim()).filter(Boolean);
+const only = (q.get('only') || '').toUpperCase().split(',').map(s => s.trim()).filter(Boolean);
+const hideStories = q.get('stories') === '0';
+const accent = (q.get('accent') || '').replace(/[^0-9a-fA-F]/g, '');
+if (accent.length === 3 || accent.length === 6) document.documentElement.style.setProperty('--accent', '#' + accent);
+
+const grid = document.getElementById('grid'), chips = document.getElementById('chips'), state = document.getElementById('state');
+let all = [], catNames = {}, picked = 'all';
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svgPlay = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '24'); s.setAttribute('height', '24'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M8 5v14l11-7z'); p.setAttribute('fill', '#fff'); s.appendChild(p); return s; };
+const isStory = t => /story|journey/i.test(t.id || '');
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
+
+const sendHeight = () => { try { parent.postMessage({ type: 'qi-library-height', h: Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height) + 4 }, '*'); } catch (e) {} };
+const ro = new ResizeObserver(sendHeight); ro.observe(document.querySelector('.wrap'));
+
+const stopAll = () => grid.querySelectorAll('video').forEach(v => { v.pause(); const box = v.parentElement; v.remove(); box.prepend(posterButton(box._t, box)); });
+
+function posterButton(t, box) {
+  const b = el('button', 'play'); b.type = 'button'; b.setAttribute('aria-label', 'Play ' + (t.code || '') + ' ' + (t.title || ''));
+  const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.src = safeUrl(t.preview_url); b.appendChild(img);
+  const ring = el('span'); ring.appendChild(svgPlay()); b.appendChild(ring);
+  b.addEventListener('click', () => {
+    stopAll(); b.remove();
+    const v = el('video'); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    v.poster = safeUrl(t.preview_url); v.src = safeUrl(t.sample_video_url || t.preview_video_url);
+    box.prepend(v); v.play().catch(() => {});
+  });
+  return b;
+}
+
+function card(t) {
+  const c = el('article', 'card');
+  const box = el('div', 'media'); box._t = t;
+  box.appendChild(posterButton(t, box));
+  if (t.code) box.appendChild(el('span', 'code', t.code));
+  c.appendChild(box);
+  const info = el('div', 'info');
+  const head = el('div'); head.appendChild(el('strong', '', t.title || 'Design'));
+  if (t.description) head.appendChild(el('p', '', t.description));
+  info.appendChild(head);
+  const label = (t.code ? t.code + ' ' : '') + '(' + (t.title || 'design') + ')';
+  if (wa) {
+    const a = el('a', 'order'); a.target = '_blank'; a.rel = 'noopener';
+    const msg = (partner ? 'Hi ' + partner + ', ' : 'Hi, ') + 'I would like the WhatsApp invitation design ' + label + '.';
+    a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg);
+    a.textContent = 'Order on WhatsApp';
+    info.appendChild(a);
+  } else {
+    info.appendChild(el('p', 'ask', 'Ask for design ' + (t.code || t.title || '')));
+  }
+  c.appendChild(info);
+  return c;
+}
+
+function render() {
+  stopAll();
+  const list = all.filter(t => picked === 'all' || (t.category || 'marriage') === picked);
+  grid.replaceChildren(...list.map(card));
+  state.hidden = list.length > 0;
+  state.textContent = 'No designs to show yet.';
+  sendHeight();
+}
+
+function buildChips() {
+  const ids = [...new Set(all.map(t => t.category || 'marriage'))];
+  if (ids.length < 2) { chips.hidden = true; return; }
+  chips.hidden = false;
+  const make = (id, label) => { const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(id === picked)); b.addEventListener('click', () => { picked = id; chips.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); }); return b; };
+  chips.replaceChildren(make('all', 'All'), ...ids.map(id => make(id, catNames[id] || id.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()))));
+}
+
+fetch('/api/catalog').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  (d.categories || []).forEach(c => { if (c && c.id) catNames[c.id] = c.title || c.id; });
+  all = (d.templates || []).filter(t => t && t.id && safeUrl(t.preview_url) && safeUrl(t.sample_video_url || t.preview_video_url))
+    .filter(t => !cats.length || cats.includes(t.category || 'marriage'))
+    .filter(t => !hideStories || !isStory(t))
+    .filter(t => !only.length || only.includes(String(t.code || '').toUpperCase()));
+  buildChips(); render();
+}).catch(() => { state.hidden = false; state.textContent = 'Designs could not load right now. Please try again later.'; sendHeight(); });
+}
+</script>
+</body>
+</html>
