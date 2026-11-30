@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
-KINDS = ["bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
+KINDS = ["hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
 GOLD = np.array([212, 170, 92], np.float32)
 GOLD_HI = np.array([250, 226, 160], np.float32)
 
@@ -546,7 +546,78 @@ def bluepetals(t, T, target, ctx):
     return petals(t, T, target, ctx)
 
 
-FUNCS = {"bluepetals": bluepetals, "envelope": envelope, "curtain": curtain, "shutters": shutters, "scroll": scroll, "jaali": jaali,
+# --------------------------------------------------------------------------- 11. card in a palace hall
+def _hall():
+    """A warm palace hall: cream walls, gold pillars, drapes at the sides, a chandelier glow, a shiny floor."""
+    ys = np.linspace(0, 1, H)[:, None, None]
+    wall = blend(np.array([214, 196, 168], np.float32), np.array([150, 120, 88], np.float32), ys)
+    img = np.broadcast_to(wall, (H, W, 3)).copy()
+    floor_y = int(H * 0.68)
+    fl = np.linspace(0, 1, H - floor_y)[:, None, None]
+    img[floor_y:] = blend(np.array([196, 176, 146], np.float32), np.array([120, 96, 70], np.float32), fl)
+    for x in (150, 330, W - 330, W - 150):  # pillars
+        cv2.rectangle(img, (x - 34, 120), (x + 34, floor_y), (226, 206, 170), -1)
+        cv2.rectangle(img, (x - 34, 120), (x - 26, floor_y), (180, 150, 100), -1)
+        cv2.rectangle(img, (x - 48, 100), (x + 48, 130), (200, 168, 110), -1)
+    # arches between the pillars
+    for a, b in ((150, 330), (W - 330, W - 150)):
+        cv2.ellipse(img, ((a + b) // 2, 260), ((b - a) // 2, 120), 0, 180, 360, (180, 150, 100), 6)
+    drape = _drape(220, H, (150, 116, 80), 2.0)
+    img[:, :220] = blend(img[:, :220], drape, 0.9)
+    img[:, W - 220:] = blend(img[:, W - 220:], drape[:, ::-1], 0.9)
+    img += (radial(H, W, W / 2, 200, 520) ** 2)[..., None] * np.array([90, 80, 50], np.float32)  # chandelier light
+    for k in range(9):  # chandelier
+        cx = W / 2 + (k - 4) * 34
+        cv2.line(img, (int(cx), 150), (int(W / 2), 60), (220, 190, 120), 2, cv2.LINE_AA)
+        cv2.circle(img, (int(cx), 160 + abs(k - 4) * 6), 7, (255, 240, 200), -1, cv2.LINE_AA)
+    # reflection of the room on the floor
+    refl = cv2.flip(img[floor_y - (H - floor_y):floor_y], 0)
+    img[floor_y:] = blend(img[floor_y:], cv2.GaussianBlur(refl, (0, 0), 6), 0.25)
+    return np.clip(img, 0, 255)
+
+
+def hallcard(t, T, target, ctx):
+    """The invitation stands on an easel in a palace hall; the words appear on it, then the camera moves in
+    until the card fills the screen."""
+    hall = ctx.setdefault("hall", _hall())
+    zoom = ease(seg(t, 1.9, 3.3))
+    cw = int(W * 0.40)
+    ch = int(cw * H / W)
+    cx, cy = W // 2, int(H * 0.47)
+    frame = hall.copy()
+    # easel legs
+    for dx in (-cw // 3, cw // 3):
+        cv2.line(frame, (cx + dx, cy + ch // 2 - 10), (cx + int(dx * 1.6), int(H * 0.78)), (110, 76, 44), 10, cv2.LINE_AA)
+    cv2.line(frame, (cx, cy), (cx, int(H * 0.8)), (110, 76, 44), 8, cv2.LINE_AA)
+    # the card: the first card dimmed to a plain cream face with the title words, until the words fade in
+    card = ctx.setdefault("card", cv2.resize(target, (cw, ch), interpolation=cv2.INTER_AREA))
+    plain = ctx.setdefault("plain", np.clip(cv2.GaussianBlur(card, (0, 0), 14) * 0.25 + 190, 0, 255))
+    face = plain.copy()
+    words = ctx.setdefault("words", text_mask("Wedding Invitation", ctx["script"], 78, cw, 140))
+    ini = ctx.setdefault("ini2", text_mask(ctx["initials"], ctx["script"], 140, cw, 170))
+    wa = ease(seg(t, 0.5, 1.3))
+    ia = ease(seg(t, 0.9, 1.7))
+    ink = np.array([120, 40, 52], np.float32)
+    y1 = ch // 2 - 170
+    over(face[y1:y1 + 140], np.broadcast_to(ink, (140, cw, 3)), words * wa)
+    over(face[y1 + 150:y1 + 320], gold_fill(ini) * 0.9, ini * ia)
+    # gold frame
+    cv2.rectangle(face, (6, 6), (cw - 7, ch - 7), tuple(float(v) for v in GOLD), 5)
+    face = blend(face, card, ease(seg(t, 1.7, 2.6)))  # the card's real face shows as the camera arrives
+    # shadow + card on the hall
+    shadow = np.zeros((H, W), np.float32)
+    cv2.rectangle(shadow, (cx - cw // 2 + 14, cy - ch // 2 + 18), (cx + cw // 2 + 14, cy + ch // 2 + 18), 1.0, -1)
+    over(frame, np.zeros_like(frame), cv2.GaussianBlur(shadow, (0, 0), 14) * 0.4)
+    frame[cy - ch // 2:cy - ch // 2 + ch, cx - cw // 2:cx - cw // 2 + cw] = face
+    if zoom > 0:  # camera moves in to the card
+        sc = blend(1.0, W / cw, zoom)
+        M = np.float32([[sc, 0, W / 2 - cx * sc], [0, sc, H / 2 - cy * sc]])
+        frame = cv2.warpAffine(frame, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        frame = blend(frame, target, ease(seg(t, 3.0, 3.45)))
+    return frame
+
+
+FUNCS = {"hallcard": hallcard, "bluepetals": bluepetals, "envelope": envelope, "curtain": curtain, "shutters": shutters, "scroll": scroll, "jaali": jaali,
          "petals": petals, "lanterns": lanterns, "giftbox": giftbox, "golddust": golddust}
 
 

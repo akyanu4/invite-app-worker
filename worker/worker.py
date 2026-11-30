@@ -678,6 +678,70 @@ def letters_clip(png, out, fps, seed=0):
     return out, total
 
 
+def _date_parts(date):
+    """("12", "FEB", "FRI", "2027") from texts like "FRI, 12 FEB 2027" or "12th February 2027"; None if unclear."""
+    d = (date or "").strip()
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([A-Za-z]{3,9})\.?,?\s*(\d{4})?", d) or \
+        re.search(r"([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?", d)
+    if not m:
+        return None
+    a, b, y = m.groups()
+    day, mon = (a, b) if a.isdigit() else (b, a)
+    if mon[:3].lower() not in _MONTHS:
+        return None
+    wd = re.match(r"\s*([A-Za-z]{3,9})\b", d)
+    wd = wd.group(1).upper()[:3] if wd and wd.group(1)[:3].lower() not in _MONTHS else ""
+    return day, mon[:3].upper(), wd, y or ""
+
+
+def date_block_png(parts, time_text, fonts, size, max_w, path, look):
+    """The date as a block: a big day number with the month and year under it, a thin line, then the weekday and
+    the time on the right.   12 | FRIDAY
+                            FEB 2027 | AFTER ASR"""
+    day, mon, wd, year = parts
+    ink = look.get("ink_colors") or {}
+    col = lambda k: tuple(ink.get(k) or look.get("ink_color") or ()) or None
+    tmp = Path(str(path) + "_parts")
+    tmp.mkdir(exist_ok=True)
+    pieces = {}
+    for key, text, font, sz in (("day", day, "caps", int(size * 2.1)), ("mon", f"{mon} {year}".strip(), "caps", int(size * 0.62)),
+                                 ("wd", {"MON": "MONDAY", "TUE": "TUESDAY", "WED": "WEDNESDAY", "THU": "THURSDAY",
+                                         "FRI": "FRIDAY", "SAT": "SATURDAY", "SUN": "SUNDAY"}.get(wd, wd), "caps", int(size * 0.6)),
+                                 ("time", time_text, "caps", int(size * 0.72))):
+        if not text:
+            continue
+        q = tmp / f"{key}.png"
+        text_png(text, fonts[font], sz, int(max_w * 0.55), q, col(font), bold=key == "day")
+        pieces[key] = Image.open(q).convert("RGBA")
+    pad, gap = 40, 34
+    L = [pieces[k] for k in ("day", "mon") if k in pieces]
+    R = [pieces[k] for k in ("wd", "time") if k in pieces]
+    # images carry 40px of empty margin; stack them tighter
+    def stack(ims):
+        if not ims:
+            return Image.new("RGBA", (1, 1), (0, 0, 0, 0))
+        w = max(i.width for i in ims)
+        h = sum(i.height - 2 * pad for i in ims) + 2 * pad + 10 * (len(ims) - 1)
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        y = 0
+        for i in ims:
+            out.alpha_composite(i, ((w - i.width) // 2, y))
+            y += i.height - 2 * pad + 10
+        return out
+    left, right = stack(L), stack(R)
+    H = max(left.height, right.height)
+    W = left.width + right.width + gap * 2 - 2 * pad
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    out.alpha_composite(left, (0, (H - left.height) // 2))
+    out.alpha_composite(right, (left.width - pad + gap * 2 - pad, (H - right.height) // 2))
+    lc = col("caps") or (190, 150, 80)
+    x = left.width - pad + gap - pad // 2
+    ImageDraw.Draw(out).line([(x, pad + 6), (x, H - pad - 6)], fill=tuple(lc) + (230,), width=3)
+    out.save(path)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return out.size
+
+
 def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
@@ -706,6 +770,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
 
     pngs = []
     clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
+    split_date = (scene.get("look") or {}).get("date_layout", tpl.get("date_layout")) == "split"
     for k, s in enumerate(scene["slots"]):
         p = work / f"s{idx}_{k}.png"
         if s.get("type") == "clip":
@@ -724,6 +789,13 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             if s.get("if") and not fmt[s["if"]].strip():
                 continue
             w, h = art_png(ROOT / "art" / s["src"], s["size"], mw(s), style_of(s), p)
+        elif split_date and s.get("text") == "{time}":
+            continue  # drawn inside the date block
+        elif split_date and s.get("text") == "{date}" and _date_parts(fmt["date"]):
+            h0 = int(s["size"] * 1.4)
+            w, h = date_block_png(_date_parts(fmt["date"]), fmt["time"].strip(), fonts, s["size"], mw(s) or 860, p,
+                                  look)
+            s = {**s, "_grow": h - h0}
         else:
             if "{couple_title}" in s.get("text", ""):
                 continue  # the couple card has no heading (older orders may still carry one)
@@ -1038,7 +1110,7 @@ OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
 OPENING_TITLES = {"envelope": "Envelope with wax seal", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
-                  "bluepetals": "Blue rose petals"}
+                  "bluepetals": "Blue rose petals", "hallcard": "Card in a palace hall"}
 
 
 def opening_for(name, tpl, category, asked=None):
