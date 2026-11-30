@@ -8,6 +8,7 @@ import { C, F, s } from './theme';
 const WEDDING: [string, string][] = [
   ['envelope', 'Black & gold envelope'],
   ['velvetbox', 'Emerald velvet box'],
+  ['haveli', 'Haveli doors'],
   ['hallcard', 'Card in a palace hall'],
   ['bismillah', 'Bismillah in gold'],
   ['curtain', 'Velvet curtains'],

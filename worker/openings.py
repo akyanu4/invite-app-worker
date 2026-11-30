@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
-KINDS = ["velvetbox", "bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
+KINDS = ["haveli", "velvetbox", "bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
 GOLD = np.array([212, 170, 92], np.float32)
 GOLD_HI = np.array([250, 226, 160], np.float32)
 
@@ -1266,6 +1266,135 @@ def _names_on_rect(f, art, rect, u):
     return f
 
 
+# --------------------------------------------------------------------------- haveli doors (from a still picture)
+HAVELI = Path(__file__).resolve().parent / "art" / "openings" / "haveli_doors.jpg"
+HAVELI_DOOR = (192, 648, 936, 1851)   # the two wooden leaves, in 1080x1920 pixels
+HAVELI_SEAM = 567
+HAVELI_PLAQUE = (393, 1125, 735, 1308)
+HALL_BOARD = (307, 1110, 772, 1545)   # the easel's empty board in the palace hall picture
+
+
+def _haveli_layers():
+    img = np.asarray(Image.open(HAVELI).convert("RGB").resize((W, H)), np.float32)
+    x0, y0, x1, y1 = HAVELI_DOOR
+    hsv = cv2.cvtColor(img.astype(np.uint8), cv2.COLOR_RGB2HSV)
+    wood = ((hsv[..., 2] < 150) & (hsv[..., 1] > 60)).astype(np.uint8)
+    wood[:y0 - 20], wood[y1 + 20:], wood[:, :x0 - 20], wood[:, x1 + 20:] = 0, 0, 0, 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats(wood)
+    big = 1 + int(np.argmax(st[1:, 4]))
+    door = (lab == big).astype(np.uint8)
+    cnts, _ = cv2.findContours(door, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    door = np.zeros_like(door)
+    cv2.drawContours(door, cnts, -1, 1, -1)  # studs and the plaque inside count as door
+    door = cv2.GaussianBlur(door.astype(np.float32), (0, 0), 1.2)
+    return img, door
+
+
+def haveli_opening(target, out_mp4, initials, script_font, fps, names=None):
+    """Carved haveli doors: the initials appear on the brass plaque, the doors swing open with warm light, and the
+    camera moves through into the palace hall, to the card on the easel, where the names are written in gold."""
+    img, door = _haveli_layers()
+    hall = np.asarray(Image.open(PAINTED_HALL).convert("RGB").resize((W, H)), np.float32) \
+        if PAINTED_HALL.exists() else _hall()
+    x0, y0, x1, y1 = HAVELI_DOOR
+    frame_layer = (img, 1 - door)  # the marble around the doors stays in front
+    # the hall seen through the doorway: fitted to the opening's width
+    s = (x1 - x0) / W
+    hx, hy = x0, y0 - 120
+    A = np.float32([[s, 0, hx], [0, s, hy]])
+    # initials on the plaque
+    px0, py0, px1, py1 = HAVELI_PLAQUE
+    pw, ph = px1 - px0, py1 - py0
+    fs = int(ph * 0.75)
+    while fs > 12 and ImageFont.truetype(str(script_font), fs).getbbox(initials)[2] > pw * 0.8:
+        fs -= 2
+    ini = text_mask(initials, script_font, fs, pw, ph)
+    gy, gx = np.gradient(cv2.GaussianBlur(ini, (0, 0), 1.2))
+    light = np.clip(0.55 + (gx + gy) * 9, 0.2, 1.6)
+    ink = np.broadcast_to(np.array([96, 64, 22], np.float32), (ph, pw, 3)) * light[..., None]
+    ink = ink + np.clip(light - 1.0, 0, 1)[..., None] * 160
+    plaque_ink = (ink, cv2.GaussianBlur(cv2.dilate(ini, np.ones((3, 3), np.uint8)), (0, 0), 0.6))
+    art = _names_art(names, script_font) if names else None
+    bx0, by0, bx1, by1 = HALL_BOARD
+    board_world = (hx + bx0 * s, hy + by0 * s, (bx1 - bx0) * s, (by1 - by0) * s)
+    door_c = ((x0 + x1) / 2, (y0 + y1) / 2)
+    board_c = (board_world[0] + board_world[2] / 2, board_world[1] + board_world[3] / 2)
+    z_door = 1.62
+    z_board = W / board_world[2] * 0.92
+
+    T_OPEN, T_IN, T_BOARD, T_WRITE, T_END = (1.8, 4.3), (3.6, 5.9), (5.7, 7.5), (7.1, 8.7), 9.7
+    rate = float(Fraction(fps))
+    n = int(round(T_END * rate))
+    wr = Writer(out_mp4, fps)
+    try:
+        for i in range(n):
+            t = i / rate
+            th = math.radians(80) * ease(seg(t, *T_OPEN))
+            # camera: a slow push, through the doorway, then to the easel
+            u1, u2 = ease(seg(t, *T_IN)), ease(seg(t, *T_BOARD))
+            z = blend(blend(1.0 + 0.04 * seg(t, 0, 1.8), z_door, u1), z_board, u2)
+            fx = blend(blend(W / 2, door_c[0], u1), board_c[0], u2)
+            fy = blend(blend(H / 2, door_c[1], u1), board_c[1], u2)
+            C = np.float32([[z, 0, W / 2 - fx * z], [0, z, H / 2 - fy * z]])
+            CA = np.float32([[z * s, 0, W / 2 - fx * z + z * hx], [0, z * s, H / 2 - fy * z + z * hy]])
+            f = cv2.warpAffine(hall, CA, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            # initials on the plaque (part of the leaves), gone before the doors part
+            a = ease(seg(t, 0.2, 0.8)) * (1 - ease(seg(t, 1.5, 1.8)))
+            leaf_src = img
+            if a > 0:
+                leaf_src = img.copy()
+                over(leaf_src[py0:py1, px0:px1], plaque_ink[0], plaque_ink[1] * a)
+            glow = 0.6 * math.sin(math.pi * min(1.0, seg(t, *T_OPEN) * 1.2)) if th > 0 else 0
+            # the two leaves, each turning on its outer hinge, away from us
+            if th < math.radians(89):
+                lay = np.zeros((H, W, 3), np.float32)
+                la = np.zeros((H, W), np.float32)
+                for side in (0, 1):
+                    xa, xb = (x0, HAVELI_SEAM) if side == 0 else (HAVELI_SEAM, x1)
+                    lw = xb - xa
+                    sq = 1 / (1 + 0.55 * math.sin(th))  # the far edge looks shorter
+                    cy = (y0 + y1) / 2
+                    if side == 0:
+                        dst = [[xa, y0], [xa + lw * math.cos(th), cy + (y0 - cy) * sq],
+                               [xa + lw * math.cos(th), cy + (y1 - cy) * sq], [xa, y1]]
+                    else:
+                        dst = [[xb - lw * math.cos(th), cy + (y0 - cy) * sq], [xb, y0], [xb, y1],
+                               [xb - lw * math.cos(th), cy + (y1 - cy) * sq]]
+                    srcq = np.float32([[xa, y0], [xb, y0], [xb, y1], [xa, y1]])
+                    P = cv2.getPerspectiveTransform(srcq, np.float32(dst))
+                    leaf = np.zeros((H, W), np.float32)
+                    leaf[y0 - 30:y1 + 30, xa:xb] = door[y0 - 30:y1 + 30, xa:xb]
+                    m = cv2.warpPerspective(leaf, P, (W, H), flags=cv2.INTER_LINEAR)
+                    c = cv2.warpPerspective(leaf_src, P, (W, H), flags=cv2.INTER_LINEAR) * (1 - 0.5 * math.sin(th))
+                    lay = lay * (1 - m[..., None]) + c * m[..., None]
+                    la = la + m * (1 - la)
+                over(f, cv2.warpAffine(lay, C, (W, H)), cv2.warpAffine(la, C, (W, H)))
+            # warm light pouring through the opening
+            if glow > 0:
+                g = cv2.warpAffine(door, C, (W, H)) * glow
+                over(f, np.broadcast_to(np.array([255, 226, 170], np.float32), f.shape), cv2.GaussianBlur(g, (0, 0), 30) * 0.7)
+            over(f, cv2.warpAffine(img, C, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE),
+                 cv2.warpAffine(frame_layer[1], C, (W, H), borderValue=1.0))
+            # the names on the easel's card, then the card becomes the first card
+            if art is not None and t >= T_WRITE[0]:
+                bw = board_world
+                p0 = (C @ np.array([bw[0], bw[1], 1]))
+                p1 = (C @ np.array([bw[0] + bw[2], bw[1] + bw[3], 1]))
+                f = _names_on_rect(f, art, (p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]), ease(seg(t, *T_WRITE)))
+            u = ease(seg(t, T_WRITE[1] + 0.3, T_END))
+            if u > 0:
+                f = blend(f, target, u)
+            wr.put(f)
+        for _ in range(3):
+            wr.put(target)
+    finally:
+        wr.close()
+    return (n + 3) / rate
+
+
+OWN = {"haveli": haveli_opening}  # openings drawn from a still picture, with their own timing
+
+
 SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seconds
 
 
@@ -1276,6 +1405,8 @@ def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=N
         return envelope_clip(target, out_mp4, initials, script_font, fps, names)
     if kind in FILMED:
         return filmed_opening(kind, target, out_mp4, initials, script_font, fps, names)
+    if kind in OWN:
+        return OWN[kind](target, out_mp4, initials, script_font, fps, names)
     seconds = SECONDS.get(kind, seconds)
     fn = FUNCS[kind]
     ctx = {"initials": initials, "script": script_font, "caps": caps_font}
