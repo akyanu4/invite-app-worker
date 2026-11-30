@@ -725,6 +725,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 continue
             w, h = art_png(ROOT / "art" / s["src"], s["size"], mw(s), style_of(s), p)
         else:
+            if "{couple_title}" in s.get("text", ""):
+                continue  # the couple card has no heading (older orders may still carry one)
             text = s["text"].format_map(fmt).strip()
             if not text:
                 continue

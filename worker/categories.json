@@ -48,12 +48,6 @@
           "title": "Couple card",
           "fields": [
             {
-              "key": "couple_title",
-              "label": "Heading",
-              "hint": "VALIMA CEREMONY",
-              "caps": true
-            },
-            {
               "key": "groom_short",
               "label": "Groom's short name",
               "hint": "Ayaan"
@@ -247,7 +241,6 @@
       ],
       "sample": {
         "fields": {
-          "couple_title": "VALIMA CEREMONY",
           "groom_short": "Ayaan",
           "couple_joiner": "with",
           "bride_short": "Sara",
