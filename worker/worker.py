@@ -1246,7 +1246,7 @@ def render_job(job, out_path, preview_path=None):
 OPENINGS_WEDDING = ["envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "golddust"]
 OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
 # When an opening's drawing changes, give it a new date here: samples of the designs using it are made again.
-OPENING_VERSIONS = {"envelope": "2026-11-29 filmed black and gold envelope"}
+OPENING_VERSIONS = {"envelope": "2026-11-29 filmed envelope, names written on the card"}
 OPENING_TITLES = {"envelope": "Black and gold envelope", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
@@ -1262,6 +1262,21 @@ def opening_for(name, tpl, category, asked=None):
     code = style_codes().get(name, "QIN000")
     n = int(code[3:]) if code[3:].isdigit() else 0
     return choices[n % len(choices)]
+
+
+def _names(fields, category):
+    """The names written on the card in the envelope opening: ["Ayaan", "Sara"], or one name; None if unknown."""
+    if category == "marriage":
+        a, b = (fields.get("groom_short") or "").strip(), (fields.get("bride_short") or "").strip()
+        if re.match(r"(?i)(daughter|d\s*/\s*o)\b", b):
+            b = ""
+        got = [n for n in (a, b) if n and len(n) <= 18]
+        return got or None
+    for k in ("name", "baby_name", "child_name"):
+        v = (fields.get(k) or "").strip()
+        if v and len(v) <= 18:
+            return [v]
+    return None
 
 
 def _initials(fields, category):
@@ -1288,7 +1303,7 @@ def add_opening(job, tpl, name, category, fields, clips, work):
         out = work / "opening.mp4"
         fonts = font_set(name, tpl)
         secs = openings.render_opening(kind, first, out, _initials(fields, category), fonts["script"],
-                                       fonts.get("caps"), fps=tpl["fps"])
+                                       fonts.get("caps"), fps=tpl["fps"], names=_names(fields, category))
         log(f"opening: {kind}")
         return (out, secs, "cut")
     except Exception as e:  # an opening is a nice extra: never lose the order over it

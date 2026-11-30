@@ -908,7 +908,93 @@ def _clip_frames(path):
     return frames, rate, sc, x
 
 
-def envelope_clip(target, out_mp4, initials, script_font, fps):
+def _track_card(path):
+    """Where the blank card is in each frame of the clip (in the clip's own pixels): its top edge, centre and width.
+    The top edge is found from the cream paper; the width grows as the camera moves in (read off the clip)."""
+    cap = cv2.VideoCapture(str(path))
+    tops = []
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV)
+        band = ((hsv[..., 2] > 185) & (hsv[..., 1] < 70))[:, 200:280].mean(1)
+        tops.append(next((y for y in range(30, 700) if band[y:y + 12].min() > 0.9), np.nan))
+    cap.release()
+    tops = np.array(tops, np.float32)
+    ok = ~np.isnan(tops)
+    if ok.sum() < 2:
+        return None
+    idx = np.arange(len(tops))
+    tops = np.interp(idx, idx[ok], tops[ok])
+    tops = np.convolve(np.pad(tops, 3, mode="edge"), np.ones(7) / 7, mode="valid")  # steady, no jitter
+    widths = np.interp(idx, CLIP_CARD_W[0], CLIP_CARD_W[1])
+    return tops, widths
+
+
+CLIP_CARD_W = ([64, 84, 104, 124], [438, 460, 490, 496])  # frame -> card width, measured on the clip
+CLIP_CARD_CX = 239
+NAMES_FROM, NAMES_TO = 78, 108  # clip frames over which the names are written
+
+
+def _names_art(names, script_font):
+    """The couple's names in raised gold foil, laid out for a card 1000 px wide: groom, "&", bride.
+    Returns (rgb, alpha, shadow, line spans) where each span is the alpha's x range and rows of one line."""
+    lines = [(n, 190) for n in names[:1]] + ([("&", 110), (names[1], 190)] if len(names) > 1 else [])
+    Wd = 1000
+    masks = []
+    for text, size in lines:
+        sz = size
+        while sz > 40 and ImageFont.truetype(str(script_font), sz).getbbox(text)[2] > Wd * 0.78:
+            sz -= 6
+        masks.append(text_mask(text, script_font, sz, Wd, int(sz * 1.35)))
+    gap = -30
+    Hd = sum(m.shape[0] for m in masks) + gap * (len(masks) - 1)
+    alpha = np.zeros((Hd, Wd), np.float32)
+    rows, y = [], 0
+    for m in masks:
+        alpha[y:y + m.shape[0]] = np.maximum(alpha[y:y + m.shape[0]], m)
+        rows.append((y, y + m.shape[0], m))
+        y += m.shape[0] + gap
+    alpha = cv2.GaussianBlur(cv2.dilate(alpha, np.ones((5, 5), np.uint8)), (0, 0), 0.8)  # bolder strokes
+    rows = [(y0, y1, cv2.dilate(m, np.ones((5, 5), np.uint8))) for y0, y1, m in rows]
+    hgt = cv2.GaussianBlur(alpha, (0, 0), 2.6)
+    gy, gx = np.gradient(hgt)
+    light = np.clip(0.8 - (gx + gy) * 12, 0.4, 1.5)  # raised: lit on the top left edge
+    base = np.broadcast_to(np.array([196, 146, 58], np.float32), alpha.shape + (3,))  # deep foil gold
+    rgb = base * light[..., None] + np.clip(light - 1.1, 0, 1)[..., None] * np.array([255, 230, 160], np.float32)
+    shadow = np.roll(np.roll(cv2.GaussianBlur(alpha, (0, 0), 4), 6, 0), 5, 1)
+    return np.clip(rgb, 0, 255), alpha, shadow, rows
+
+
+def _write_mask(rows, shape, u):
+    """How much of the names is written at progress u (0..1): line by line, left to right, with a soft pen edge."""
+    Hd, Wd = shape
+    out = np.zeros((Hd, Wd), np.float32)
+    weights = [3, 1, 3][:len(rows)]
+    total = sum(weights)
+    start = 0.0
+    tip = None
+    for (y0, y1, m), wgt in zip(rows, weights):
+        a, b = start / total, (start + wgt) / total
+        start += wgt
+        v = min(1.0, max(0.0, (u - a) / (b - a)))
+        if v <= 0:
+            continue
+        cols = np.nonzero(m.max(0) > 0.05)[0]
+        if not len(cols):
+            continue
+        edge = cols[0] + (cols[-1] - cols[0] + 30) * v
+        ramp = np.clip((edge - np.arange(Wd)) / 26, 0, 1)[None, :]
+        out[y0:y1] = np.maximum(out[y0:y1], ramp)
+        if 0 < v < 1:
+            col = m[:, int(min(Wd - 1, edge))]
+            ys = np.nonzero(col > 0.3)[0]
+            tip = (edge, y0 + (ys.mean() if len(ys) else (y1 - y0) / 2))
+    return out, tip
+
+
+def envelope_clip(target, out_mp4, initials, script_font, fps, names=None):
     """The envelope from a filmed clip: the closed envelope waits a moment with the couple's initials pressed into
     the gold seal, then the clip plays (the seal cracks, the flap opens, a blank card rises), and the card grows
     into the first card of the invitation."""
@@ -926,9 +1012,12 @@ def envelope_clip(target, out_mp4, initials, script_font, fps):
     ink = np.broadcast_to(np.array([112, 76, 26], np.float32), (S, S, 3)) * light[..., None]
     ink = ink + np.clip(light - 1.0, 0, 1)[..., None] * 170  # bright rim where the light catches the edge
     rate = float(Fraction(fps))
-    hold, tail = 1.1, 0.7
+    hold, rest, tail = 1.1, (0.9 if names else 0.0), 0.7
     clip_len = len(frames) / src_rate
-    total = hold + clip_len + tail
+    total = hold + clip_len + rest + tail
+    track = _track_card(ENVELOPE_CLIP) if names else None
+    if track is not None:
+        nrgb, nalpha, nshadow, nrows = _names_art(names, script_font)
     n = int(round(total * rate))
     wr = Writer(out_mp4, fps)
     x0, y0 = int(sx - S / 2), int(sy - S / 2)
@@ -938,16 +1027,22 @@ def envelope_clip(target, out_mp4, initials, script_font, fps):
             if t < hold:
                 f = frames[0].copy()
                 a = ease(seg(t, 0.15, 0.7))
-            elif t < hold + clip_len:
-                f = frames[min(len(frames) - 1, int((t - hold) * src_rate))].copy()
+            elif t < hold + clip_len + rest:
+                k = min(len(frames) - 1, int((t - hold) * src_rate))
+                f = frames[k].copy()
                 a = 1 - ease(seg(t - hold, 0.05, 0.4))  # the letters go as the seal cracks
+                if track is not None and k >= NAMES_FROM - 2:
+                    f = _names_on_card(f, k, track, (nrgb, nalpha, nshadow, nrows), sc, xoff)
             else:
-                u = ease(seg(t, hold + clip_len, total))
+                u = ease(seg(t, hold + clip_len + rest, total))
                 z = 1 + 0.18 * u
                 cy = CLIP_CARD_TOP * sc
                 M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, cy * (1 - z)]])
-                f = cv2.warpAffine(frames[-1], M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-                f = blend(f, target, ease(seg(t, hold + clip_len + 0.1, total)))
+                last = frames[-1]
+                if track is not None:
+                    last = _names_on_card(last.copy(), len(frames) - 1, track, (nrgb, nalpha, nshadow, nrows), sc, xoff)
+                f = cv2.warpAffine(last, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                f = blend(f, target, ease(seg(t, hold + clip_len + rest + 0.1, total)))
                 a = 0
             if a > 0:
                 sub = f[y0:y0 + S, x0:x0 + S]
@@ -964,13 +1059,45 @@ def envelope_clip(target, out_mp4, initials, script_font, fps):
     return (n + 3) / rate
 
 
+def _names_on_card(f, k, track, art, sc, xoff):
+    """Draws the names, written up to this frame, in raised gold on the card; the envelope hides what it covers."""
+    tops, widths = track
+    nrgb, nalpha, nshadow, nrows = art
+    u = ease(seg(k, NAMES_FROM, NAMES_TO))
+    if u <= 0:
+        return f
+    reveal, tip = _write_mask(nrows, nalpha.shape, u)
+    wpx = widths[k] * sc
+    z = wpx / 1000
+    hh, ww = int(nalpha.shape[0] * z), int(nalpha.shape[1] * z)
+    cx = CLIP_CARD_CX * sc - xoff
+    cy = tops[k] * sc + wpx * 0.44  # the names sit in the upper middle of the card
+    x0, y0 = int(cx - ww / 2), int(cy - hh / 2)
+    xs, ys, xe, ye = max(0, x0), max(0, y0), min(W, x0 + ww), min(H, y0 + hh)
+    if xe <= xs or ye <= ys:
+        return f
+    def fit(a):
+        return cv2.resize(a, (ww, hh), interpolation=cv2.INTER_AREA)[ys - y0:ye - y0, xs - x0:xe - x0]
+    sub = f[ys:ye, xs:xe]
+    hsv = cv2.cvtColor(np.clip(sub, 0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
+    paper_m = cv2.GaussianBlur(((hsv[..., 2] > 175) & (hsv[..., 1] < 80)).astype(np.float32), (0, 0), 1.2)
+    r = fit(reveal)
+    over(sub, np.zeros_like(sub), fit(nshadow) * r * paper_m * 0.28)
+    over(sub, fit(nrgb), np.clip(fit(nalpha) * r * paper_m, 0, 1))
+    if tip is not None:  # a little glint where the gold is being written
+        gx, gy = x0 + tip[0] * z, y0 + tip[1] * z
+        over(f, np.broadcast_to(GOLD_HI, f.shape), radial(H, W, gx, gy, 34) ** 2 * 0.8)
+    return f
+
+
 SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seconds
 
 
-def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=None, fps="30000/1001", seconds=3.5):
+def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=None, fps="30000/1001", seconds=3.5,
+                   names=None):
     target = np.asarray(Image.open(target_png).convert("RGB").resize((W, H)), np.float32)
     if kind == "envelope" and ENVELOPE_CLIP.exists():  # the filmed black and gold envelope
-        return envelope_clip(target, out_mp4, initials, script_font, fps)
+        return envelope_clip(target, out_mp4, initials, script_font, fps, names)
     seconds = SECONDS.get(kind, seconds)
     fn = FUNCS[kind]
     ctx = {"initials": initials, "script": script_font, "caps": caps_font}
