@@ -154,4 +154,32 @@ story.update(name='fc_story_ivory', title='Ivory Rose Story', order=-25.8, scene
 (ROOT / 'fc_story_ivory').mkdir(exist_ok=True)
 (ROOT / 'fc_story_ivory' / 'template.json').write_text(json.dumps(story, indent=2, ensure_ascii=False),
                                                        encoding='utf-8')
-print('wrote', len(SINGLE) + 1, 'designs')
+
+# ---- faceless versions: the same pictures redrawn without facial features, in worker/templates/nf_*/
+def faceless(name, design):
+    txt = json.dumps(design, indent=2, ensure_ascii=False).replace('../fc_', '../nf_')
+    t = json.loads(txt)
+    t['name'] = name
+    t['title'] = design['title'] + ' (faceless)'
+    t['tags'] = [x for x in design.get('tags', []) if x != 'Faces'] + ['Faceless']
+    t['order'] = design.get('order', 0) + 0.05
+    (ROOT / name).mkdir(exist_ok=True)
+    (ROOT / name / 'template.json').write_text(json.dumps(t, indent=2, ensure_ascii=False), encoding='utf-8')
+
+
+def have(n):
+    return (ROOT / ('nf_' + n[3:]) / 'background.mp4').exists()
+
+
+made = 0
+for n in SINGLE:
+    if n[:3] == 'fc_' and have(n):
+        d = json.loads((ROOT / n / 'template.json').read_text(encoding='utf-8'))
+        d['background'] = 'background.mp4'
+        faceless('nf_' + n[3:], d)
+        made += 1
+STORY_PICS = ['fc_nikah_arch', 'fc_vintage_garden', 'fc_nikah_screen', 'fc_reception_hall', 'fc_family', 'fc_dua']
+if all(have(n) for n in STORY_PICS):
+    faceless('nf_story_ivory', story)
+    made += 1
+print('wrote', len(SINGLE) + 1, 'designs and', made, 'faceless ones')
