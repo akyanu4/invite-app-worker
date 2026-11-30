@@ -34,6 +34,11 @@ html,body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Figtree
 .info p{margin:2px 0 0;font-size:14px;color:var(--muted)}
 .order{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
 .ask{margin-top:auto;font-size:14px;color:var(--muted)}
+.swatches{display:flex;flex-wrap:wrap;gap:2px;margin:-4px 0 0 -6px}
+.sw{width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sw[aria-pressed=true]{border:2px solid var(--ink)}
+.sw i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);display:block}
+.cname{font-size:13px;color:var(--muted);margin:-2px 0 0}
 .state{padding:28px 8px;color:var(--muted);text-align:center}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
@@ -82,34 +87,61 @@ function posterButton(t, box) {
   return b;
 }
 
-function card(t) {
+function card(members) {
   const c = el('article', 'card');
-  const box = el('div', 'media'); box._t = t;
-  box.appendChild(posterButton(t, box));
-  if (t.code) box.appendChild(el('span', 'code', t.code));
-  c.appendChild(box);
+  const box = el('div', 'media');
   const info = el('div', 'info');
-  const head = el('div'); head.appendChild(el('strong', '', t.title || 'Design'));
-  if (t.description) head.appendChild(el('p', '', t.description));
-  info.appendChild(head);
-  const label = (t.code ? t.code + ' ' : '') + '(' + (t.title || 'design') + ')';
-  if (wa) {
-    const a = el('a', 'order'); a.target = '_blank'; a.rel = 'noopener';
-    const msg = (partner ? 'Hi ' + partner + ', ' : 'Hi, ') + 'I would like the WhatsApp invitation design ' + label + '.';
-    a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg);
-    a.textContent = 'Order on WhatsApp';
-    info.appendChild(a);
-  } else {
-    info.appendChild(el('p', 'ask', 'Ask for design ' + (t.code || t.title || '')));
-  }
-  c.appendChild(info);
+  let cur = 0;
+  const draw = () => {
+    const t = members[cur];
+    box._t = t;
+    box.replaceChildren(posterButton(t, box));
+    if (t.code) box.appendChild(el('span', 'code', t.code));
+    info.replaceChildren();
+    const head = el('div'); head.appendChild(el('strong', '', t.title || 'Design'));
+    if (t.description) head.appendChild(el('p', '', t.description));
+    info.appendChild(head);
+    if (members.length > 1) {
+      const row = el('div', 'swatches'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Colours');
+      members.forEach((v, i) => {
+        const b = el('button', 'sw'); b.type = 'button';
+        b.setAttribute('aria-pressed', String(i === cur));
+        b.setAttribute('aria-label', (v.colour || 'Colour') + ' version' + (v.code ? ', ' + v.code : ''));
+        b.title = v.colour || '';
+        const dot = el('i'); dot.style.background = /^#[0-9a-fA-F]{3,8}$/.test(v.swatch || '') ? v.swatch : '#b48a3c';
+        b.appendChild(dot);
+        b.addEventListener('click', () => { if (i === cur) return; stopAll(); cur = i; draw(); sendHeight(); });
+        row.appendChild(b);
+      });
+      info.appendChild(row);
+      info.appendChild(el('p', 'cname', (t.colour && t.colour !== 'Original' ? t.colour + ' lettering' : 'Original colours') + ' · ' + members.length + ' colours'));
+    }
+    const label = (t.code ? t.code + ' ' : '') + '(' + (t.title || 'design') + (t.colour && t.colour !== 'Original' ? ', ' + t.colour : '') + ')';
+    if (wa) {
+      const a = el('a', 'order'); a.target = '_blank'; a.rel = 'noopener';
+      const msg = (partner ? 'Hi ' + partner + ', ' : 'Hi, ') + 'I would like the WhatsApp invitation design ' + label + '.';
+      a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg);
+      a.textContent = 'Order on WhatsApp';
+      info.appendChild(a);
+    } else {
+      info.appendChild(el('p', 'ask', 'Ask for design ' + (t.code || t.title || '')));
+    }
+  };
+  draw();
+  c.appendChild(box); c.appendChild(info);
   return c;
 }
+
+const groupsOf = list => {
+  const m = new Map();
+  list.forEach(t => { const g = t.group || t.id; if (!m.has(g)) m.set(g, []); m.get(g).push(t); });
+  return [...m.values()].map(ms => ms.sort((a, b) => Number((b.group || b.id) === b.id) - Number((a.group || a.id) === a.id) || (a.order ?? 100) - (b.order ?? 100)));
+};
 
 function render() {
   stopAll();
   const list = all.filter(t => picked === 'all' || (t.category || 'marriage') === picked);
-  grid.replaceChildren(...list.map(card));
+  grid.replaceChildren(...groupsOf(list).map(card));
   state.hidden = list.length > 0;
   state.textContent = 'No designs to show yet.';
   sendHeight();
