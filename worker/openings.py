@@ -883,8 +883,12 @@ FUNCS = {"bismillah": bismillah, "hallcard": hallcard, "bluepetals": bluepetals,
          "petals": petals, "lanterns": lanterns, "giftbox": giftbox, "golddust": golddust}
 
 
+SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seconds
+
+
 def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=None, fps="30000/1001", seconds=3.5):
     target = np.asarray(Image.open(target_png).convert("RGB").resize((W, H)), np.float32)
+    seconds = SECONDS.get(kind, seconds)
     fn = FUNCS[kind]
     ctx = {"initials": initials, "script": script_font, "caps": caps_font}
     rate = float(Fraction(fps))
