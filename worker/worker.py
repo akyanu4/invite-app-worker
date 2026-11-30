@@ -1209,7 +1209,7 @@ def render_job(job, out_path, preview_path=None):
 OPENINGS_WEDDING = ["envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "golddust"]
 OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
 # When an opening's drawing changes, give it a new date here: samples of the designs using it are made again.
-OPENING_VERSIONS = {"envelope": "2026-11-29 black and gold, 6 seconds"}
+OPENING_VERSIONS = {"envelope": "2026-11-29 filmed black and gold envelope"}
 OPENING_TITLES = {"envelope": "Black and gold envelope", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",

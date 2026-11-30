@@ -883,11 +883,94 @@ FUNCS = {"bismillah": bismillah, "hallcard": hallcard, "bluepetals": bluepetals,
          "petals": petals, "lanterns": lanterns, "giftbox": giftbox, "golddust": golddust}
 
 
+ENVELOPE_CLIP = Path(__file__).resolve().parent / "art" / "openings" / "envelope_black.mp4"
+CLIP_SEAL = (238, 415, 30)  # the seal's centre and the radius of its plain middle, in the clip's own pixels
+CLIP_CARD_TOP = 70          # where the card's top edge ends up in the clip's last frame
+
+
+def _clip_frames(path):
+    """The clip's frames scaled to fill 1080x1920 (cropped at the sides) and lightly sharpened."""
+    cap = cv2.VideoCapture(str(path))
+    rate = cap.get(cv2.CAP_PROP_FPS) or 24
+    frames = []
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        h, w = f.shape[:2]
+        sc = H / h
+        f = cv2.resize(cv2.cvtColor(f, cv2.COLOR_BGR2RGB), (int(round(w * sc)), H), interpolation=cv2.INTER_LANCZOS4)
+        x = (f.shape[1] - W) // 2
+        f = f[:, x:x + W].astype(np.float32)
+        f = np.clip(f * 1.6 - cv2.GaussianBlur(f, (0, 0), 2.2) * 0.6, 0, 255)
+        frames.append(f)
+    cap.release()
+    return frames, rate, sc, x
+
+
+def envelope_clip(target, out_mp4, initials, script_font, fps):
+    """The envelope from a filmed clip: the closed envelope waits a moment with the couple's initials pressed into
+    the gold seal, then the clip plays (the seal cracks, the flap opens, a blank card rises), and the card grows
+    into the first card of the invitation."""
+    frames, src_rate, sc, xoff = _clip_frames(ENVELOPE_CLIP)
+    sx, sy, sr = CLIP_SEAL[0] * sc - xoff, CLIP_SEAL[1] * sc, CLIP_SEAL[2] * sc
+    S = int(sr * 2.2)
+    fs = int(sr * 1.3)
+    while fs > 12 and ImageFont.truetype(str(script_font), fs).getbbox(initials)[2] > sr * 1.75:
+        fs -= 2  # keep the letters inside the plain middle of the seal
+    ini = text_mask(initials, script_font, fs, S, S)
+    ini = cv2.GaussianBlur(cv2.dilate(ini, np.ones((4, 4), np.uint8)), (0, 0), 0.7)  # bolder strokes
+    hgt = cv2.GaussianBlur(ini, (0, 0), 1.2)
+    gy, gx = np.gradient(hgt)
+    light = np.clip(0.55 + (gx + gy) * 9, 0.2, 1.6)  # pressed in: lit on the lower right edge
+    ink = np.broadcast_to(np.array([112, 76, 26], np.float32), (S, S, 3)) * light[..., None]
+    ink = ink + np.clip(light - 1.0, 0, 1)[..., None] * 170  # bright rim where the light catches the edge
+    rate = float(Fraction(fps))
+    hold, tail = 1.1, 0.7
+    clip_len = len(frames) / src_rate
+    total = hold + clip_len + tail
+    n = int(round(total * rate))
+    wr = Writer(out_mp4, fps)
+    x0, y0 = int(sx - S / 2), int(sy - S / 2)
+    try:
+        for i in range(n):
+            t = i / rate
+            if t < hold:
+                f = frames[0].copy()
+                a = ease(seg(t, 0.15, 0.7))
+            elif t < hold + clip_len:
+                f = frames[min(len(frames) - 1, int((t - hold) * src_rate))].copy()
+                a = 1 - ease(seg(t - hold, 0.05, 0.4))  # the letters go as the seal cracks
+            else:
+                u = ease(seg(t, hold + clip_len, total))
+                z = 1 + 0.18 * u
+                cy = CLIP_CARD_TOP * sc
+                M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, cy * (1 - z)]])
+                f = cv2.warpAffine(frames[-1], M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                f = blend(f, target, ease(seg(t, hold + clip_len + 0.1, total)))
+                a = 0
+            if a > 0:
+                sub = f[y0:y0 + S, x0:x0 + S]
+                over(sub, ink[:sub.shape[0], :sub.shape[1]], (ini * a)[:sub.shape[0], :sub.shape[1]])
+                if t < hold:  # a light sweeps across the seal
+                    sweep = np.exp(-((np.arange(sub.shape[1]) - (seg(t, 0.4, 1.0) * 1.6 - 0.3) * sub.shape[1])
+                                     / (sub.shape[1] * 0.12)) ** 2)[None, :]
+                    over(sub, np.broadcast_to(GOLD_HI, sub.shape), (ini * sweep * 0.6 * a)[:sub.shape[0], :sub.shape[1]])
+            wr.put(f)
+        for _ in range(3):
+            wr.put(target)
+    finally:
+        wr.close()
+    return (n + 3) / rate
+
+
 SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seconds
 
 
 def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=None, fps="30000/1001", seconds=3.5):
     target = np.asarray(Image.open(target_png).convert("RGB").resize((W, H)), np.float32)
+    if kind == "envelope" and ENVELOPE_CLIP.exists():  # the filmed black and gold envelope
+        return envelope_clip(target, out_mp4, initials, script_font, fps)
     seconds = SECONDS.get(kind, seconds)
     fn = FUNCS[kind]
     ctx = {"initials": initials, "script": script_font, "caps": caps_font}
