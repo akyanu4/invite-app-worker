@@ -687,43 +687,12 @@
           }
         },
         "valima|walima|reception|dawat": {
-          "background": "../il_valima_hall/background.mp4",
+          "background": "../il_night_walima/background.mp4",
           "look": {
-            "text_dy": -30,
-            "max_text_width": 520,
-            "ink_colors": {
-              "script": [
-                126,
-                30,
-                52
-              ],
-              "caps": [
-                104,
-                74,
-                32
-              ],
-              "serif": [
-                88,
-                58,
-                42
-              ],
-              "art": [
-                150,
-                108,
-                40
-              ]
-            }
-          },
-          "slots": [
-            {
-              "type": "clip",
-              "src": "clips/couple_walk.webm",
-              "size": 620,
-              "x": 540,
-              "y": 1620,
-              "in": 50
-            }
-          ]
+            "text_dy": -110,
+            "max_text_width": 700,
+            "ink_colors": null
+          }
         },
         "nikah|nikkah|nikha|nikaah": {
           "background": "../il_moonlit_arch/background.mp4",
@@ -990,8 +959,9 @@
   "text_dy": 100,
   "preview_events": [
     "Nikah Ceremony",
+    "Valima Reception",
     "Baraat",
-    "Rukhsati",
-    "Valima Reception"
-  ]
+    "Rukhsati"
+  ],
+  "opening": "bismillah"
 }

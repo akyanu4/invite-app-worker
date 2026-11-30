@@ -215,8 +215,13 @@ make_story('il_story_moonlit', 'Moonlit Night Story', -23, 'il_moonlit_arch', 'g
             'groom': card('il_mughal_courtyard', 300), 'bride': card('il_ivory_frame', 500),
             'save': card('il_floral_arch', 700),
             'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
-           events(nikah='il_moonlit_arch'),
-           preview=['Nikah Ceremony', 'Baraat', 'Rukhsati', 'Valima Reception'])
+           events(nikah='il_moonlit_arch',  # the Walima under the night sky (tools/make_night_walima.py)
+                  valima={'background': '../il_night_walima/background.mp4',
+                          'look': {'text_dy': -110, 'max_text_width': 700, 'ink_colors': None}}),
+           preview=['Nikah Ceremony', 'Valima Reception', 'Baraat', 'Rukhsati'])
+_t = json.loads((ROOT / 'il_story_moonlit' / 'template.json').read_text(encoding='utf-8'))
+_t['opening'] = 'bismillah'  # gold Bismillah written on emerald, then the initials
+(ROOT / 'il_story_moonlit' / 'template.json').write_text(json.dumps(_t, indent=2, ensure_ascii=False), encoding='utf-8')
 
 # 4. Baraat Story: dancing with the dhol, the groom on his horse, fireworks and sparklers
 make_story('il_story_baraat', 'Baraat Celebration Story', -24, 'il_baraat_entrance', 'guitar',

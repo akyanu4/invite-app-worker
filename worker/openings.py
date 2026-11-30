@@ -9,13 +9,14 @@ Everything is drawn here (no outside pictures), in numpy/OpenCV, at 1080x1920.
 import math
 import subprocess
 from fractions import Fraction
+from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
-KINDS = ["hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
+KINDS = ["bismillah", "hallcard", "bluepetals", "envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "giftbox", "golddust"]
 GOLD = np.array([212, 170, 92], np.float32)
 GOLD_HI = np.array([250, 226, 160], np.float32)
 
@@ -547,6 +548,9 @@ def bluepetals(t, T, target, ctx):
 
 
 # --------------------------------------------------------------------------- 11. card in a palace hall
+PAINTED_HALL = Path(__file__).resolve().parent / "art" / "openings" / "palace_hall.jpg"
+
+
 def _hall():
     """A warm palace hall: cream walls, gold pillars, drapes at the sides, a chandelier glow, a shiny floor."""
     ys = np.linspace(0, 1, H)[:, None, None]
@@ -579,28 +583,41 @@ def _hall():
 def hallcard(t, T, target, ctx):
     """The invitation stands on an easel in a palace hall; the words appear on it, then the camera moves in
     until the card fills the screen."""
-    hall = ctx.setdefault("hall", _hall())
+    painted = PAINTED_HALL.exists()  # a painted palace hall with an empty easel, if the art is installed
+    if "hall" not in ctx:
+        ctx["hall"] = (np.asarray(Image.open(PAINTED_HALL).convert("RGB").resize((W, H)), np.float32)
+                       if painted else _hall())
+    hall = ctx["hall"]
     zoom = ease(seg(t, 1.9, 3.3))
-    cw = int(W * 0.40)
+    cw = int(W * (0.30 if painted else 0.40))
     ch = int(cw * H / W)
-    cx, cy = W // 2, int(H * 0.47)
+    cx, cy = (W // 2, 1545 - ch // 2) if painted else (W // 2, int(H * 0.47))
+    k = cw / (W * 0.40)  # text sizes follow the card's size
     frame = hall.copy()
-    # easel legs
-    for dx in (-cw // 3, cw // 3):
+    # easel legs (the painted hall has its own easel)
+    for dx in (() if painted else (-cw // 3, cw // 3)):
         cv2.line(frame, (cx + dx, cy + ch // 2 - 10), (cx + int(dx * 1.6), int(H * 0.78)), (110, 76, 44), 10, cv2.LINE_AA)
-    cv2.line(frame, (cx, cy), (cx, int(H * 0.8)), (110, 76, 44), 8, cv2.LINE_AA)
+    if not painted:
+        cv2.line(frame, (cx, cy), (cx, int(H * 0.8)), (110, 76, 44), 8, cv2.LINE_AA)
     # the card: the first card dimmed to a plain cream face with the title words, until the words fade in
     card = ctx.setdefault("card", cv2.resize(target, (cw, ch), interpolation=cv2.INTER_AREA))
     plain = ctx.setdefault("plain", np.clip(cv2.GaussianBlur(card, (0, 0), 14) * 0.25 + 190, 0, 255))
     face = plain.copy()
-    words = ctx.setdefault("words", text_mask("Wedding Invitation", ctx["script"], 78, cw, 140))
-    ini = ctx.setdefault("ini2", text_mask(ctx["initials"], ctx["script"], 140, cw, 170))
+    if "words" not in ctx:  # sized to fit the card with a margin
+        ws = int(78 * k)
+        while ws > 20 and ImageFont.truetype(str(ctx["script"]), ws).getbbox("Wedding Invitation")[2] > cw * 0.86:
+            ws -= 2
+        ctx["words"] = text_mask("Wedding Invitation", ctx["script"], ws, cw, int(140 * k))
+    words = ctx["words"]
+    ini = ctx.setdefault("ini2", text_mask(ctx["initials"], ctx["script"], int(140 * k), cw, int(170 * k)))
     wa = ease(seg(t, 0.5, 1.3))
     ia = ease(seg(t, 0.9, 1.7))
     ink = np.array([120, 40, 52], np.float32)
-    y1 = ch // 2 - 170
-    over(face[y1:y1 + 140], np.broadcast_to(ink, (140, cw, 3)), words * wa)
-    over(face[y1 + 150:y1 + 320], gold_fill(ini) * 0.9, ini * ia)
+    y1 = ch // 2 - int(170 * k)
+    hw, hi = words.shape[0], ini.shape[0]
+    over(face[y1:y1 + hw], np.broadcast_to(ink, (hw, cw, 3)), words * wa)
+    y2 = y1 + int(150 * k)
+    over(face[y2:y2 + hi], gold_fill(ini) * 0.9, ini * ia)
     # gold frame
     cv2.rectangle(face, (6, 6), (cw - 7, ch - 7), tuple(float(v) for v in GOLD), 5)
     face = blend(face, card, ease(seg(t, 1.7, 2.6)))  # the card's real face shows as the camera arrives
@@ -617,7 +634,56 @@ def hallcard(t, T, target, ctx):
     return frame
 
 
-FUNCS = {"hallcard": hallcard, "bluepetals": bluepetals, "envelope": envelope, "curtain": curtain, "shutters": shutters, "scroll": scroll, "jaali": jaali,
+BISMILLAH = Path(__file__).resolve().parent / "art" / "calligraphy" / "bismillah.png"
+
+
+def bismillah(t, T, target, ctx):
+    """Gold Bismillah written on deep emerald, right to left with a glowing pen point; it rises and fades, the
+    couple's initials appear in gold, and a soft light opens onto the first card."""
+    if "bg" not in ctx:
+        bg = paper(H, W, (18, 58, 46), 11, 5)
+        bg = bg * (0.55 + 0.6 * radial(H, W, W / 2, H * 0.45, 1250)[..., None])
+        holes = _jaali_mask()  # a faint gold lattice behind
+        ctx["bg"] = np.clip(bg + holes[..., None] * GOLD * 0.07 * (1 - radial(H, W, W / 2, H * 0.45, 900))[..., None],
+                            0, 255)
+        a = np.asarray(Image.open(BISMILLAH).convert("RGBA"), np.float32)[..., 3] / 255
+        bw = int(W * 0.84)
+        ctx["bm"] = cv2.resize(a, (bw, int(a.shape[0] * bw / a.shape[1])), interpolation=cv2.INTER_AREA)
+        ctx["ini"] = text_mask(ctx["initials"], ctx["script"], 230, W, 330)
+    frame = ctx["bg"].copy()
+    bm = ctx["bm"]
+    bh, bw = bm.shape
+    u = ease_out(seg(t, 0.25, 1.9))  # how far the pen has written (right to left)
+    rise = ease(seg(t, 2.0, 2.7))
+    fade = 1 - ease(seg(t, 2.1, 2.7))
+    x0, y0 = (W - bw) // 2, int(H * 0.42 - bh / 2 - rise * 160)
+    edge = bw * (1 - u)
+    xs = np.arange(bw, dtype=np.float32)
+    written = np.clip((xs - edge) / 26 + 0.5, 0, 1)[None, :]  # soft writing edge
+    m = bm * written * fade
+    glow = cv2.GaussianBlur(m, (0, 0), 14)
+    sub = frame[y0:y0 + bh, x0:x0 + bw]
+    over(sub, np.broadcast_to(GOLD_HI, sub.shape), np.clip(glow * 0.5, 0, 1))
+    over(sub, gold_fill(bm), m)
+    if 0 < u < 1:  # the pen point: a small bright spark where the ink is arriving
+        col = bm[:, int(min(bw - 1, max(0, edge)))]
+        ys = np.nonzero(col > 0.3)[0]
+        py = int(ys.mean()) if len(ys) else bh // 2
+        spark = radial(H, W, x0 + edge, y0 + py, 46) ** 2
+        over(frame, np.broadcast_to(GOLD_HI, frame.shape), spark * 0.9)
+    ia = ease(seg(t, 2.3, 2.9)) * (1 - ease(seg(t, 2.95, 3.2)))  # the couple's initials
+    if ia > 0:
+        ini = ctx["ini"]
+        yi = int(H * 0.45 - ini.shape[0] / 2 + (1 - ia) * 40)
+        sub = frame[yi:yi + ini.shape[0]]
+        over(sub, np.broadcast_to(GOLD_HI, sub.shape), cv2.GaussianBlur(ini, (0, 0), 10) * 0.35 * ia)
+        over(sub, gold_fill(ini), ini * ia)
+    bloom = ease(seg(t, 2.95, 3.25)) * (1 - ease(seg(t, 3.25, 3.5)))  # soft light, then the first card
+    frame = blend(frame, np.full_like(frame, 255) * 0.96, bloom * 0.85)
+    return blend(frame, target, ease(seg(t, 3.15, 3.5)))
+
+
+FUNCS = {"bismillah": bismillah, "hallcard": hallcard, "bluepetals": bluepetals, "envelope": envelope, "curtain": curtain, "shutters": shutters, "scroll": scroll, "jaali": jaali,
          "petals": petals, "lanterns": lanterns, "giftbox": giftbox, "golddust": golddust}
 
 

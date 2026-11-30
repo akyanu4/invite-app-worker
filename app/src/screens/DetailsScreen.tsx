@@ -83,6 +83,7 @@ export function DetailsScreen(props: {
                     value={fields[f.key] ?? ''}
                     hint={f.hint}
                     caps={f.caps}
+                    choices={f.choices}
                     onChange={(v) => setField(f.key, v)}
                   />
                 ))}

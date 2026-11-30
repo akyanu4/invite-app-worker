@@ -235,21 +235,48 @@ export function Field(props: {
   keyboard?: 'default' | 'phone-pad' | 'number-pad';
   autoCap?: 'none' | 'words' | 'characters' | 'sentences';
   note?: string;
+  /** Ready-made texts to tap (e.g. blessings); the text stays editable. */
+  choices?: string[];
 }) {
+  const many = !!props.choices?.length;
   return (
     <View style={{ marginBottom: 14 }}>
       <Text style={s.label}>{props.label}</Text>
       <TextInput
-        style={s.input}
+        multiline={many}
+        style={[s.input, many && { minHeight: 72, paddingTop: 10, textAlignVertical: 'top' }]}
         value={props.value}
         placeholder={props.hint}
         placeholderTextColor={C.faint}
         secureTextEntry={props.secure}
         keyboardType={props.keyboard ?? 'default'}
-        autoCapitalize={props.autoCap ?? (props.caps ? 'characters' : 'words')}
+        autoCapitalize={props.autoCap ?? (props.caps ? 'characters' : many ? 'sentences' : 'words')}
         autoCorrect={false}
         onChangeText={props.onChange}
       />
+      {many &&
+        props.choices!.map((c) => {
+          const on = props.value.trim() === c;
+          return (
+            <Pressable
+              key={c}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => props.onChange(c)}
+              style={({ pressed }) => ({
+                marginTop: 8,
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: on ? C.gold : C.line,
+                backgroundColor: on || pressed ? C.goldSoft : 'transparent',
+              })}
+            >
+              <Text style={[s.small, { color: on ? C.maroon : C.muted }]}>{c}</Text>
+            </Pressable>
+          );
+        })}
       {!!props.note && <Text style={[s.small, { marginTop: 4 }]}>{props.note}</Text>}
     </View>
   );

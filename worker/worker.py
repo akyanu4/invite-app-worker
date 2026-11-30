@@ -149,12 +149,29 @@ def art_png(mask_path, height, max_w, style, path):
     return _save_rgba(_style(np.asarray(im, np.float32) / 255, style), path)
 
 
+def _balanced_lines(text, most, per_line):
+    words = text.split()
+    n = max(1, min(most, len(words), -(-len(text) // per_line)))
+    lines, left = [], words
+    for k in range(n, 1, -1):  # cut so each line is about the same length
+        goal = len(" ".join(left)) / k
+        cut = min(range(1, len(left)), key=lambda i: abs(len(" ".join(left[:i])) - goal))
+        lines.append(" ".join(left[:cut]))
+        left = left[cut:]
+    return "\n".join(lines + [" ".join(left)])
+
+
 def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=False):
     want = size
+    _d = ImageDraw.Draw(Image.new("L", (1, 1)))
+    sp = _font(font_path, size).getlength(" ")
+    if " " in text and sp < size * 0.2:  # script fonts with a tiny space: "MohammedAyaan" -> "Mohammed Ayaan"
+        text = text.replace(" ", " " * min(4, int(-(-size * 0.26 // max(sp, 1)))))
     while True:
         f = _font(font_path, size)
         sw = max(1, round(size / 30)) if bold else 0  # bold: a thin outline in the same colour
-        bb = f.getbbox(text, stroke_width=sw)
+        bb = (_d.multiline_textbbox((0, 0), text, font=f, stroke_width=sw, align="center", spacing=size // 4)
+              if "\n" in text else f.getbbox(text, stroke_width=sw))
         if not max_w or bb[2] - bb[0] <= max_w or size <= 12:
             break
         size -= 2
@@ -487,7 +504,7 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
     dark = any(style_of(s) for _, _, _, s in texts)
     busy = _busy_map(frame, dark)
     for p, w, h, s in pngs:  # people and pictures count as busy
-        if s.get("type") == "image":
+        if s.get("type") == "image" and not s.get("wash"):
             a = np.asarray(Image.open(p).convert("RGBA"))[..., 3]
             a = cv2.resize(a, (max(1, w // 4), max(1, h // 4))).astype(np.float32) / 255
             x0, y0 = int((s["x"] - w / 2) / 4), int((s["y"] - h / 2) / 4)
@@ -545,7 +562,7 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
     # quarter smaller, so every word stays easy to read
     edges = cv2.GaussianBlur(_edge_map(frame), (0, 0), 3)
     for p, w, h, s in pngs:
-        if s.get("type") == "image":
+        if s.get("type") == "image" and not s.get("wash"):
             a = np.asarray(Image.open(p).convert("RGBA"))[..., 3]
             a = cv2.resize(a, (max(1, w // 4), max(1, h // 4))).astype(np.float32) / 255
             x0, y0 = int((s["x"] - w / 2) / 4), int((s["y"] - h / 2) / 4)
@@ -678,6 +695,87 @@ def letters_clip(png, out, fps, seed=0):
     return out, total
 
 
+def grow_clip(png, out, fps, seed=0):
+    """Initials growing into the name: the first letter appears alone, large, in the middle; then it moves to its
+    place while the other letters unfold out from behind it, one after another. Returns (path, seconds)."""
+    img = np.asarray(Image.open(png).convert("RGBA"), np.float32)
+    h, w = img.shape[:2]
+    col = img[..., 3].sum(0)
+    lim = col.max() * 0.02
+    ink = np.nonzero(col > lim)[0]
+    if len(ink) < 4:
+        return letters_clip(png, out, fps, seed)
+    x0, x1 = int(ink[0]), int(ink[-1]) + 1
+    # the initial: the first letter (a gap after it, or about half the line height for joined script)
+    gaps = [x for x in range(x0 + 1, x1) if col[x] <= lim < col[x - 1]]
+    hs = h - 80  # the text's own height (text images carry 40px of margin)
+    first_end = gaps[0] if gaps and gaps[0] - x0 < hs * 1.1 else min(x1, x0 + int(hs * 0.5))
+    step = max(14, int(hs * 0.35))
+    rest = [(a, min(a + step, x1)) for a in range(first_end, x1, step)]
+    rate = float(Fraction(fps))
+    total = 2.1
+    M = 120
+    W2, H2 = w + 2 * M, h + 2 * M
+    tmp = out.with_suffix("")
+    tmp.mkdir(exist_ok=True)
+
+    def soft(strip, n=14):  # soft left and right edges for a piece cut out of joined script
+        strip = strip.copy()
+        sw = strip.shape[1]
+        r = np.clip(np.minimum(np.arange(sw) + 1, sw - np.arange(sw)) / n, 0, 1).astype(np.float32)
+        strip[..., 3] *= r[None, :]
+        return strip
+
+    def put(canvas, strip, cx, cy, sc, alpha, sig=0.0):
+        sh, sw = strip.shape[:2]
+        nw, nh = max(1, int(sw * sc)), max(1, int(sh * sc))
+        st = cv2.resize(strip, (nw, nh), interpolation=cv2.INTER_LINEAR)
+        if sig > 0.4:
+            pm = cv2.GaussianBlur(st[..., :3] * (st[..., 3:4] / 255), (0, 0), sig)
+            al = cv2.GaussianBlur(st[..., 3], (0, 0), sig)
+            st = np.dstack([pm / np.maximum(al[..., None] / 255, 1e-3), al])
+        st[..., 3] *= alpha
+        xa, ya = int(cx - nw / 2), int(cy - nh / 2)
+        xs, ys = max(0, xa), max(0, ya)
+        xe, ye = min(W2, xa + nw), min(H2, ya + nh)
+        if xe <= xs or ye <= ys:
+            return
+        src, dst = st[ys - ya:ye - ya, xs - xa:xe - xa], canvas[ys:ye, xs:xe]
+        sa, da = src[..., 3:4] / 255, dst[..., 3:4] / 255
+        na = sa + da * (1 - sa)
+        dst[..., :3] = (src[..., :3] * sa + dst[..., :3] * da * (1 - sa)) / np.maximum(na, 1e-6)
+        dst[..., 3:4] = na * 255
+
+    first = img[:, x0:first_end].copy()
+    if first_end < x1 and col[first_end] > lim:  # cut through a joined letter: fade the cut edge
+        n = min(16, first_end - x0)
+        first[:, -n:, 3] *= np.linspace(1, 0, n, dtype=np.float32)[None, :]
+    home, mid = M + (x0 + first_end) / 2, W2 / 2
+    for fno in range(int(round(total * rate))):
+        t = fno / rate
+        canvas = np.zeros((H2, W2, 4), np.float32)
+        if t >= 2.0:  # settled: the whole name exactly as drawn
+            canvas[M:M + h, M:M + w] = img
+            Image.fromarray(canvas.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / f"{fno:04d}.png")
+            continue
+        u1 = min(1.0, t / 0.6)  # the initial arrives, big, in the middle
+        u2 = min(1.0, max(0.0, (t - 0.75) / 0.8))  # ... then moves to its place
+        e1, e2 = 1 - (1 - u1) ** 3, (1 - np.cos(np.pi * u2)) / 2
+        cx = mid + (home - mid) * e2
+        for k, (a, b) in enumerate(rest):  # the other letters unfold out from behind it
+            v = min(1.0, max(0.0, (t - 0.85 - 0.6 * k / max(1, len(rest))) / 0.55))
+            if v <= 0:
+                continue
+            ev = 1 - (1 - v) ** 3
+            put(canvas, soft(img[:, a:b], 6), cx + (M + (a + b) / 2 - home) * ev, M + h / 2, 0.6 + 0.4 * ev, ev)
+        put(canvas, first, cx, M + h / 2, 1.0 + 0.5 * (1 - e2) - 0.15 * (1 - e1), e1, 6 * (1 - e1))
+        Image.fromarray(canvas.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / f"{fno:04d}.png")
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", fps, "-i", str(tmp / "%04d.png"), "-c:v", "libvpx-vp9",
+         "-pix_fmt", "yuva420p", "-b:v", "0", "-crf", "28", "-deadline", "realtime", "-cpu-used", "8", str(out)])
+    shutil.rmtree(tmp, ignore_errors=True)
+    return out, total
+
+
 def _date_parts(date):
     """("12", "FEB", "FRI", "2027") from texts like "FRI, 12 FEB 2027" or "12th February 2027"; None if unclear."""
     d = (date or "").strip()
@@ -802,6 +900,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             text = s["text"].format_map(fmt).strip()
             if not text:
                 continue
+            if s.get("lines", 1) > 1:  # a blessing: balanced lines, as many as it needs up to "lines"
+                text = _balanced_lines(text, s["lines"], s.get("chars_per_line", 30))
             fp = fonts[s["font"]]
             size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0))
             if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
@@ -826,15 +926,15 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
 
     def eff(s):  # the reveal a slot really gets ("letters" only works on lines of text)
         r = s.get("reveal") or reveal
-        if r == "letters" and (s.get("type") not in (None, "text") or "_text" not in s):
+        if r in ("letters", "grow") and (s.get("type") not in (None, "text") or "_text" not in s):
             return "blur"
         if r == "ink" and s.get("type") != "image":
             return "blur"
         return r
 
     for p, w, h, s in pngs:
-        if eff(s) in ("letters", "ink"):
-            maker = letters_clip if eff(s) == "letters" else ink_clip
+        if eff(s) in ("letters", "ink", "grow"):
+            maker = {"letters": letters_clip, "ink": ink_clip, "grow": grow_clip}[eff(s)]
             clip_path, _ = maker(p, p.with_suffix(".webm"), tpl["fps"], seed=hash(p.name) % 1000)
             cmd += ["-c:v", "libvpx-vp9", "-i", str(clip_path)]
             continue
@@ -853,7 +953,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         tout = float(dur - fo)
         x = int(round(s["x"] - w / 2))
         y = int(round(s["y"] + (0 if s.get("type") == "image" else dy) - h / 2))
-        if eff(s) in ("letters", "ink"):
+        if eff(s) in ("letters", "ink", "grow"):
             yc = int(round(s["y"] + (0 if s.get("type") == "image" else dy)))
             fc.append(f"[{i}:v]fps={tpl['fps']},format=rgba,setpts=PTS-STARTPTS,"
                       f"tpad=start_duration={tin:.3f}:start_mode=add:color=black@0:stop_mode=clone:"
@@ -941,8 +1041,9 @@ def event_scene(scene, title):
                 out = {**scene, "background_override": bg["background"], "look": bg.get("look")}
                 if bg.get("no_pop"):  # a page with its own painted flowers: no popping flowers on top
                     out["slots"] = [x for x in scene["slots"] if not x.get("pop")]
-                if bg.get("slots"):
-                    out["slots"] = out.get("slots", scene["slots"]) + bg["slots"]
+                if bg.get("slots"):  # a colour wash goes under the words, people and flowers on top
+                    out["slots"] = ([x for x in bg["slots"] if x.get("wash")] + out.get("slots", scene["slots"]) +
+                                    [x for x in bg["slots"] if not x.get("wash")])
                 if "bg_from" in bg:
                     out["bg_from"] = bg["bg_from"]
                 return out
@@ -1110,7 +1211,8 @@ OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
 OPENING_TITLES = {"envelope": "Envelope with wax seal", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
-                  "bluepetals": "Blue rose petals", "hallcard": "Card in a palace hall"}
+                  "bluepetals": "Blue rose petals", "hallcard": "Card in a palace hall",
+                  "bismillah": "Bismillah in gold"}
 
 
 def opening_for(name, tpl, category, asked=None):
@@ -1368,6 +1470,28 @@ def _files_of(tpl, adir):
     return files
 
 
+# Form fields that only some designs draw. They are left out of every other design's fingerprint, so adding one
+# to the order form doesn't redraw all the designs.
+FORM_ONLY = {"dua_title": "dua", "dua_text": "dua"}  # field -> the scene id that uses it
+
+
+def _categories_for_fingerprint(tpl):
+    try:
+        d = json.loads((ROOT / "categories.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return b""
+    used = {sc.get("id") for sc in tpl.get("scenes", [])}
+    drop = {k for k, sid in FORM_ONLY.items() if sid not in used}
+    if not drop:
+        return (ROOT / "categories.json").read_bytes()
+    for c in d.get("categories", []):
+        for sec in c.get("sections", []):
+            sec["fields"] = [f for f in sec.get("fields", []) if f.get("key") not in drop]
+        for k in drop:
+            c.get("defaults", {}).pop(k, None)
+    return (json.dumps(d, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
 def design_fingerprint(name, tpl, adir, kind="preview"):
     import hashlib
     h = hashlib.sha1(json.dumps(tpl, sort_keys=True).encode("utf-8"))
@@ -1384,6 +1508,9 @@ def design_fingerprint(name, tpl, adir, kind="preview"):
             extras.append(MUSIC_DIR / f"{tpl['music_id']}.m4a")
     for f in extras:
         try:
+            if f.name == "categories.json":
+                h.update(_categories_for_fingerprint(tpl))
+                continue
             h.update(f.read_bytes() if f.suffix == ".json" else str(f.stat().st_size).encode())
         except OSError:
             pass

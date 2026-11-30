@@ -160,6 +160,23 @@
           "title": "Closing",
           "fields": [
             {
+              "key": "dua_title",
+              "label": "Dua card heading (designs with a dua card)",
+              "hint": "A Dua for the Couple"
+            },
+            {
+              "key": "dua_text",
+              "label": "Dua for the couple (tap one or write your own)",
+              "hint": "May Allah bless this union with love, mercy and barakah. Please keep the couple in your duas.",
+              "choices": [
+                "May Allah bless this union with love, mercy and barakah. Please keep the couple in your duas.",
+                "May Allah place love and mercy between them and fill their home with peace and happiness.",
+                "Barakallahu lakuma wa baraka alaikuma wa jama'a bainakuma fi khair. May Allah bless you both.",
+                "Your duas are the most precious gift. Please remember the couple in your prayers.",
+                "May this marriage bring joy in this world and the next. Ameen."
+              ]
+            },
+            {
               "key": "closing_line",
               "label": "Closing line",
               "hint": "We look forward to your presence"
@@ -233,7 +250,9 @@
         "bismillah_line2": "the Most Beneficent, the Most Merciful",
         "invite_label": "INVITED BY",
         "closing_line": "We look forward to your presence",
-        "compliments_label": "WITH BEST COMPLIMENTS FROM"
+        "compliments_label": "WITH BEST COMPLIMENTS FROM",
+        "dua_title": "A Dua for the Couple",
+        "dua_text": "May Allah bless this union with love, mercy and barakah. Please keep the couple in your duas."
       },
       "title_fields": [
         "groom_short",

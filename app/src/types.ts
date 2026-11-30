@@ -1,7 +1,7 @@
 export type Fields = Record<string, string>;
 export type InviteEvent = Record<string, string>;
 
-export type FieldDef = { key: string; label: string; hint?: string; caps?: boolean };
+export type FieldDef = { key: string; label: string; hint?: string; caps?: boolean; choices?: string[] };
 export type Section = { title: string; fields: FieldDef[] };
 
 /** An occasion (Marriage, Birthday, ...): its form and sample details. Published by the worker. */
