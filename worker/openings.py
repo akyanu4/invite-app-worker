@@ -885,6 +885,7 @@ FUNCS = {"bismillah": bismillah, "hallcard": hallcard, "bluepetals": bluepetals,
 
 ENVELOPE_CLIP = Path(__file__).resolve().parent / "art" / "openings" / "envelope_black.mp4"
 CLIP_SEAL = (238, 415, 30)  # the seal's centre and the radius of its plain middle, in the clip's own pixels
+CLIP_SPEED = 0.8   # the filmed envelope plays a little slower than it was made
 CLIP_CARD_TOP = 70          # where the card's top edge ends up in the clip's last frame
 
 
@@ -1012,8 +1013,9 @@ def envelope_clip(target, out_mp4, initials, script_font, fps, names=None):
     ink = np.broadcast_to(np.array([112, 76, 26], np.float32), (S, S, 3)) * light[..., None]
     ink = ink + np.clip(light - 1.0, 0, 1)[..., None] * 170  # bright rim where the light catches the edge
     rate = float(Fraction(fps))
-    hold, rest, tail = 1.1, (0.9 if names else 0.0), 0.7
-    clip_len = len(frames) / src_rate
+    hold, rest, tail = 1.3, (1.3 if names else 0.0), 0.9
+    speed = CLIP_SPEED
+    clip_len = len(frames) / src_rate / speed
     total = hold + clip_len + rest + tail
     track = _track_card(ENVELOPE_CLIP) if names else None
     if track is not None:
@@ -1028,9 +1030,10 @@ def envelope_clip(target, out_mp4, initials, script_font, fps, names=None):
                 f = frames[0].copy()
                 a = ease(seg(t, 0.15, 0.7))
             elif t < hold + clip_len + rest:
-                k = min(len(frames) - 1, int((t - hold) * src_rate))
-                f = frames[k].copy()
-                a = 1 - ease(seg(t - hold, 0.05, 0.4))  # the letters go as the seal cracks
+                pos = min(len(frames) - 1.0, (t - hold) * src_rate * speed)  # played slower, frames blended
+                k = int(pos)
+                f = blend(frames[k], frames[min(k + 1, len(frames) - 1)], pos - k) if pos > k else frames[k].copy()
+                a = 1 - ease(seg(t - hold, 0.05, 0.5))  # the letters go as the seal cracks
                 if track is not None and k >= NAMES_FROM - 2:
                     f = _names_on_card(f, k, track, (nrgb, nalpha, nshadow, nrows), sc, xoff)
             else:
