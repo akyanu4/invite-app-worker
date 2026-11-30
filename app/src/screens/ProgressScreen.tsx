@@ -7,12 +7,12 @@ import { Button, Header, StepBar } from '../components';
 import { PreviewVideo } from '../PreviewVideo';
 import { deviceId } from '../storage';
 import { C, F, s } from '../theme';
-import type { AiQuality, Fields, InviteEvent, MusicChoice, Order, TemplateInfo } from '../types';
+import type { AiQuality, Fields, InviteEvent, MusicChoice, Order, TemplateInfo, TextStyle } from '../types';
 import type { PickedCard } from './CardScreen';
 
 export type Request =
-  | { kind: 'details'; category: string; template: string; fields: Fields; events: InviteEvent[]; music: MusicChoice }
-  | { kind: 'card'; category: string; template: string; card: PickedCard; quality: AiQuality; music: MusicChoice };
+  | { kind: 'details'; category: string; template: string; fields: Fields; events: InviteEvent[]; music: MusicChoice; lettering?: TextStyle }
+  | { kind: 'card'; category: string; template: string; card: PickedCard; quality: AiQuality; music: MusicChoice; lettering?: TextStyle };
 
 const POLL_MS = 15000;
 const SLOW_AFTER_S = 45 * 60;
@@ -81,6 +81,7 @@ export function ProgressScreen(props: {
           template: request.template,
           music_id: m.kind === 'library' ? m.id : undefined,
           music_url: m.kind === 'upload' ? await uploadSong(m.uri, m.name, m.mimeType) : undefined,
+          text_style: request.lettering,
         };
         const created =
           request.kind === 'card'

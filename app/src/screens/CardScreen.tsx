@@ -7,7 +7,9 @@ import { Button, Choice, DesignChip, Header, StepBar } from '../components';
 import { notify } from '../platform/notify';
 import { C, F, s } from '../theme';
 import { MusicPicker } from '../MusicPicker';
-import type { AiQuality, MusicChoice, MusicTrack, TemplateInfo } from '../types';
+import { LetteringPicker } from '../LetteringPicker';
+import { DEFAULT_TEXT_STYLE } from '../types';
+import type { AiQuality, MusicChoice, MusicTrack, TemplateInfo, TextStyle } from '../types';
 
 export type PickedCard = { uri: string; mimeType?: string | null };
 
@@ -15,11 +17,12 @@ export function CardScreen(props: {
   design: TemplateInfo;
   tracks: MusicTrack[];
   onBack: () => void;
-  onMake: (card: PickedCard, quality: AiQuality, music: MusicChoice) => void;
+  onMake: (card: PickedCard, quality: AiQuality, music: MusicChoice, lettering: TextStyle) => void;
 }) {
   const [card, setCard] = useState<PickedCard | null>(null);
   const [quality, setQuality] = useState<AiQuality>('accurate');
   const [music, setMusic] = useState<MusicChoice>({ kind: 'design' });
+  const [lettering, setLettering] = useState<TextStyle>(DEFAULT_TEXT_STYLE);
 
   async function pick(fromCamera: boolean) {
     // In a browser the file picker / camera asks by itself, so only check permissions in the app.
@@ -95,10 +98,13 @@ export function CardScreen(props: {
         <View style={{ marginTop: 26 }}>
           <MusicPicker tracks={props.tracks} designMusic={props.design.music_title} value={music} onChange={setMusic} />
         </View>
+        <View style={{ marginTop: 26 }}>
+          <LetteringPicker value={lettering} onChange={setLettering} />
+        </View>
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={s.footer}>
         <View style={s.column}>
-          <Button title="Create free preview" icon="sparkles-outline" disabled={!card} onPress={() => card && props.onMake(card, quality, music)} />
+          <Button title="Create free preview" icon="sparkles-outline" disabled={!card} onPress={() => card && props.onMake(card, quality, music, lettering)} />
         </View>
       </SafeAreaView>
     </SafeAreaView>

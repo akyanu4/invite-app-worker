@@ -5,9 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, DesignChip, Field, Header, IconButton, StepBar } from '../components';
 import { capsKeys, emptyEvent, mainNameKey } from '../fields';
 import { MusicPicker } from '../MusicPicker';
+import { LetteringPicker } from '../LetteringPicker';
 import { notify } from '../platform/notify';
 import { C, F, s } from '../theme';
-import type { Category, Fields, InviteEvent, MusicChoice, MusicTrack, TemplateInfo } from '../types';
+import { DEFAULT_TEXT_STYLE } from '../types';
+import type { Category, Fields, InviteEvent, MusicChoice, MusicTrack, TemplateInfo, TextStyle } from '../types';
 
 export function DetailsScreen(props: {
   category: Category;
@@ -18,13 +20,14 @@ export function DetailsScreen(props: {
   initialMusic?: MusicChoice;
   onChangeDesign: (fields: Fields, events: InviteEvent[], music: MusicChoice) => void;
   onBack: () => void;
-  onSubmit: (fields: Fields, events: InviteEvent[], music: MusicChoice) => void;
+  onSubmit: (fields: Fields, events: InviteEvent[], music: MusicChoice, lettering: TextStyle) => void;
 }) {
   const cat = props.category;
   const caps = useMemo(() => capsKeys(cat), [cat]);
   const [fields, setFields] = useState<Fields>(props.initialFields);
   const [events, setEvents] = useState<InviteEvent[]>(props.initialEvents.length ? props.initialEvents : [emptyEvent(cat)]);
   const [music, setMusic] = useState<MusicChoice>(props.initialMusic ?? { kind: 'design' });
+  const [lettering, setLettering] = useState<TextStyle>(DEFAULT_TEXT_STYLE);
 
   const setField = (k: string, v: string) => setFields((f) => ({ ...f, [k]: caps.has(k) ? v.toUpperCase() : v }));
   const setEventField = (i: number, k: string, v: string, up?: boolean) =>
@@ -43,7 +46,7 @@ export function DetailsScreen(props: {
       notify('Add the date and venue', 'Each video needs at least one event with a date and venue.');
       return;
     }
-    props.onSubmit(fields, filled, music);
+    props.onSubmit(fields, filled, music, lettering);
   }
 
   return (
@@ -143,6 +146,9 @@ export function DetailsScreen(props: {
           )}
           <View style={{ marginTop: 26 }}>
             <MusicPicker tracks={props.tracks} designMusic={props.design.music_title} value={music} onChange={setMusic} />
+          </View>
+          <View style={{ marginTop: 26 }}>
+            <LetteringPicker value={lettering} onChange={setLettering} />
           </View>
         </ScrollView>
         <SafeAreaView edges={['bottom']} style={s.footer}>

@@ -444,6 +444,40 @@ def font_set(name, tpl):
     return {key: FONTS / v for key, v in fs.items()}
 
 
+# The customer's own choices for the lettering (order field "text_style"):
+#   {"font": 0-5 (one of FONT_SETS), "size": "smaller" | "normal" | "larger", "position": "higher" | "auto" | "lower"}
+TEXT_SIZES = {"smaller": 0.9, "normal": 1.0, "larger": 1.15}
+TEXT_NUDGE = {"higher": -110, "auto": 0, "lower": 110}  # pixels; the open-space search still keeps text clear
+
+
+def apply_text_style(tpl, style):
+    """A copy of the design with the customer's font, text size and position applied."""
+    if not isinstance(style, dict) or not style:
+        return tpl
+    import copy
+    t = copy.deepcopy(tpl)
+    f = style.get("font")
+    if isinstance(f, int) and not isinstance(f, bool) and 0 <= f < len(FONT_SETS):
+        t["font_set"] = f
+    k = TEXT_SIZES.get(style.get("size"), 1.0)
+    if k != 1.0:
+        for sc in t.get("scenes", []):
+            words = [x for x in sc.get("slots", []) if x.get("type") in (None, "text", "art", "divider")]
+            if not words:
+                continue
+            mid = (min(x["y"] for x in words) + max(x["y"] for x in words)) / 2
+            for x in words:  # bigger letters, and the lines spread apart to match
+                if x.get("type") == "divider":
+                    x["width"] = int(x.get("width", 260) * k)
+                else:
+                    x["size"] = int(x["size"] * k)
+                x["y"] = int(mid + (x["y"] - mid) * k)
+    nudge = TEXT_NUDGE.get(style.get("position"), 0)
+    if nudge:
+        t["_text_nudge"] = nudge
+    return t
+
+
 # The couple's names, the hall and the families inviting are what guests look for: drawn bigger and bold.
 EMPHASIS = ("{venue}", "{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}", "{invite_hosts}",
             "{compliments}")
@@ -488,7 +522,7 @@ def _busy_map(frame, dark_text):
     return cv2.GaussianBlur(np.clip(ed + tone * 0.8, 0, 1), (0, 0), 3)
 
 
-def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
+def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of, hold=False):
     """Moves the block of text up or down to the calmest open space of the background, away from frames,
     decorations and the people, and narrows a line that would still run onto a decorated edge."""
     texts = [(p, w, h, s) for p, w, h, s in pngs if s.get("type") not in ("image", "clip")]
@@ -536,7 +570,8 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of):
             area += r.size
             worst = max(worst, float(r.mean()) if r.size else 0.0)
         # every line must sit in open space, not just most of them: a small label on the arch counts too
-        return tot / max(area, 1) + 0.8 * worst + 0.00035 * abs(shift) + (1 - f) * 0.25
+        # the customer chose higher or lower: stay near there unless that spot runs onto the picture
+        return tot / max(area, 1) + 0.8 * worst + (0.0016 if hold else 0.00035) * abs(shift) + (1 - f) * 0.25
 
     c0 = cost(0)
     # where the open space is too short for the block, the lines may also come a little closer together
@@ -854,7 +889,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     # the "look": text colours, position and width; a scene (e.g. one event's background) can override it
     look = {k: tpl.get(k) for k in ("ink_colors", "ink_color", "max_text_width", "text_dy")}
     look.update(scene.get("look") or {})
-    dy = look.get("text_dy") or 0
+    dy = (look.get("text_dy") or 0) + tpl.get("_text_nudge", 0)
 
     def style_of(s):  # a slot's colour: its own, the look's colour for that font, its ink colour, else gold
         c = s.get("color") or (look.get("ink_colors") or {}).get(s.get("font", "art")) or look.get("ink_color")
@@ -918,7 +953,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     pngs = _reflow(pngs)
     if tpl.get("auto_place", True):
         bg_path = tdir / (scene.get("background_override") or tpl["background"])
-        dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of)
+        dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of,
+                            hold=bool(tpl.get("_text_nudge")))
 
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
            "-i", str(tdir / (scene.get("background_override") or tpl["background"]))]
@@ -1168,6 +1204,7 @@ def render_job(job, out_path, preview_path=None):
         have = ", ".join(n for n, _ in list_templates())
         raise ValueError(f"Unknown template '{tname}'. Installed: {have}")
 
+    tpl = apply_text_style(tpl, job.get("text_style"))
     category = job.get("category") or tpl.get("category", "marriage")
     cat = load_categories().get(category, {})
     fields, events = dict(cat.get("defaults", {})), []

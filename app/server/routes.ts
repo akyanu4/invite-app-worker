@@ -181,9 +181,18 @@ async function route(req: Request): Promise<Response> {
     if (musicUrl && !/^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/.*invites\/songs\//.test(musicUrl)) {
       throw new HttpError(400, 'Songs must be uploaded through the app.');
     }
+    // lettering: the customer's font style (one of six), text size and position; anything else is ignored
+    const ts = typeof x.text_style === 'object' && x.text_style ? x.text_style : {};
+    const textStyle = {
+      font: Number.isInteger(ts.font) && ts.font >= 0 && ts.font < 6 ? ts.font : undefined,
+      size: ['smaller', 'normal', 'larger'].includes(ts.size) ? ts.size : 'normal',
+      position: ['higher', 'auto', 'lower'].includes(ts.position) ? ts.position : 'auto',
+    };
     const job = {
       id, category, template, fields, events, card_image_url: cardUrl || undefined, ai_quality: ai,
       music_id: musicUrl ? undefined : musicId, music_url: musicUrl || undefined,
+      text_style: textStyle.font === undefined && textStyle.size === 'normal' && textStyle.position === 'auto'
+        ? undefined : textStyle,
     };
     await q(
       'INSERT INTO orders (id, user_id, device_id, category, template, ai_quality, job, price) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',

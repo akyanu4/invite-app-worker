@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import bundled from './categories.json';
 import { photoPart } from './platform/files';
 import { getAdminToken, getShopToken } from './storage';
-import type { AiQuality, AppConfig, Catalog, Category, Fields, InviteEvent, Order, Promo, ShopUser } from './types';
+import type { AiQuality, AppConfig, Catalog, Category, Fields, InviteEvent, Order, Promo, ShopUser, TextStyle } from './types';
 
 /**
  * The app's server (Vercel). On the website it is the same address; the phone app needs
@@ -117,6 +117,7 @@ export async function createOrder(x: {
   ai_quality?: AiQuality;
   music_id?: string;
   music_url?: string;
+  text_style?: TextStyle;
 }): Promise<Order> {
   return (await call<{ order: Order }>('/api/orders', { body: x, token: await getShopToken() })).order;
 }
