@@ -52,6 +52,20 @@ const OVERLAY = () => {
       el.scrollTop = from + d * e; if (f < 1) requestAnimationFrame(step); else res(); };
     requestAnimationFrame(step);
   });
+  // no price in the film: drop "₹200" wherever the app shows it
+  const clean = (root) => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let trimNext = false;
+    for (let n; (n = w.nextNode());) {
+      if (trimNext && n.nodeValue.trim()) { n.nodeValue = n.nodeValue.replace(/^\s+/, ''); trimNext = false; }
+      if (!n.nodeValue.includes('₹')) continue;
+      if (/^\s*₹\s?\d[\d,]*(\.\d+)?\s*$/.test(n.nodeValue)) { n.nodeValue = ''; trimNext = true; continue; }  // the price alone between "Pay " and " by UPI"
+      n.nodeValue = n.nodeValue.replace(/,?\s*₹\s?\d[\d,]*\s*to download\.?/g, '.').replace(/Pay\s*₹\s?\d[\d,]*\s*by UPI/g, 'Pay by UPI')
+        .replace(/₹\s?\d[\d,]*(\.\d+)?/g, '').replace(/\.\./g, '.').replace(/ {2,}/g, ' ');
+    }
+  };
+  const start = () => { clean(document.body); new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => n.nodeType === 1 ? clean(n) : n.nodeType === 3 && clean(n.parentNode || document.body)); if (m.type === 'characterData') clean(m.target.parentNode || document.body); })).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   // waiting is shortened for the film: the app asks the server every 2.5 s instead of 15 s
   const st = window.setTimeout, si = window.setInterval;
   window.setTimeout = (f, ms, ...a) => st(f, ms === 15000 ? 2500 : ms, ...a);
