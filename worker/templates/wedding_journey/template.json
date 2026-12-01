@@ -440,7 +440,33 @@
       ],
       "event_backgrounds": {
         "mehndi|mehendi|henna": "../mehndi_marigold/background.mp4",
-        "haldi|ubtan|manjha": "../haldi_glow/background.mp4",
+        "haldi|ubtan|manjha": {
+          "background": "../haldi_glow/background.mp4",
+          "look": {
+            "ink_colors": {
+              "script": [
+                112,
+                22,
+                42
+              ],
+              "caps": [
+                96,
+                42,
+                16
+              ],
+              "serif": [
+                84,
+                36,
+                18
+              ],
+              "art": [
+                118,
+                58,
+                18
+              ]
+            }
+          }
+        },
         "sangeet|sangit|dholki": "../sangeet_night/background.mp4",
         "baraat|barat|shaadi|shadi|wedding|rukhsati": "../baraat_lights/background.mp4",
         "valima|walima|reception|dawat": "../valima_royal/background.mp4",

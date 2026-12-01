@@ -1279,14 +1279,18 @@ def _frame_at(bg_path, t, work, tag):
 def _better_colour(c, bg, need):
     """The theme colour made darker (on light backgrounds) or lighter toward ivory and champagne (on dark ones)
     until it reads; None if even the furthest step doesn't."""
-    c = np.array(c, np.float32)
-    light_bg = _rel_lum(bg) > 0.3
     ivory = np.array([250, 242, 226], np.float32)
-    for t in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9):
-        cand = c * (1 - t) if light_bg else c + (ivory - c) * t
-        cand = tuple(int(v) for v in np.clip(cand, 0, 255))
-        if _ratio(cand, bg) >= need:
-            return cand
+    # push the ink further the way it already differs from the picture (dark ink darker, light ink lighter): a
+    # maroon line over saffron stays maroon rather than flipping to ivory with a dark glow; the other way only
+    # if that cannot reach the contrast needed
+    darker_first = _rel_lum(tuple(c)) < _rel_lum(bg)
+    c = np.array(c, np.float32)
+    for darker in (darker_first, not darker_first):
+        for t in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9):
+            cand = c * (1 - t) if darker else c + (ivory - c) * t
+            cand = tuple(int(v) for v in np.clip(cand, 0, 255))
+            if _ratio(cand, bg) >= need:
+                return cand
     return None
 
 
@@ -1479,18 +1483,19 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
                 pngs[k] = (p, nw, nh, {**s, "_halo": None})
             continue
         new = _better_colour(col, bg, need) if r < need else col
-        light_bg = _rel_lum(bg) > 0.3
+        light_bg = _rel_lum(bg) > 0.22  # mid-bright pictures (saffron, gold) count as light: dark ink reads best
         halo = None
         if new is None or (busyness >= 0.45 and (_ratio(new, bg) < need + 1.5 or size < 70)):
-            # still hard to read: a soft glow of the opposite tone behind the letters
-            halo = (252, 246, 236) if light_bg else (24, 16, 12)
             new = new or (_better_colour(col, bg, 2.2) or ((60, 30, 30) if light_bg else (250, 242, 226)))
+            # still hard to read: a soft glow of the opposite tone to the letters themselves (a dark glow behind
+            # light letters, a light glow behind dark ones), never a dark box on a bright picture
+            halo = (252, 246, 236) if _rel_lum(new) < 0.25 else (24, 16, 12)
         p, w, h, _ = pngs[k]
         nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, max(40, w - 78), p, new,
                           wrap=bool(s.get("_two")), halo=halo)
         pngs[k] = (p, nw, nh, {**s, "color": list(new), "_halo": halo})
         fixed += 1
-        bg_eff = (252, 246, 236) if (halo and light_bg) else (24, 16, 12) if halo else bg
+        bg_eff = halo if halo else bg
         worst_ratio = min(worst_ratio, _ratio(new, bg_eff) if halo else _ratio(new, bg))
     if fixed:
         issues.append(f"{fixed} line(s) recoloured for contrast")
@@ -3124,6 +3129,8 @@ def on_hold(name):
     "_only" lists the designs being redone (e.g. ["mi_story_marble"]) while the others wait for their review.
     A design with no preview or sample yet still gets its first one."""
     import fnmatch
+    if os.environ.get("INVITE_REVIEW") == "1":  # reviewing designs: render them as they will be once approved
+        return False
     try:
         only = json.loads((ROOT / "render_versions.json").read_text(encoding="utf-8")).get("_only")
     except Exception:

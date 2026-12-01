@@ -575,5 +575,27 @@
     "Haldi",
     "Colourful"
   ],
-  "music_id": "guitar"
+  "music_id": "guitar",
+  "ink_colors": {
+    "script": [
+      112,
+      22,
+      42
+    ],
+    "caps": [
+      96,
+      42,
+      16
+    ],
+    "serif": [
+      84,
+      36,
+      18
+    ],
+    "art": [
+      118,
+      58,
+      18
+    ]
+  }
 }
