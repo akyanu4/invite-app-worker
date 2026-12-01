@@ -225,7 +225,8 @@ make_story('il_story_moonlit', 'Moonlit Night Story', -23, 'il_moonlit_arch', 'g
             'closing': card('il_mughal_courtyard', 900, [walking_clip(640, 30)])},
            events(nikah='il_moonlit_arch',  # the Walima under the night sky (tools/make_night_walima.py)
                   valima={'background': '../il_night_walima/background.mp4',
-                          'look': {'text_dy': -110, 'max_text_width': 700, 'ink_colors': None}}),
+                          'look': {'text_dy': -110, 'max_text_width': 600, 'ink_colors': None},
+                          'fit_box': [130, 890]}),  # the open sky above the domes and light strings
            preview=['Nikah Ceremony', 'Valima Reception', 'Baraat', 'Rukhsati'])
 _t = json.loads((ROOT / 'il_story_moonlit' / 'template.json').read_text(encoding='utf-8'))
 _t['opening'] = 'bismillah'  # gold Bismillah written on emerald, then the initials

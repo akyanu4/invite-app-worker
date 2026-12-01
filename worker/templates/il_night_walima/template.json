@@ -77,7 +77,14 @@
           "in": 50,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "invite",
@@ -138,7 +145,14 @@
           "in": 48,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "couple",
@@ -217,7 +231,14 @@
           "in": 74,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "groom",
@@ -293,7 +314,14 @@
           "in": 62,
           "dur": 28
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "bride",
@@ -359,7 +387,14 @@
           "in": 58,
           "dur": 28
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "event",
@@ -373,7 +408,7 @@
           "text": "{title}",
           "font": "script",
           "size": 130,
-          "max_width": 860,
+          "max_width": 480,
           "x": 540,
           "y": 610,
           "in": 18,
@@ -437,7 +472,14 @@
           "in": 70,
           "dur": 26
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "save",
@@ -493,7 +535,14 @@
           "in": 56,
           "dur": 26
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     },
     {
       "id": "closing",
@@ -556,7 +605,14 @@
           "dur": 26,
           "reveal": "blur"
         }
-      ]
+      ],
+      "fit_box": [
+        130,
+        890
+      ],
+      "look": {
+        "max_text_width": 540
+      }
     }
   ],
   "defaults": {
@@ -579,6 +635,6 @@
   "music_id": "guitar",
   "ink_colors": null,
   "text_reveal": "blur",
-  "max_text_width": 700,
+  "max_text_width": 540,
   "text_dy": -110
 }

@@ -1111,12 +1111,26 @@ def _blend_sizes(scene, b):
     return {**scene, "slots": [one(x) for x in scene["slots"]]}
 
 
-def _crowded(pngs, dy):
+def _clip_boxes(slots):
+    """Where the moving pictures (e.g. the couple walking out of a doorway) sit: (x0, y0, x1, y1), with air."""
+    out = []
+    for x in slots or []:
+        if x.get("type") == "clip" and x.get("size"):
+            h = x["size"]
+            w = x.get("width") or h * 0.62
+            out.append((x.get("x", 540) - w / 2 - 12, x["y"] - h / 2 - 48, x.get("x", 540) + w / 2 + 12, x["y"] + h / 2))
+    return out
+
+
+def _crowded(pngs, dy, clips=()):
     """True when a card's words overlap each other, a picture on the card, or the edge of the screen."""
-    words, pics = [], []
+    words, pics = [], list(_clip_boxes(clips))
     for p, w, h, s in pngs:
         if s.get("type") == "image" and not s.get("wash"):
-            pics.append((s["x"] - w * 0.4, s["y"] - h * 0.45, s["x"] + w * 0.4, s["y"] + h * 0.5))
+            ink = _ink_box(p)  # the people themselves (the picture file has clear margins), plus a little air
+            pics.append((s["x"] - w / 2 + ink[0] - 12, s["y"] - h / 2 + ink[1] - 48, s["x"] - w / 2 + ink[2] + 12,
+                         s["y"] - h / 2 + ink[3]) if ink else
+                        (s["x"] - w * 0.4, s["y"] - h * 0.45, s["x"] + w * 0.4, s["y"] + h * 0.5))
         elif s.get("type") == "divider":
             continue
         elif "_text" in s or s.get("type") == "art":
@@ -1135,7 +1149,7 @@ def _crowded(pngs, dy):
                 return True
         for b in pics:
             ix, iy = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
-            if ix > 0 and iy > 0 and ix * iy > 0.08 * (a[2] - a[0]) * (a[3] - a[1]):
+            if ix > 0 and iy > 0:  # any touch of the people (with the air around them) counts
                 return True
     return False
 
@@ -1290,7 +1304,9 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
             issues.append(f"'{s['_text'][:18]}' narrowed to fit the screen")
 
     # 2. contrast against the real background (two moments, the harder one counts)
-    frames = [_frame_at(bg_path, float(start) + 0.8, work, f"{idx}a"),
+    # the background as it is while the words are on screen (doors that open first are dark at the start)
+    t_in = min([float(x["in"] / fps) for _, _, _, x in pngs if "_text" in x and x.get("in") is not None] or [0.0])
+    frames = [_frame_at(bg_path, float(start) + max(0.8, t_in + 0.6), work, f"{idx}a"),
               _frame_at(bg_path, float(start) + float(dur) * 0.7, work, f"{idx}b")]
     for p, w, h, s in pngs:  # a wash (a darkened sky, a soft light) is part of what the words sit on
         if s.get("wash"):
@@ -1346,7 +1362,12 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         p, w, h, _ = pngs[k]
         size = s.get("_big") or s.get("_size") or s["size"]
         two = bool(s.get("_two"))
-        if not two and len(s["_text"].split()) >= 3 and 2 * half < 0.9 * (b[2] - b[0]) and not _is_script(slot_font(fonts, s)[0]):
+        is_when = any(k in s.get("text", "") for k in ("{date}", "{time}", "_date_line}", "_time_line}"))
+        if 2 * half < 0.8 * (b[2] - b[0]) and (is_when or len(s["_text"].split()) < 3 or s.get("_two")):
+            continue  # it would have to shrink by more than a fifth: it keeps its size (a soft panel helps instead)
+        if not two and not is_when and len(s["_text"].split()) >= 3 and len(s["_text"]) > 12 \
+                and 2 * half < 0.9 * (b[2] - b[0]) \
+                and not _is_script(slot_font(fonts, s)[0]):
             two = True  # 'PEARL PALACE / FUNCTION HALL': two lines at its own size rather than one much smaller
         nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, int(2 * half), p, style_of(s), wrap=two)
         pngs[k] = (p, nw, nh, {**s, "_two": two})
@@ -1374,6 +1395,11 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         need = 3.0 if size >= 70 else 4.0
         if r >= need and (busyness < 0.45 or (r >= need + 1.5 and size >= 70)):
             worst_ratio = min(worst_ratio, r)
+            if s.get("_halo"):  # a glow an earlier pass gave it is no longer needed (e.g. a panel now behind it)
+                p, w, h, _ = pngs[k]
+                nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, max(40, w - 78), p, col,
+                                  wrap=bool(s.get("_two")))
+                pngs[k] = (p, nw, nh, {**s, "_halo": None})
             continue
         new = _better_colour(col, bg, need) if r < need else col
         light_bg = _rel_lum(bg) > 0.3
@@ -1385,7 +1411,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         p, w, h, _ = pngs[k]
         nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, max(40, w - 78), p, new,
                           wrap=bool(s.get("_two")), halo=halo)
-        pngs[k] = (p, nw, nh, {**s, "color": list(new)})
+        pngs[k] = (p, nw, nh, {**s, "color": list(new), "_halo": halo})
         fixed += 1
         bg_eff = (252, 246, 236) if (halo and light_bg) else (24, 16, 12) if halo else bg
         worst_ratio = min(worst_ratio, _ratio(new, bg_eff) if halo else _ratio(new, bg))
@@ -1420,7 +1446,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         critical.append("on decoration: " + ", ".join(f"'{t}'" for t in on_deco))
 
     # 3. placement: overlaps, cut-off words, safe area
-    if _crowded(pngs, dy) or touching(pngs, dy, 2):
+    if _crowded(pngs, dy, scene.get("slots")) or touching(pngs, dy, 2):
         score["placement"] -= 12
         critical.append("lines overlap each other or a picture")
     for k, b, s in boxes(pngs, dy):
@@ -1546,6 +1572,123 @@ def _split_long_date(scene, fmt):
     return {**scene, "slots": out}
 
 
+def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
+    """[top, bottom] of the tallest calm band across the middle of the card: where the picture (both moments
+    the check looks at), its decoration and any picture laid on the card (the couple) leave at least min_w px
+    of open space around the centre. Used to fit words that a design placed on flowers or on the couple."""
+    t_in = min([float(x["in"]) / 30 for _, _, _, x in pngs if "_text" in x and x.get("in") is not None] or [0.0])
+    frames = [_frame_at(bg_path, float(start) + max(0.8, t_in + 0.6), work, f"{idx}ba"),
+              _frame_at(bg_path, float(start) + float(dur) * 0.7, work, f"{idx}bb")]
+    mask = np.zeros((480, 270), np.float32)
+    for f in frames:  # averaged over the two moments: a falling petal does not close the space
+        q = cv2.resize(f, (270, 480)).astype(np.float32)
+        edge = cv2.GaussianBlur(_edge_map(q.astype(np.uint8)), (0, 0), 2) > 0.6  # clear drawing, not paper texture
+        # each row against its own paper colour (the middle of that row, smoothed down the card): a soft gradient
+        # from the top to the bottom of a painting is not decoration, flowers and pillars are
+        ref = cv2.GaussianBlur(np.median(q[:, 100:170], axis=1)[:, None, :], (1, 0), sigmaX=0, sigmaY=6)
+        deco = np.linalg.norm(q - ref, axis=2) > 48
+        mask += (edge | deco).astype(np.float32) / len(frames)
+    for p, w, h, s in pngs:  # pictures laid on the card count as taken (their real outline, plus air above)
+        if s.get("type") == "image" and not s.get("wash"):
+            ink = _ink_box(p) if p is not None else None
+            if ink:
+                X0, Y0 = s["x"] - w / 2 + ink[0] - 12, s["y"] - h / 2 + ink[1] - 64  # clear air above their heads
+                X1, Y1 = s["x"] - w / 2 + ink[2] + 12, s["y"] - h / 2 + ink[3]
+            else:
+                X0, Y0, X1, Y1 = s["x"] - w * 0.42, s["y"] - h / 2, s["x"] + w * 0.42, s["y"] + h / 2
+            y0, y1 = int(max(0, Y0) // 4), int(min(1919, Y1) // 4)
+            x0, x1 = int(max(0, X0) // 4), int(min(1079, X1) // 4)
+            mask[y0:y1, x0:x1] = 1.0
+    # as wide as the widest line of the card (a long title next to a moon needs its whole width open)
+    widest = max([(_ink_box(p)[2] - _ink_box(p)[0]) for p, w, h, s in pngs
+                  if "_text" in s and _ink_box(p)] or [0])
+    min_w = int(min(980, max(min_w, widest + 40)))
+    for X0, Y0, X1, Y1 in _clip_boxes(clip_slots):
+        mask[int(max(0, Y0) // 4):int(min(1919, Y1) // 4), int(max(0, X0) // 4):int(min(1079, X1) // 4)] = 1.0
+    found = []
+    for width in (min_w, min_w - 80, min_w - 140):  # a narrower band (an arch's top) is fine for short lines
+        band = _tallest_run(mask, width)
+        if band:
+            found.append(band)
+            if band[1] - band[0] >= 620:
+                return band
+    return max(found, key=lambda b: b[1] - b[0]) if found else None
+
+
+def _tallest_run(mask, width):
+    half = width // 8  # quarter-size columns either side of the centre
+    ok = np.zeros(480, bool)
+    for r in range(SAFE[1] // 4, SAFE[3] // 4):
+        ok[r] = float(mask[r, 135 - half:135 + half].mean()) <= 0.06
+    best, cur = None, None
+    gap = 0
+    for r in range(480):
+        if ok[r]:
+            cur = [r, r] if cur is None else [cur[0], r]
+            gap = 0
+        elif cur is not None:
+            gap += 1
+            if gap > 10:  # a short break (a falling petal, a sparkle: under ~40 px) does not end the band
+                if best is None or cur[1] - cur[0] > best[1] - best[0]:
+                    best = cur
+                cur, gap = None, 0
+    if cur is not None and (best is None or cur[1] - cur[0] > best[1] - best[0]):
+        best = cur
+    if not best or (best[1] - best[0]) * 4 < 300:
+        return None
+    return [best[0] * 4 + 20, best[1] * 4 - 20]
+
+
+def _add_text_panel(pngs, dy, scene, style_of, work, idx, tpl, tdir, start, dur, fonts, mw):
+    """A soft panel behind the whole block of words (light under dark ink, deep under light ink)."""
+    boxes = []
+    first_text = None
+    for p, w, h, s in pngs:
+        if s.get("type") in ("image", "clip") or s.get("wash"):
+            continue
+        ink = _ink_box(p) if "_text" in s else None
+        ink = ink or (8, 8, w - 8, h - 8)
+        cy, x0 = s["y"] + dy, s["x"] - w / 2
+        boxes.append((x0 + ink[0], cy - h / 2 + ink[1], x0 + ink[2], cy - h / 2 + ink[3]))
+        if first_text is None and "_text" in s:
+            first_text = s
+    if not boxes:
+        return pngs, dy, render_scene.last_qa
+    X0, Y0 = int(max(20, min(b[0] for b in boxes) - 40)), int(max(20, min(b[1] for b in boxes) - 30))
+    X1, Y1 = int(min(1060, max(b[2] for b in boxes) + 40)), int(min(1900, max(b[3] for b in boxes) + 30))
+    # the panel follows the picture, not the ink: a light picture gets a light panel (the check then darkens the
+    # ink to read on it), a dark one a deep panel
+    bgf = _frame_at(tdir / (scene.get("background_override") or tpl["background"]), float(start) + float(dur) * 0.5,
+                    work, f"{idx}pn")
+    # the picture's own colour where the words are (its paper, its night sky), a little lighter or deeper, so
+    # the panel reads as a soft haze of the same picture rather than a box laid on it
+    med = np.median(bgf[Y0:Y1, X0:X1].reshape(-1, 3), 0)
+    light = _rel_lum(tuple(med)) > 0.25
+    col = tuple(int(v) for v in (med + (255 - med) * 0.78 if light else med * 0.75))
+    A = np.zeros((1920, 1080), np.float32)
+    # an oval glow rather than a box: full behind the words, fading softly well past them
+    yy, xx = np.mgrid[0:1920, 0:1080].astype(np.float32)
+    cx, cy, rx, ry = (X0 + X1) / 2, (Y0 + Y1) / 2, (X1 - X0) / 2 + 30, (Y1 - Y0) / 2 + 30
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    A = np.clip((1.25 - d) / 0.45, 0, 1)  # full inside, fading out over the last part of the oval
+    A = np.maximum(A, cv2.GaussianBlur(((xx >= X0) & (xx <= X1) & (yy >= Y0) & (yy <= Y1)).astype(np.float32),
+                                       (0, 0), 30))
+    A = A * 0.82
+    rgba = np.zeros((1920, 1080, 4), np.float32)
+    rgba[..., :3] = col
+    rgba[..., 3] = A * 255
+    path = work / f"s{idx}_panel.png"
+    Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA").save(path)
+    t_in = min([s.get("in", 0) for _, _, _, s in pngs if "_text" in s] or [0])
+    slot = {"type": "image", "wash": True, "x": 540, "y": 960, "in": max(0, t_in - 6), "dur": 20, "reveal": "blur",
+            "src": str(path)}
+    pngs = [(path, 1080, 1920, slot)] + list(pngs)
+    pngs, dy, qa = quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, work, idx)
+    if qa:
+        qa["issues"] = list(qa.get("issues") or []) + ["soft panel behind the words"]
+    return pngs, dy, qa
+
+
 def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
@@ -1632,7 +1775,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 else:
                     w, h = text_png(text, fp, size, mw(s), p, style_of(s))
                     two = False
-                    if s["font"] != "script" and len(text.split()) >= 3 and "\n" not in text:
+                    when = any(k in s.get("text", "") for k in ("{date}", "{time}", "_date_line}", "_time_line}"))
+                    if s["font"] != "script" and len(text.split()) >= 3 and "\n" not in text and not when:
                         # a long line (a parent's full name, "the Most Beneficent...") goes on two lines
                         # rather than being shrunk too small to read
                         w2, h2 = text_png(text, fp, size, mw(s), p, style_of(s), wrap=True)
@@ -1655,7 +1799,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         sc_try = scene if blend == 1.0 else _blend_sizes(scene, blend)
         _place_in_calm.last_worst = 0.0
         pngs, dy = layout(sc_try, dy0)
-        bad = _crowded(pngs, dy)
+        bad = _crowded(pngs, dy, sc_try.get("slots"))
         on_picture = _place_in_calm.last_worst if scene.get("auto_place", tpl.get("auto_place", True)) else 0.0
         on_picture = 0.0 if on_picture != on_picture else float(on_picture)  # nothing measured (NaN)
         tries.append((bad, on_picture, blend, sc_try, pngs, dy))
@@ -1676,8 +1820,11 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     def fit(sc_try, pngs, dy):
         box = sc_try.get("fit_box")  # [top, bottom]: the space the words must stay in (e.g. a plaque); fit them to it
         if box:
+            every = sc_try.get("_auto_box")  # a measured open band: every word of the card goes in it
+
             def inside(s):  # only the lines placed in the space (a verse or rule above it stays where it is)
-                return s.get("type") not in ("image", "clip") and not s.get("wash") and s.get("_y_set", s["y"]) >= box[0] - 60
+                return s.get("type") not in ("image", "clip") and not s.get("wash") and (
+                    every or s.get("_y_set", s["y"]) >= box[0] - 60)
 
             def extent(ps, d):
                 ys = []
@@ -1696,7 +1843,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             # too tall: first close up the space between the lines, then make the letters a little smaller,
             # step by step; never below what a phone shows clearly
             def ok(x):  # the words and their divider move together, so the order never changes
-                return x.get("type") in (None, "text", "art", "divider") and x.get("y", 0) >= box[0] - 60
+                return x.get("type") in (None, "text", "art", "divider") and (every or x.get("y", 0) >= box[0] - 60)
             first = {i: x.get("size", 0) for i, x in enumerate(sc_try["slots"])}
 
             def floor(x):  # titles and names may become much smaller; the details keep most of their size
@@ -1706,8 +1853,14 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 big = x.get("font") == "script" or "{title}" in t or "_short}" in t or "{couple_joiner}" in t
                 if "{title}" in t:  # the function's name always leads: well above every detail line
                     return min(s0, max(42, int(s0 * 0.55), int(1.5 * detail_top)))
-                return min(s0, max(42, int(s0 * (0.55 if big else 0.92))))  # dates and addresses stay readable
-            detail_top = max([int(x.get("size", 0) * 0.92) for x in sc_try["slots"] if ok(x) and x.get("type") in (None, "text")
+                if "_name}" in t or "_short}" in t:  # the bride's and groom's names lead their cards too
+                    # (a script's small letters look much smaller than capitals of the same size)
+                    return min(s0, max(42, int(s0 * 0.55), int((1.6 if x.get("font") == "script" else 1.3) * detail_top)))
+                # dates and addresses stay readable: a card sized for a phone keeps 92%; one the general rule made
+                # bigger (_readable, about +30%) may come back to about its own size
+                keep = 0.92 if sc_try.get("sized_for_phone") else 0.65
+                return min(s0, max(42, int(s0 * (0.55 if big else keep))))
+            detail_top = max([int(x.get("size", 0) * (0.92 if sc_try.get("sized_for_phone") else 0.65)) for x in sc_try["slots"] if ok(x) and x.get("type") in (None, "text")
                               and not any(k in x.get("text", "") for k in ("{title}", "_short}", "{couple_joiner}"))
                               and x.get("font") != "script"] or [0])
             ys0 = [x["y"] for x in sc_try["slots"] if ok(x)]
@@ -1737,7 +1890,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
 
     # fit, check and correct; when the check had to narrow lines on a fitted card (a line reaching the
     # flowers), the card is fitted again with those narrower lines and checked again: correct, then verify
-    for attempt in (1, 2):
+    for attempt in (1, 2, 3, 4):
         sc_try, pngs, dy = fit(sc_try, pngs, dy)
         scene = sc_try
         clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
@@ -1749,12 +1902,57 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             log("quality check skipped:", e)
             qa = None
         narrow = (qa or {}).get("narrow") or {}
-        if attempt == 1 and sc_base.get("fit_box") and narrow and (qa or {}).get("critical"):
+        crit = (qa or {}).get("critical") or []
+        if attempt == 1 and sc_base.get("fit_box") and narrow and crit:
             sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
                                            if x.get("text") in narrow else x for x in sc_base["slots"]]}
             pngs, dy = layout(sc_try, dy0)
             continue
+        if attempt == 1 and not sc_base.get("fit_box") and any("decoration" in c or "overlap" in c for c in crit):
+            # words the design placed on flowers or on the couple: find where this picture leaves open
+            # space and fit the words there, then check again (the plan: never fixed positions blindly)
+            try:
+                band = _open_band(tdir / (scene.get("background_override") or tpl["background"]), start, dur,
+                                  pngs, work, idx, clip_slots=sc_base.get("slots"))
+            except Exception as e:
+                log("could not measure the open space:", e)
+                band = None
+            if band:
+                sc_base = {**sc_base, "fit_box": band, "auto_place": False, "_auto_box": True}
+                sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                               if x.get("text") in narrow else x for x in sc_base["slots"]]}
+                pngs, dy = layout(sc_try, dy0)
+                continue
+        feet = [x for x in sc_base["slots"] if x.get("type") in ("image", "clip") and not x.get("wash")
+                and x.get("size") and x.get("y", 0) + x["size"] / 2 >= 1850]  # people standing at the foot
+        if attempt in (2, 3) and sc_base.get("_auto_box") and feet and any(
+                "decoration" in c or "overlap" in c or "frame" in c for c in crit):
+            # still no room for the words above the people standing at the foot of the card: draw them a
+            # little smaller, feet still on the ground, and measure the open space again
+            slots = [{**x, "size": int(x["size"] * 0.85), "y": int(x["y"] + x["size"] * 0.075)} if x in feet else x
+                     for x in sc_base["slots"]]
+            sc_base = {**sc_base, "slots": slots}
+            pngs, dy = layout({**sc_base, "fit_box": None}, dy0)
+            try:
+                band = _open_band(tdir / (scene.get("background_override") or tpl["background"]), start, dur,
+                                  pngs, work, idx, clip_slots=sc_base.get("slots"))
+            except Exception:
+                band = None
+            if band:
+                sc_base = {**sc_base, "fit_box": band}
+                sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                               if x.get("text") in narrow else x for x in sc_base["slots"]]}
+                pngs, dy = layout(sc_try, dy0)
+                continue
         break
+    if any("decoration" in c for c in ((qa or {}).get("critical") or [])):
+        # last resort, after every fitting step: the words cannot avoid the decoration at a readable size, so a
+        # soft feathered panel in the card's own paper tone goes behind the block (the plan's "subtle translucent
+        # text panel"), and the card is checked again with the panel counted
+        try:
+            pngs, dy, qa = _add_text_panel(pngs, dy, scene, style_of, work, idx, tpl, tdir, start, dur, fonts, mw)
+        except Exception as e:
+            log("could not add the text panel:", e)
     render_scene.last_qa = qa
 
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
