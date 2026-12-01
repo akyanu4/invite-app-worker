@@ -1012,10 +1012,10 @@
         {
           "type": "art",
           "src": "calligraphy/barakallah.png",
-          "size": 130,
+          "size": 110,
           "max_width": 860,
           "x": 540,
-          "y": 1329,
+          "y": 1215,
           "in": 10,
           "dur": 30,
           "reveal": "blur"
@@ -1023,10 +1023,10 @@
         {
           "text": "{closing_line}",
           "font": "serif",
-          "size": 52,
+          "size": 44,
           "max_width": 900,
           "x": 540,
-          "y": 1412,
+          "y": 1390,
           "in": 30,
           "dur": 24
         },
@@ -1034,27 +1034,27 @@
           "type": "divider",
           "width": 280,
           "x": 540,
-          "y": 1456,
+          "y": 1446,
           "in": 40,
           "dur": 20
         },
         {
           "text": "{compliments_label}",
           "font": "caps",
-          "size": 40,
+          "size": 32,
           "max_width": 800,
           "x": 540,
-          "y": 1502,
+          "y": 1492,
           "in": 48,
           "dur": 24
         },
         {
           "text": "{compliments}",
           "font": "script",
-          "size": 116,
+          "size": 100,
           "max_width": 900,
           "x": 540,
-          "y": 1568,
+          "y": 1610,
           "in": 58,
           "dur": 26,
           "reveal": "blur"
@@ -1063,7 +1063,7 @@
       "background_override": "../mi_gazebo/background.mp4",
       "look": {
         "text_dy": 0,
-        "max_text_width": 560,
+        "max_text_width": 720,
         "ink_colors": {
           "script": [
             120,

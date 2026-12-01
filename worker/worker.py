@@ -13,7 +13,7 @@ Modes
 
 Requires: Python 3.10+, ffmpeg on PATH, packages in requirements.txt.
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, traceback, urllib.request
+import argparse, itertools, json, os, re, shutil, subprocess, sys, tempfile, time, traceback, urllib.request
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
@@ -177,18 +177,33 @@ def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=Fa
         size -= 2
     words = text.split()
     if wrap and size < want * 0.8 and len(words) > 1:
-        # a long hall name goes on two lines rather than being shrunk small
-        cut = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
-        text = " ".join(words[:cut]) + "\n" + " ".join(words[cut:])
-        size = want
-        while True:
-            f = _font(font_path, size)
-            sw = max(1, round(size / 30)) if bold else 0
-            bb = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox((0, 0), text, font=f, stroke_width=sw,
-                                                                            align="center", spacing=size // 4)
-            if bb[2] - bb[0] <= max_w or size <= 12:
-                break
-            size -= 2
+        # a long hall name or family list goes on two lines (three if two are still too wide) rather than
+        # being shrunk small
+        def fit(t):
+            sz = want
+            while True:
+                fnt = _font(font_path, sz)
+                stw = max(1, round(sz / 30)) if bold else 0
+                box = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox((0, 0), t, font=fnt, stroke_width=stw,
+                                                                                 align="center", spacing=sz // 4)
+                if box[2] - box[0] <= max_w or sz <= 12:
+                    return t, sz, fnt, stw, box
+                sz -= 2
+
+        def split(n):
+            best = None
+            for cuts in itertools.combinations(range(1, len(words)), n - 1):
+                parts = [" ".join(words[a:b]) for a, b in zip((0,) + cuts, cuts + (len(words),))]
+                score = max(len(x) for x in parts)
+                if best is None or score < best[0]:
+                    best = (score, "\n".join(parts))
+            return best[1]
+
+        text, size, f, sw, bb = fit(split(2))
+        if size < want * 0.8 and len(words) > 2:
+            t3 = fit(split(3))
+            if t3[1] > size:
+                text, size, f, sw, bb = t3
     bb = [int(round(v)) for v in bb]
     pad = 40
     im = Image.new("L", (max(1, bb[2] - bb[0]) + 2 * pad, max(1, bb[3] - bb[1]) + 2 * pad), 0)
@@ -593,6 +608,9 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of, hol
                 pngs[k] = (p, w, h, {**s, "y": ypos(s, squeeze)})
         texts = [(p, w, h, s) for p, w, h, s in pngs if s.get("type") not in ("image", "clip")]
     dy += shift
+    # how much of the busiest line still sits on the picture (render_scene steps the sizes back if too much)
+    _place_in_calm.last_worst = max((float(busy[max(0, y0):max(0, y1), max(0, x0):min(270, x1)].mean())
+                                     for x0, y0, x1, y1 in boxes(shift, squeeze) if y1 > y0 and x1 > x0), default=0.0)
     # a line still touching a decorated edge (a pillar, flowers) gets a little narrower; never more than a
     # quarter smaller, so every word stays easy to read
     edges = cv2.GaussianBlur(_edge_map(frame), (0, 0), 3)
@@ -875,6 +893,70 @@ def date_block_png(parts, time_text, fonts, size, max_w, path, look):
     return out.size
 
 
+def _blend_sizes(scene, b):
+    """The scene with each enlarged line's size and place part-way back to the design's own (b=0: the original)."""
+    def one(x):
+        x = dict(x)
+        if "_s0" in x:
+            x["size"] = int(round(x["_s0"] + (x["size"] - x["_s0"]) * b))
+        if "_y0" in x:
+            x["y"] = int(round(x["_y0"] + (x["y"] - x["_y0"]) * b))
+        return x
+    return {**scene, "slots": [one(x) for x in scene["slots"]]}
+
+
+def _crowded(pngs, dy):
+    """True when a card's words overlap each other, a picture on the card, or the edge of the screen."""
+    words, pics = [], []
+    for _, w, h, s in pngs:
+        if s.get("type") == "image" and not s.get("wash"):
+            pics.append((s["x"] - w * 0.4, s["y"] - h * 0.45, s["x"] + w * 0.4, s["y"] + h * 0.5))
+        elif s.get("type") == "divider":
+            continue
+        elif "_text" in s or s.get("type") == "art":
+            pad = 40 if "_text" in s else 8
+            cy = s["y"] + dy
+            words.append((s["x"] - w / 2 + pad, cy - h / 2 + pad, s["x"] + w / 2 - pad, cy + h / 2 - pad))
+    for k, a in enumerate(words):
+        if a[1] < 10 or a[3] > 1910:
+            return True
+        for b in words[k + 1:]:
+            if min(a[2], b[2]) - max(a[0], b[0]) > 10 and min(a[3], b[3]) - max(a[1], b[1]) > 6:
+                return True
+        for b in pics:
+            ix, iy = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+            if ix > 0 and iy > 0 and ix * iy > 0.08 * (a[2] - a[0]) * (a[3] - a[1]):
+                return True
+    return False
+
+
+def _unstack(pngs, dy, gap=8):
+    """Moves a card's lines apart just enough that none touches the next, keeping the block's middle where it was."""
+    rows = []
+    for i, (_, w, h, s) in enumerate(pngs):
+        if s.get("type") in ("image", "clip") or s.get("wash"):
+            continue
+        pad = 40 if "_text" in s else 8
+        cy = s["y"] + dy
+        rows.append([s["y"], cy - h / 2 + pad, cy + h / 2 - pad, i])
+    if len(rows) < 2:
+        return pngs
+    rows.sort(key=lambda r: r[0])  # in the card's own order
+    moved, push = {}, 0.0
+    prev_bottom = None
+    for _, top, bottom, i in rows:
+        if prev_bottom is not None and top + push < prev_bottom + gap:
+            push = prev_bottom + gap - top
+        moved[i] = push
+        prev_bottom = bottom + push
+    back = (max(moved.values()) + min(moved.values())) / 2  # keep the block centred
+    out = list(pngs)
+    for i, m in moved.items():
+        p, w, h, s = out[i]
+        out[i] = (p, w, h, {**s, "y": s["y"] + m - back})
+    return out
+
+
 def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     fps = Fraction(tpl["fps"])
     nframes = scene["end_frame"] - scene["start_frame"]
@@ -901,75 +983,97 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         m = s.get("max_width")
         return min(m, cap) if (m and cap) else (m or cap)
 
-    pngs = []
-    clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
-    date_layout = (scene.get("look") or {}).get("date_layout", tpl.get("date_layout"))
-    split_date = date_layout == "split"
-    pipe_date = date_layout == "pipe"  # one line: "16 APRIL 2026  |  7:00 PM", leaving more room for the picture
-    for k, s in enumerate(scene["slots"]):
-        p = work / f"s{idx}_{k}.png"
-        if s.get("type") == "clip":
-            continue
-        if pipe_date and s.get("text") == "{time}":
-            continue  # on the date's own line
-        if pipe_date and s.get("text") == "{date}" and fmt["date"].strip():
-            s = {**s, "text": "{date}  |  {time}" if fmt["time"].strip() else "{date}",
-                 "size": int(s["size"] * 0.82), "_grow": -105}
-        if s.get("type") == "divider":
-            w, h = divider_png(s.get("width", 300), p, style_of(s))
-        elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
-            if not (ROOT / "art" / s["src"]).exists():
-                continue  # a picture not added yet (e.g. the sehra for the groom's card)
-            im = Image.open(ROOT / "art" / s["src"]).convert("RGBA")
-            sc = s["size"] / im.height
-            im = im.resize((max(1, int(im.width * sc)), s["size"]), Image.LANCZOS)
-            im.save(p)
-            w, h = im.size
-        elif s.get("type") == "art":
-            if s.get("if") and not fmt[s["if"]].strip():
+    def layout(scene, dy):
+        pngs = []
+        clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
+        date_layout = (scene.get("look") or {}).get("date_layout", tpl.get("date_layout"))
+        split_date = date_layout == "split"
+        pipe_date = date_layout == "pipe"  # one line: "16 APRIL 2026  |  7:00 PM", leaving more room for the picture
+        for k, s in enumerate(scene["slots"]):
+            p = work / f"s{idx}_{k}.png"
+            if s.get("type") == "clip":
                 continue
-            w, h = art_png(ROOT / "art" / s["src"], s["size"], mw(s), style_of(s), p)
-        elif split_date and s.get("text") == "{time}":
-            continue  # drawn inside the date block
-        elif split_date and s.get("text") == "{date}" and _date_parts(fmt["date"]):
-            h0 = int(s["size"] * 1.4)
-            w, h = date_block_png(_date_parts(fmt["date"]), fmt["time"].strip(), fonts, s["size"], mw(s) or 860, p,
-                                  look)
-            s = {**s, "_grow": h - h0}
-        else:
-            if "{couple_title}" in s.get("text", ""):
-                continue  # the couple card has no heading (older orders may still carry one)
-            text = s["text"].format_map(fmt).strip()
-            if not text:
-                continue
-            if s.get("lines", 1) > 1:  # a blessing: balanced lines, as many as it needs up to "lines"
-                text = _balanced_lines(text, s["lines"], s.get("chars_per_line", 30))
-            fp = fonts[s["font"]]
-            size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0))
-            if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
-                _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
-                big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
-                # names of people stay on one line; a hall or a family list may go onto two lines
-                two = s["font"] != "script" or any(k in s["text"] for k in ("{compliments}", "{invite_hosts}",
-                                                                             "{groom_name}", "{bride_name}"))
-                w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
-                s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
+            if pipe_date and s.get("text") == "{time}":
+                continue  # on the date's own line
+            if pipe_date and s.get("text") == "{date}" and fmt["date"].strip():
+                s = {**s, "text": "{date}  |  {time}" if fmt["time"].strip() else "{date}",
+                     "size": int(s["size"] * 0.82), "_grow": -105}
+            if s.get("type") == "divider":
+                w, h = divider_png(s.get("width", 300), p, style_of(s))
+            elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
+                if not (ROOT / "art" / s["src"]).exists():
+                    continue  # a picture not added yet (e.g. the sehra for the groom's card)
+                im = Image.open(ROOT / "art" / s["src"]).convert("RGBA")
+                sc = s["size"] / im.height
+                im = im.resize((max(1, int(im.width * sc)), s["size"]), Image.LANCZOS)
+                im.save(p)
+                w, h = im.size
+            elif s.get("type") == "art":
+                if s.get("if") and not fmt[s["if"]].strip():
+                    continue
+                w, h = art_png(ROOT / "art" / s["src"], s["size"], mw(s), style_of(s), p)
+            elif split_date and s.get("text") == "{time}":
+                continue  # drawn inside the date block
+            elif split_date and s.get("text") == "{date}" and _date_parts(fmt["date"]):
+                h0 = int(s["size"] * 1.4)
+                w, h = date_block_png(_date_parts(fmt["date"]), fmt["time"].strip(), fonts, s["size"], mw(s) or 860, p,
+                                      look)
+                s = {**s, "_grow": h - h0}
             else:
-                w, h = text_png(text, fp, size, mw(s), p, style_of(s))
-                two = False
-                if s["font"] != "script" and len(text.split()) >= 3 and "\n" not in text:
-                    # a long line (a parent's full name, "the Most Beneficent...") goes on two lines
-                    # rather than being shrunk too small to read
-                    w2, h2 = text_png(text, fp, size, mw(s), p, style_of(s), wrap=True)
-                    if h2 > h * 1.4:  # it did wrap
-                        two, h0, w, h = True, h, w2, h2
-                s = {**s, "_text": text, "_size": size, "_two": two, **({"_grow": h - h0} if two else {})}
-        pngs.append((p, w, h, s))
-    pngs = _reflow(pngs)
-    if scene.get("auto_place", tpl.get("auto_place", True)):
-        bg_path = tdir / (scene.get("background_override") or tpl["background"])
-        dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of,
-                            hold=bool(tpl.get("_text_nudge")))
+                if "{couple_title}" in s.get("text", ""):
+                    continue  # the couple card has no heading (older orders may still carry one)
+                text = s["text"].format_map(fmt).strip()
+                if not text:
+                    continue
+                if s.get("lines", 1) > 1:  # a blessing: balanced lines, as many as it needs up to "lines"
+                    text = _balanced_lines(text, s["lines"], s.get("chars_per_line", 30))
+                fp = fonts[s["font"]]
+                size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0))
+                if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
+                    _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
+                    big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
+                    # names of people stay on one line; a hall or a family list may go onto two lines
+                    two = s["font"] != "script" or any(k in s["text"] for k in ("{compliments}", "{invite_hosts}",
+                                                                                 "{groom_name}", "{bride_name}"))
+                    w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
+                    s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
+                else:
+                    w, h = text_png(text, fp, size, mw(s), p, style_of(s))
+                    two = False
+                    if s["font"] != "script" and len(text.split()) >= 3 and "\n" not in text:
+                        # a long line (a parent's full name, "the Most Beneficent...") goes on two lines
+                        # rather than being shrunk too small to read
+                        w2, h2 = text_png(text, fp, size, mw(s), p, style_of(s), wrap=True)
+                        if h2 > h * 1.4:  # it did wrap
+                            two, h0, w, h = True, h, w2, h2
+                    s = {**s, "_text": text, "_size": size, "_two": two, **({"_grow": h - h0} if two else {})}
+            pngs.append((p, w, h, s))
+        pngs = _reflow(pngs)
+        if scene.get("auto_place", tpl.get("auto_place", True)):
+            bg_path = tdir / (scene.get("background_override") or tpl["background"])
+            dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of,
+                                hold=bool(tpl.get("_text_nudge")))
+        return pngs, dy
+
+    # bigger lines (see _readable) must not crowd a card: if the words run into each other, onto a picture or
+    # off the screen, the card steps back halfway to its original sizes, then all the way
+    dy0 = dy
+    tries = []
+    for blend in (1.0, 0.5, 0.0) if any("_s0" in x for x in scene["slots"]) else (1.0,):
+        sc_try = scene if blend == 1.0 else _blend_sizes(scene, blend)
+        _place_in_calm.last_worst = 0.0
+        pngs, dy = layout(sc_try, dy0)
+        bad = _crowded(pngs, dy)
+        on_picture = _place_in_calm.last_worst if scene.get("auto_place", tpl.get("auto_place", True)) else 0.0
+        tries.append((bad, on_picture > 0.6, on_picture, -blend, sc_try, pngs, dy))
+        if not bad and on_picture <= 0.6:
+            break
+    # none is clear: the biggest size that keeps the lines apart and off the picture as well as possible
+    bad, _, _, _, sc_try, pngs, dy = min(tries, key=lambda t: t[:4])
+    if bad:
+        pngs = _unstack(pngs, dy)  # still touching at the design's own sizes: open the gaps a little
+    scene = sc_try
+    clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
 
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
            "-i", str(tdir / (scene.get("background_override") or tpl["background"]))]
@@ -1261,7 +1365,7 @@ def render_job(job, out_path, preview_path=None):
 OPENINGS_WEDDING = ["envelope", "curtain", "shutters", "scroll", "jaali", "petals", "lanterns", "golddust"]
 OPENINGS_PARTY = ["giftbox", "golddust", "petals", "curtain"]
 # When an opening's drawing changes, give it a new date here: samples of the designs using it are made again.
-OPENING_VERSIONS = {"marblepanel": "2026-11-30 filmed doves, larger names, wider panel", "envelope": "2026-11-29 filmed envelope, names, slower"}
+OPENING_VERSIONS = {"marblepanel": "2026-11-30 bookmark panel first, doves land, larger names", "envelope": "2026-11-29 filmed envelope, names, slower"}
 OPENING_TITLES = {"envelope": "Black and gold envelope", "curtain": "Velvet curtains", "shutters": "Jharokha shutters",
                   "scroll": "Royal scroll", "jaali": "Jaali screen", "petals": "Rose petals",
                   "lanterns": "Lanterns lighting up", "giftbox": "Gift box", "golddust": "Gold dust",
@@ -1466,13 +1570,13 @@ def _readable(tpl):
         for x in words:
             z = x["size"]
             k = 1.35 if z <= 45 else 1.25 if z <= 60 else 1.15 if z <= 80 else 1.08 if z <= 100 else 1.0
-            x["size"] = int(round(z * k))
+            x["size"], x["_s0"] = int(round(z * k)), z  # _s0/_y0: the original, for crowded cards (render_scene)
             grew.append(k)
         spread = 1 + (sum(grew) / len(grew) - 1) * 0.6
         block = [x for x in sc["slots"] if x.get("type") in (None, "text", "divider", "art")]
         mid = (min(x["y"] for x in block) + max(x["y"] for x in block)) / 2
         for x in block:
-            x["y"] = int(mid + (x["y"] - mid) * spread)
+            x["_y0"], x["y"] = x["y"], int(mid + (x["y"] - mid) * spread)
     return t
 
 

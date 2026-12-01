@@ -72,10 +72,16 @@ for sc in story['scenes']:
                 if k in ('{groom_short}', '{bride_short}'):
                     x['max_width'] = 760
         sc['auto_place'] = False
-    if sc['id'] == 'closing':  # the families on the gazebo's plaque
+    if sc['id'] == 'closing':  # the blessing on the water, the families on the gazebo's (wide) plaque
+        pos = {'calligraphy/barakallah.png': (1215, 110), '{closing_line}': (1390, 44), 'divider': (1446, None),
+               '{compliments_label}': (1492, 32), '{compliments}': (1610, 100)}
         for x in sc['slots']:
-            x['y'] = int(1500 + (x['y'] - 960) * 0.55)
-        sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 560}
+            k = 'divider' if x.get('type') == 'divider' else x.get('text', x.get('src', ''))
+            if k in pos:
+                x['y'], z = pos[k]
+                if z:
+                    x['size'] = z
+        sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 720}
         sc['auto_place'] = False
     if sc.get('repeat') == 'events':
         sc['event_backgrounds'] = ev
