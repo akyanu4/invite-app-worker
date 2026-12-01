@@ -26,6 +26,62 @@ Background worker (Windows, after setup with auto start):
 `invite_worker` folder inside it, then run `restart_worker.bat`. The log should then show
 `published N template(s)`.
 
+## Setting up another machine (e.g. a faster gaming PC)
+
+The worker is a plain Python program: it needs Python, FFmpeg and this folder, nothing else (the
+Claude app is **not** needed; card photos are read through the Anthropic API with `ANTHROPIC_API_KEY`).
+
+1. **Get the files.** Clone `https://github.com/akyanu4/invite-app-worker` and use its `worker`
+   folder, e.g. copy it to `C:\invite_worker`. It holds everything the worker renders from
+   (designs, backgrounds, art, fonts, music; about 1.4 GB). Previews are remade automatically.
+2. **Install.** Double-click `setup.bat` (installs Python 3.12 and FFmpeg with winget, the Python
+   packages, renders a test video, and offers to start the worker at boot and stop the PC sleeping).
+3. **Settings.** Copy `.env` from the current machine (`C:\invite_worker\.env`), or fill in
+   `.env.example` → `.env`: `INVITE_API_URL`, `WORKER_SECRET`, `CLOUDINARY_URL`, `ANTHROPIC_API_KEY`.
+4. **Start** with `start_worker.bat` (or let the boot task start it). `logs\worker.log` should show
+   `taking orders from https://quickinvitations.vercel.app`.
+5. **Power and network:** turn sleep off, use a steady connection (each video uploads 30–80 MB).
+
+**Two machines at once** is safe: the website gives each order to one worker only. On the second
+machine put `INVITE_ORDERS_ONLY=1` in `.env`, so only the main machine makes design previews and
+sample videos and publishes the design list (otherwise both redo the same work).
+
+**Moving for good:** stop the old worker (`schtasks /End /TN InvitationVideoWorker` and close its
+Python), start the new one without `INVITE_ORDERS_ONLY`, and keep `output\_uploaded.json` from the old
+machine if you can (it avoids uploading every preview again).
+
+**Updating later:** `git pull` in the clone (or copy the new `worker.py` in). The worker notices a new
+`worker.py` / `openings.py` between orders and restarts itself; for other files run
+`restart_worker.bat`.
+
+## Settings (.env)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `INVITE_API_URL`, `WORKER_SECRET` | – | Take orders from the website |
+| `CLOUDINARY_URL` | – | Where videos and previews are uploaded |
+| `ANTHROPIC_API_KEY` | – | Reading card photos (only needed for card orders) |
+| `INVITE_AI_MODEL`, `INVITE_AI_MODEL_FAST` | Sonnet / Haiku | Models for "accurate" / "approximate" card reading |
+| `INVITE_IDLE_POLL_MINUTES` | 15 | How often to check for orders when idle (lets the free database sleep) |
+| `INVITE_ORDERS_ONLY` | 0 | `1` = only make customers' videos (for a second machine) |
+| `INVITE_SAMPLE_VIDEOS` | 1 | `0` = don't make full sample videos of designs when idle |
+| `INVITE_HOLD_ON_CRITICAL` | 1 | `0` = send videos even when the quality check finds a critical problem |
+| `FFMPEG_DIR` | – | Folder of `ffmpeg.exe` if it isn't on PATH |
+
+## Quality check and held videos
+
+Every card of every video is checked as it is drawn (placement, overlaps, words on flowers or
+people, contrast, missing letters) and corrected where possible; the log shows `quality N/100` per
+card. If a critical problem remains, the video is uploaded but **held**: the customer still sees it
+as being made, it appears in the app under **Admin → Held videos** (Release / Make again), and a copy
+stays in `output\held`.
+
+To check designs without an order: `python worker.py qa <design> [<design> ...]` (or `--all`) writes
+contact sheets of every card with its score to `output\qa`.
+
+`render_versions.json` lists in `"_only"` the designs that have been reviewed; the others keep their
+current previews and lettering until they are reviewed.
+
 ## 1. Manual install (Windows)
 
 1. Install **Python 3.11+** from python.org. Tick "Add python.exe to PATH".
@@ -46,7 +102,7 @@ Background worker (Windows, after setup with auto start):
 ```
 python worker.py run jobs/sample_job.json
 ```
-The video appears in `output/sample-valima.mp4` (about 1–2 minutes on a Ryzen 7).
+The video appears in `output/sample-valima.mp4` (about 1–3 minutes, depending on the processor).
 
 ## 3. Three ways to run it
 

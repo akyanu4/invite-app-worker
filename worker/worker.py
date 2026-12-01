@@ -3438,17 +3438,21 @@ def mode_api(interval):
     import cloudinary.uploader
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     OUTPUT.mkdir(exist_ok=True)
-    try:
-        publish_catalog()  # straight away, with the previews already made; missing ones follow below
-    except Exception:
-        log("could not publish the design list:")
-        traceback.print_exc()
+    # a second machine that only makes customers' videos: no design list, previews or sample videos (the
+    # main machine looks after those, so the two never redo each other's work)
+    orders_only = os.environ.get("INVITE_ORDERS_ONLY", "0") == "1"
+    if not orders_only:
+        try:
+            publish_catalog()  # straight away, with the previews already made; missing ones follow below
+        except Exception:
+            log("could not publish the design list:")
+            traceback.print_exc()
     # The database (Neon free plan) sleeps after ~5 minutes without requests. Checking only every
     # INVITE_IDLE_POLL_MINUTES while idle lets it sleep; right after an order we check often, because
     # the database is awake anyway and more orders tend to follow.
     idle = max(1.0, float(os.environ.get("INVITE_IDLE_POLL_MINUTES", "15"))) * 60
     busy_until = time.time() + 300
-    samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0"
+    samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0" and not orders_only
     failed = set()
     new_previews, last_publish = 0, time.time()
 
@@ -3479,7 +3483,7 @@ def mode_api(interval):
             log("could not publish the design list:", e)
 
     log(f"taking orders from {os.environ['INVITE_API_URL']} (every {interval}s when busy, "
-        f"every {idle / 60:g} min when idle)")
+        f"every {idle / 60:g} min when idle)" + (", orders only" if orders_only else ""))
     while True:
         try:
             job = api_post("/api/worker/next", {}).get("job")
@@ -3489,7 +3493,7 @@ def mode_api(interval):
             continue
         if not job:
             _restart_if_updated()
-            if time.time() >= busy_until:
+            if time.time() >= busy_until and not orders_only:
                 # idle: the featured designs first (featured.json order), each with its preview and its full
                 # sample video, so the designs shown at the top of the app are always complete
                 try:
