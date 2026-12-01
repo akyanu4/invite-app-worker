@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import cv2
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import openings  # noqa: E402  (the animated openings: envelope, curtain, ...)
@@ -47,13 +47,78 @@ def log(*a):
 
 
 # --------------------------------------------------------------------------- gold text
+# light-to-medium weights for the variable fonts (never bold): refined, but never too thin to read
+FONT_WEIGHTS = {"CormorantGaramond-VF.ttf": 500, "EBGaramond-VF.ttf": 450, "Playfair-VF.ttf": 400,
+                "Cinzel-VF.ttf": 400, "Montserrat-VF.ttf": 400, "MontserratLight-VF.ttf": 300, "Lora-VF.ttf": 400,
+                "NotoNastaliqUrdu-VF.ttf": 400}
+# letter spacing (share of the size) for lines in capitals: headings and labels breathe
+FONT_TRACKING = {"Cinzel-VF.ttf": 0.10, "CormorantGaramond-VF.ttf": 0.08, "MontserratLight-VF.ttf": 0.16,
+                 "Montserrat-VF.ttf": 0.06, "EBGaramond-VF.ttf": 0.05, "Playfair-VF.ttf": 0.05}
+_font_cache = {}
+
+
 def _font(path, size):
-    f = ImageFont.truetype(str(path), size)
-    try:
-        f.set_variation_by_name("Bold")  # Cinzel / Playfair are variable fonts
-    except Exception:
-        pass
+    key = (str(path), size)
+    f = _font_cache.get(key)
+    if f is None:
+        urdu = "Nastaliq" in str(path)
+        if urdu and features.check("raqm"):  # joined, properly shaped Urdu letters
+            f = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
+        else:
+            f = ImageFont.truetype(str(path), size)
+        w = FONT_WEIGHTS.get(Path(str(path)).name)
+        if w and size < 36 and w < 500:
+            w += 60  # very small lines a touch firmer, so they never look thin (still regular, never bold)
+        elif w and size < 40 and "Cormorant" in str(path):
+            w = 550  # Cormorant is fine-drawn: medium at small sizes
+        if w:
+            try:
+                f.set_variation_by_axes([w])
+            except Exception:
+                pass
+        _font_cache[key] = f
     return f
+
+
+def _tracking(font_path, text):
+    """Letter spacing for this line: only lines written in capitals get it."""
+    letters = [c for c in text if c.isalpha()]
+    if not letters or sum(c.isupper() for c in letters) < 0.8 * len(letters):
+        return 0.0
+    if max(len(l) for l in text.split("\n")) > 24:
+        return 0.0  # long lines (an address, a date with the Hijri date) keep their size instead
+    return FONT_TRACKING.get(Path(str(font_path)).name, 0.0)
+
+
+def _tbox(text, f, size, trk):
+    """Bounding box of (multi-line, centred) text with letter spacing trk (share of size)."""
+    if not trk:
+        d = ImageDraw.Draw(Image.new("L", (1, 1)))
+        return d.multiline_textbbox((0, 0), text, font=f, align="center", spacing=size // 4) if "\n" in text \
+            else f.getbbox(text)
+    lines = text.split("\n")
+    w = max(_line_w(l, f, size, trk) for l in lines)
+    asc, desc = f.getmetrics()
+    top = min(f.getbbox(l)[1] for l in lines if l) if any(lines) else 0
+    h = (len(lines) - 1) * (asc + desc + size // 4) + max(f.getbbox(lines[-1] or "A")[3], 1)
+    return (0, top, int(w), int(h))
+
+
+def _line_w(line, f, size, trk):
+    return sum(f.getlength(c) for c in line) + trk * size * max(0, len(line) - 1)
+
+
+def _draw_tracked(img, xy, text, f, size, trk):
+    d = ImageDraw.Draw(img)
+    x0, y = xy
+    W = max(_line_w(l, f, size, trk) for l in text.split("\n"))
+    asc, desc = f.getmetrics()
+    for line in text.split("\n"):
+        x = x0 + (W - _line_w(line, f, size, trk)) / 2
+        for c in line:
+            d.text((x, y), c, font=f, fill=255)
+            x += f.getlength(c) + trk * size
+        y += asc + desc + size // 4
 
 
 def _stylize(A, ext=3):
@@ -69,10 +134,10 @@ def _stylize(A, ext=3):
     gx = cv2.Sobel(Ab, cv2.CV_32F, 1, 0, ksize=3)
     gy = cv2.Sobel(Ab, cv2.CV_32F, 0, 1, ksize=3)
     light = np.clip((gx * 0.6 + gy * 0.8) * 1.6, -1, 1)
-    face = np.clip(grad + light[..., None] * 70, 0, 255)
+    face = np.clip(grad + light[..., None] * (70 if ext else 32), 0, 255)
     out = np.zeros((h, w, 4), np.float32)
     out[..., :3] = (95, 85, 75)
-    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 7, 0), 8, 1), (0, 0), 5) * 0.30
+    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 7 if ext else 3, 0), 8 if ext else 3, 1), (0, 0), 5 if ext else 3) * (0.30 if ext else 0.35)
 
     def over(rgb, a):
         a = a[..., None]
@@ -120,10 +185,37 @@ def _ink(A, color, ext=None):
     return out
 
 
-def _style(A, style, ext=3, fine=False):
-    """style: None/"gold" for the gold bevel, or an (r, g, b) ink colour. fine: thin script, shallow edges."""
+def _flat(A, color, halo=None):
+    """Crisp printed lettering (capitals, parents' names, addresses): one solid colour and a faint soft shadow,
+    no raised edges, so even small lines stay sharp and clear. halo: (r, g, b) of a soft glow around the
+    letters, only where the background is too busy or too close in tone (set by the quality pass)."""
+    h, w = A.shape
+    out = np.zeros((h, w, 4), np.float32)
+    out[..., :3] = (40, 28, 20) if sum(color) < 380 else (10, 8, 20)
+    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 3, 0), 2, 1), (0, 0), 2.5) * (0.22 if sum(color) < 380 else 0.45)
+    if halo is not None:  # a soft, feathered panel behind the line (not a glow traced around each letter)
+        ys, xs = np.nonzero(A > 0.05)
+        panel = np.zeros_like(A)
+        if len(ys):
+            y0, y1, x0, x1 = max(0, ys.min() - 10), min(h, ys.max() + 12), max(0, xs.min() - 18), min(w, xs.max() + 18)
+            panel[y0:y1, x0:x1] = 1
+        out[..., :3] = halo
+        out[..., 3] = cv2.GaussianBlur(panel, (0, 0), 12) * 0.55
+    a = A[..., None]
+    oa = out[..., 3:4]
+    na = a + oa * (1 - a)
+    out[..., :3] = (np.array(color, np.float32) * a + out[..., :3] * oa * (1 - a)) / np.maximum(na, 1e-6)
+    out[..., 3:4] = na
+    return out
+
+
+def _style(A, style, ext=3, fine=False, flat=False, halo=None):
+    """style: None/"gold" for the gold bevel, or an (r, g, b) ink colour. fine: thin script, shallow edges.
+    flat: crisp printed capitals and serif lines in an ink colour."""
     if style is None or style == "gold":
-        return _stylize(A, 1 if fine else ext)
+        return _stylize(A, 0 if flat else (1 if fine else ext))
+    if flat:
+        return _flat(A, style, halo)
     return _ink(A, style, 1 if fine else None)
 
 
@@ -169,38 +261,57 @@ def _is_script(font_path):
     return any(k in Path(str(font_path)).name for k in SCRIPT_FONTS)
 
 
-def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=False):
-    fine = _is_script(font_path)  # script lettering: no outline, shallow edges, so the names stay readable
-    if fine:
-        bold = False
+URDU_ONLY = re.compile("[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06C3\u06CC\u06D2\u06D3]")  # ٹ ڈ ڑ ں ھ ہ ۃ ی ے ۓ
+GOLD_FLAT = (214, 172, 92)  # flat gold used when a gold line needs a glow behind it
+_cmaps = {}
+
+
+def _missing_glyphs(font_path, text):
+    """Letters in text that the font has no shape for (they would show as empty boxes)."""
+    key = str(font_path)
+    if key not in _cmaps:
+        try:
+            from fontTools.ttLib import TTFont
+            _cmaps[key] = set(TTFont(key, lazy=True).getBestCmap() or {})
+        except Exception:
+            _cmaps[key] = None
+    cm = _cmaps[key]
+    if not cm:
+        return []
+    return [c for c in set(text) if not c.isspace() and ord(c) not in cm and ord(c) > 31]
+
+
+ARABIC = re.compile("[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
+
+
+def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=False, halo=None):
+    """Drawn in the design's font at a light-to-medium weight: no outline, no raised edges, capitals spaced."""
+    if ARABIC.search(text):  # Urdu in Noto Nastaliq Urdu, Arabic in Amiri; joined and right to left
+        font_path = FONTS / ("NotoNastaliqUrdu-VF.ttf" if URDU_ONLY.search(text) or not (FONTS / "Amiri-Regular.ttf").exists()
+                             else "Amiri-Regular.ttf")
+    elif _missing_glyphs(font_path, text):  # a letter this font doesn't have: a font that has it, never a box
+        font_path = next((FONTS / n for n in ("EBGaramond-VF.ttf", "CormorantGaramond-VF.ttf", "Lora-VF.ttf")
+                          if not _missing_glyphs(FONTS / n, text)), font_path)
+    fine = _is_script(font_path)
     want = size
-    _d = ImageDraw.Draw(Image.new("L", (1, 1)))
     sp = _font(font_path, size).getlength(" ")
     if " " in text and sp < size * 0.2:  # script fonts with a tiny space: "MohammedAyaan" -> "Mohammed Ayaan"
         text = text.replace(" ", " " * min(4, int(-(-size * 0.26 // max(sp, 1)))))
-    while True:
-        f = _font(font_path, size)
-        sw = max(1, round(size / 30)) if bold else 0  # bold: a thin outline in the same colour
-        bb = (_d.multiline_textbbox((0, 0), text, font=f, stroke_width=sw, align="center", spacing=size // 4)
-              if "\n" in text else f.getbbox(text, stroke_width=sw))
-        if not max_w or bb[2] - bb[0] <= max_w or size <= 12:
-            break
-        size -= 2
+    trk = _tracking(font_path, text)
+
+    def fit_size(t, sz):
+        while True:
+            fnt = _font(font_path, sz)
+            box = _tbox(t, fnt, sz, trk)
+            if not max_w or box[2] - box[0] <= max_w or sz <= 12:
+                return sz, fnt, box
+            sz -= 2
+
+    size, f, bb = fit_size(text, size)
     words = text.split()
     if wrap and size < want * 0.8 and len(words) > 1:
         # a long hall name or family list goes on two lines (three if two are still too wide) rather than
         # being shrunk small
-        def fit(t):
-            sz = want
-            while True:
-                fnt = _font(font_path, sz)
-                stw = max(1, round(sz / 30)) if bold else 0
-                box = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox((0, 0), t, font=fnt, stroke_width=stw,
-                                                                                 align="center", spacing=sz // 4)
-                if box[2] - box[0] <= max_w or sz <= 12:
-                    return t, sz, fnt, stw, box
-                sz -= 2
-
         def split(n):
             best = None
             for cuts in itertools.combinations(range(1, len(words)), n - 1):
@@ -210,17 +321,25 @@ def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=Fa
                     best = (score, "\n".join(parts))
             return best[1]
 
-        text, size, f, sw, bb = fit(split(2))
+        t2 = split(2)
+        s2, f2, b2 = fit_size(t2, want)
+        text, size, f, bb = t2, s2, f2, b2
         if size < want * 0.8 and len(words) > 2:
-            t3 = fit(split(3))
-            if t3[1] > size:
-                text, size, f, sw, bb = t3
+            t3 = split(3)
+            s3, f3, b3 = fit_size(t3, want)
+            if s3 > size:
+                text, size, f, bb = t3, s3, f3, b3
     bb = [int(round(v)) for v in bb]
     pad = 40
     im = Image.new("L", (max(1, bb[2] - bb[0]) + 2 * pad, max(1, bb[3] - bb[1]) + 2 * pad), 0)
-    ImageDraw.Draw(im).multiline_text((pad - bb[0], pad - bb[1]), text, font=f, fill=255, stroke_width=sw,
-                                      stroke_fill=255, align="center", spacing=size // 4)
-    return _save_rgba(_style(np.asarray(im, np.float32) / 255, style, fine=fine), path)
+    if trk:
+        _draw_tracked(im, (pad - bb[0], pad - bb[1]), text, f, size, trk)
+    else:
+        ImageDraw.Draw(im).multiline_text((pad - bb[0], pad - bb[1]), text, font=f, fill=255, align="center",
+                                          spacing=size // 4)
+    if halo is not None and (style is None or style == "gold"):
+        style = GOLD_FLAT
+    return _save_rgba(_style(np.asarray(im, np.float32) / 255, style, fine=fine, flat=True, halo=halo), path)
 
 
 def scroll_divider_png(width, path, style=None):
@@ -481,18 +600,42 @@ def _add_parents_lines(scene, fmt):
 
 # Lettering: each design gets one of these sets (by its style number), so invitations don't all look alike.
 # (script for names, caps for labels, serif for dates and details); all SIL Open Font License, in fonts/.
-FONT_SETS = [
-    {"script": "GreatVibes-Regular.ttf", "caps": "Cinzel-VF.ttf", "serif": "Playfair-VF.ttf"},
-    {"script": "Parisienne-Regular.ttf", "caps": "CinzelDecorative-Bold.ttf", "serif": "CormorantGaramond-VF.ttf"},
-    {"script": "AlexBrush-Regular.ttf", "caps": "MarcellusSC-Regular.ttf", "serif": "Lora-VF.ttf"},
-    {"script": "PinyonScript-Regular.ttf", "caps": "Cinzel-VF.ttf", "serif": "CormorantGaramond-VF.ttf"},
-    {"script": "Allura-Regular.ttf", "caps": "MarcellusSC-Regular.ttf", "serif": "YesevaOne-Regular.ttf"},
-    {"script": "RougeScript-Regular.ttf", "caps": "CinzelDecorative-Bold.ttf", "serif": "Playfair-VF.ttf"},
-]
+# The typography systems. names: the couple's names; title: headings such as "Nikah Ceremony" or "Save the
+# Dates"; caps: labels and lines in capitals; serif: invitation lines, dates, venues and addresses.
+ROYAL_LUXURY = {"script": "PinyonScript-Regular.ttf", "title": "CormorantGaramond-VF.ttf",
+                "caps": "CormorantGaramond-VF.ttf", "serif": "EBGaramond-VF.ttf"}
+MODERN_ELEGANCE = {"script": "Playfair-VF.ttf", "title": "Playfair-VF.ttf",
+                   "caps": "MontserratLight-VF.ttf", "serif": "Montserrat-VF.ttf"}
+ROYAL_TRADITIONAL = {"script": "Cinzel-VF.ttf", "title": "Cinzel-VF.ttf", "caps": "Cinzel-VF.ttf",
+                     "serif": "EBGaramond-VF.ttf"}
+# Cormorant Garamond titles with EB Garamond details is the default: most designs get it
+# Hyderabad / Nizami direction: Cormorant Garamond titles with EB Garamond details for most designs, Cinzel for
+# some; modern elegance only when the customer picks it (index 6, outside the six the designs take turns with)
+FONT_SETS = [ROYAL_LUXURY, ROYAL_LUXURY, ROYAL_TRADITIONAL, ROYAL_LUXURY, ROYAL_LUXURY, ROYAL_TRADITIONAL,
+             MODERN_ELEGANCE]
+DESIGN_SETS = 6
+CUSTOMER_FONT_SETS = [0, 6, 2]  # the customer's three choices in the app: royal luxury, modern, royal traditional
 # the same point size looks bigger or smaller in different fonts; this evens them out
-FONT_SCALE = {"Oswald-VF.ttf": 0.95, "Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "Allura-Regular.ttf": 1.12,
-              "CormorantGaramond-VF.ttf": 1.12, "Lora-VF.ttf": 0.95, "YesevaOne-Regular.ttf": 0.9,
-              "MarcellusSC-Regular.ttf": 1.04}
+FONT_SCALE = {"Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "Allura-Regular.ttf": 1.12,
+              "CormorantGaramond-VF.ttf": 1.12, "EBGaramond-VF.ttf": 1.05, "Lora-VF.ttf": 0.95,
+              "Montserrat-VF.ttf": 0.88, "MontserratLight-VF.ttf": 0.9, "MarcellusSC-Regular.ttf": 1.04}
+# slots in the "script" font that carry people's names keep the names font; others (headings) use the title font
+NAME_KEYS = ("{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}", "{compliments}", "{name}",
+             "{baby_name}", "{child_name}", "{groom_nickname}")
+
+
+def slot_font(fonts, s):
+    """The font file for a text slot (see NAME_KEYS) and the scale a script-sized slot needs in a roman font."""
+    role = s.get("font", "serif")
+    if role == "script" and not any(k in s.get("text", "") for k in NAME_KEYS):
+        role = "title"
+    fp = fonts.get(role) or fonts["script"]
+    k = 1.0
+    if s.get("font") == "script" and not _is_script(fp):
+        k = 0.72 if "Cinzel" in fp.name else 0.82 if "Cormorant" in fp.name else 0.8  # set for script letters
+    return fp, k
+
+
 _codes_cache = {}
 
 
@@ -510,9 +653,9 @@ def font_set(name, tpl):
             except Exception:
                 pass
         code = _codes_cache.get(name, "")
-        k = (int(code[3:]) - 1) % len(FONT_SETS) if code[3:].isdigit() else 0
+        k = (int(code[3:]) - 1) % DESIGN_SETS if code[3:].isdigit() else 0
     fs = dict(tpl["fonts"])
-    fs.update(FONT_SETS[k % len(FONT_SETS)])
+    fs.update(FONT_SETS[k] if 0 <= k < len(FONT_SETS) else FONT_SETS[k % DESIGN_SETS])
     return {key: FONTS / v for key, v in fs.items()}
 
 
@@ -529,8 +672,8 @@ def apply_text_style(tpl, style):
     import copy
     t = copy.deepcopy(tpl)
     f = style.get("font")
-    if isinstance(f, int) and not isinstance(f, bool) and 0 <= f < len(FONT_SETS):
-        t["font_set"] = f
+    if isinstance(f, int) and not isinstance(f, bool) and 0 <= f < len(CUSTOMER_FONT_SETS):
+        t["font_set"] = CUSTOMER_FONT_SETS[f]
     k = TEXT_SIZES.get(style.get("size"), 1.0)
     if k != 1.0:
         for sc in t.get("scenes", []):
@@ -695,7 +838,7 @@ def _place_in_calm(bg_path, start, pngs, dy, work, idx, fonts, mw, style_of, hol
         span = (r - l) * 4 - 24
         if w - 2 * pad > span >= 0.75 * (w - 2 * pad):
             size = s.get("_big") or s.get("_size") or s["size"]
-            nw, nh = text_png(s["_text"], fonts[s["font"]], size, min(span, mw(s) or span), p, style_of(s),
+            nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, min(span, mw(s) or span), p, style_of(s),
                               bold=bool(s.get("_big")), wrap=bool(s.get("_two")))
             pngs[k] = (p, nw, nh, s)
     return dy
@@ -965,14 +1108,18 @@ def _blend_sizes(scene, b):
 def _crowded(pngs, dy):
     """True when a card's words overlap each other, a picture on the card, or the edge of the screen."""
     words, pics = [], []
-    for _, w, h, s in pngs:
+    for p, w, h, s in pngs:
         if s.get("type") == "image" and not s.get("wash"):
             pics.append((s["x"] - w * 0.4, s["y"] - h * 0.45, s["x"] + w * 0.4, s["y"] + h * 0.5))
         elif s.get("type") == "divider":
             continue
         elif "_text" in s or s.get("type") == "art":
-            pad = 40 if "_text" in s else 8
             cy = s["y"] + dy
+            ink = _ink_box(p) if "_text" in s else None
+            if ink:  # the letters themselves, not the soft panel or shadow around them
+                words.append((s["x"] - w / 2 + ink[0], cy - h / 2 + ink[1], s["x"] - w / 2 + ink[2], cy - h / 2 + ink[3]))
+                continue
+            pad = 40 if "_text" in s else 8
             words.append((s["x"] - w / 2 + pad, cy - h / 2 + pad, s["x"] + w / 2 - pad, cy + h / 2 - pad))
     for k, a in enumerate(words):
         if a[1] < 10 or a[3] > 1910:
@@ -987,14 +1134,18 @@ def _crowded(pngs, dy):
     return False
 
 
-def _unstack(pngs, dy, gap=8):
+def _unstack(pngs, dy, gap=8, keep_top=False):
     """Moves a card's lines apart just enough that none touches the next, keeping the block's middle where it was."""
     rows = []
-    for i, (_, w, h, s) in enumerate(pngs):
+    for i, (p, w, h, s) in enumerate(pngs):
         if s.get("type") in ("image", "clip") or s.get("wash"):
             continue
-        pad = 40 if "_text" in s else 8
         cy = s["y"] + dy
+        ink = _ink_box(p) if "_text" in s else None
+        if ink:  # where the letters really are, loops and tails included
+            rows.append([s["y"], cy - h / 2 + ink[1], cy - h / 2 + ink[3], i])
+            continue
+        pad = 40 if "_text" in s else 8
         rows.append([s["y"], cy - h / 2 + pad, cy + h / 2 - pad, i])
     if len(rows) < 2:
         return pngs
@@ -1006,12 +1157,350 @@ def _unstack(pngs, dy, gap=8):
             push = prev_bottom + gap - top
         moved[i] = push
         prev_bottom = bottom + push
-    back = (max(moved.values()) + min(moved.values())) / 2  # keep the block centred
+    back = 0 if keep_top else (max(moved.values()) + min(moved.values())) / 2  # keep the block centred
     out = list(pngs)
     for i, m in moved.items():
         p, w, h, s = out[i]
         out[i] = (p, w, h, {**s, "y": s["y"] + m - back})
     return out
+
+
+# ---------------------------------------------------------------------------- quality: check and correct
+SAFE = (54, 96, 1026, 1824)  # x0, y0, x1, y1: the part of a 9:16 phone screen no app bar or caption covers
+
+
+def _rel_lum(rgb):
+    def ch(v):
+        v = v / 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = rgb
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def _ratio(a, b):
+    la, lb = sorted((_rel_lum(a), _rel_lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _frame_at(bg_path, t, work, tag):
+    shot = work / f"qa_{tag}.png"
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, t):.3f}", "-i", str(bg_path), "-frames:v", "1",
+         "-vf", "scale=1080:1920", str(shot)])
+    return np.asarray(Image.open(shot).convert("RGB"), np.float32)
+
+
+def _better_colour(c, bg, need):
+    """The theme colour made darker (on light backgrounds) or lighter toward ivory and champagne (on dark ones)
+    until it reads; None if even the furthest step doesn't."""
+    c = np.array(c, np.float32)
+    light_bg = _rel_lum(bg) > 0.3
+    ivory = np.array([250, 242, 226], np.float32)
+    for t in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9):
+        cand = c * (1 - t) if light_bg else c + (ivory - c) * t
+        cand = tuple(int(v) for v in np.clip(cand, 0, 255))
+        if _ratio(cand, bg) >= need:
+            return cand
+    return None
+
+
+def _ink_box(path):
+    """(left, top, right, bottom) of the visible letters inside a text picture, from its alpha; the
+    picture itself carries a clear margin (for the glow), so its size is not where the letters are."""
+    try:
+        st = os.stat(path)
+        key = (str(path), st.st_mtime_ns)
+        if key not in _ink_box.cache:
+            a = np.asarray(Image.open(path).getchannel("A"))
+            ys, xs = np.nonzero(a > 160)  # the letters (a soft panel or shadow stays fainter than this)
+            _ink_box.cache[key] = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())) if len(xs) else None
+        return _ink_box.cache[key]
+    except Exception:
+        return None
+
+
+_ink_box.cache = {}
+
+
+def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, work, idx):
+    """Looks at the card as it will really be drawn (its words over two frames of its own background) and:
+    keeps every line inside the phone's safe area, gives any line that doesn't stand out from what is behind
+    it a colour that does (in the same family: darker or lighter) and, on a busy background, a soft glow;
+    then scores the card out of 100 (typography 20, placement 20, background 20, readability 15, animation 15,
+    consistency 10). Critical failures (lines on top of each other, words cut off, unreadable contrast,
+    letters the font can't show) are listed so they can't pass unnoticed."""
+    fps = Fraction(tpl["fps"])
+    bg_path = tdir / (scene.get("background_override") or tpl["background"])
+    issues, critical = [], []
+    score = {"typography": 20, "placement": 20, "background": 20, "readability": 15, "animation": 15,
+             "consistency": 10}
+
+    def boxes(ps, d):
+        for k, (p, w, h, s) in enumerate(ps):
+            if s.get("type") in ("image", "clip") or s.get("wash") or s.get("pop"):
+                continue
+            cy = s["y"] + d
+            ink = _ink_box(p) if "_text" in s else None
+            if ink:  # where the letters really are
+                yield k, (s["x"] - w / 2 + ink[0], cy - h / 2 + ink[1], s["x"] - w / 2 + ink[2], cy - h / 2 + ink[3]), s
+                continue
+            pad = 40 if "_text" in s else 8
+            yield k, (s["x"] - w / 2 + pad, cy - h / 2 + pad, s["x"] + w / 2 - pad, cy + h / 2 - pad), s
+
+    # 1. safe area: the block of words moves inside it when it can
+    bx = [b for _, b, _ in boxes(pngs, dy)]
+    if bx:
+        top, bot = min(b[1] for b in bx), max(b[3] for b in bx)
+        move = 0
+        if top < SAFE[1] and bot + (SAFE[1] - top) <= SAFE[3]:
+            move = SAFE[1] - top
+        elif bot > SAFE[3] and top - (bot - SAFE[3]) >= SAFE[1]:
+            move = SAFE[3] - bot
+        if move:
+            dy += move
+            issues.append(f"moved {int(move):+d}px into the safe area")
+    # lines that touch: opened up just enough, in their own order (the block stays centred)
+    def touching(ps, d, gap, rel=0.0):
+        """Two lines closer than gap px, or than rel x the smaller line's height (cramped, not just overlapping)."""
+        bb = sorted(((b, s) for _, b, s in boxes(ps, d) if "_text" in s), key=lambda t: t[1]["y"])
+        for (a, sa), (c, sc_) in zip(bb, bb[1:]):
+            ha = (a[3] - a[1]) / (sa["_text"].count("\n") + 1)
+            hc = (c[3] - c[1]) / (sc_["_text"].count("\n") + 1)
+            if min(a[2], c[2]) - max(a[0], c[0]) > 10 and c[1] - a[3] < max(gap, rel * min(ha, hc)):
+                return True
+        return False
+    if touching(pngs, dy, 6, 0.32) and not scene.get("fit_box"):  # a fitted space (a plaque) is set out already
+        hs = [(b[3] - b[1]) / (s["_text"].count("\n") + 1) for _, b, s in boxes(pngs, dy) if "_text" in s]
+        pngs = _unstack(pngs, dy, gap=int(max(16, 0.38 * min(hs))),
+                        keep_top=not scene.get("auto_place", tpl.get("auto_place", True)))
+        issues.append("lines spaced apart")
+    # lines wider than the safe area are redrawn narrower
+    for k, b, s in list(boxes(pngs, dy)):
+        if "_text" in s and (b[0] < SAFE[0] or b[2] > SAFE[2]):
+            p, w, h, _ = pngs[k]
+            room = int(2 * min(s["x"] - SAFE[0], SAFE[2] - s["x"]))
+            size = s.get("_big") or s.get("_size") or s["size"]
+            nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, room, p, style_of(s), wrap=bool(s.get("_two")))
+            pngs[k] = (p, nw, nh, s)
+            issues.append(f"'{s['_text'][:18]}' narrowed to fit the screen")
+
+    # 2. contrast against the real background (two moments, the harder one counts)
+    frames = [_frame_at(bg_path, float(start) + 0.8, work, f"{idx}a"),
+              _frame_at(bg_path, float(start) + float(dur) * 0.7, work, f"{idx}b")]
+    for p, w, h, s in pngs:  # a wash (a darkened sky, a soft light) is part of what the words sit on
+        if s.get("wash"):
+            try:
+                wa = np.asarray(Image.open(p).convert("RGBA"), np.float32)
+                x0, y0 = int(round(s["x"] - w / 2)), int(round(s["y"] - h / 2))
+                ys, xs = slice(max(0, y0), min(1920, y0 + wa.shape[0])), slice(max(0, x0), min(1080, x0 + wa.shape[1]))
+                part = wa[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
+                al = part[..., 3:] / 255
+                frames = [f.copy() for f in frames]
+                for f in frames:
+                    f[ys, xs] = (f[ys, xs] * (1 - al) + part[..., :3] * al).astype(f.dtype)
+            except Exception as e:
+                log("wash not counted in the check:", e)
+    busy = [cv2.GaussianBlur(_edge_map(cv2.resize(f, (270, 480)).astype(np.uint8)), (0, 0), 2) for f in frames]
+    # lines whose ends run onto decoration at the sides (garlands, leaves, pillars) are drawn narrower, so they
+    # stay in the calm space the picture leaves for them; a line with too little calm room keeps its size and is
+    # helped by the contrast step below instead
+    narrowed = 0
+    for k, b, s in list(boxes(pngs, dy)):
+        if "_text" not in s:
+            continue
+        y0q, y1q = int(max(0, b[1]) // 4), int(min(1919, b[3]) // 4) + 1
+        prof = np.max([m[y0q:y1q].mean(0) for m in busy], 0)
+        prof = np.convolve(prof, np.ones(3) / 3, "same")
+        cx = int(min(269, max(0, s["x"] // 4)))
+        if prof[cx] > 0.35:
+            continue  # the middle itself is detailed (a starry sky): the contrast step looks after it
+        lft = rgt = cx
+        while lft > 0 and prof[lft - 1] < 0.35:
+            lft -= 1
+        while rgt < len(prof) - 1 and prof[rgt + 1] < 0.35:
+            rgt += 1
+        half = min(cx - lft, rgt - cx) * 4 - 20
+        if b[0] >= s["x"] - half and b[2] <= s["x"] + half:
+            continue
+        if 2 * half < 0.6 * (b[2] - b[0]):
+            continue  # far too little room: smaller letters would not help
+        p, w, h, _ = pngs[k]
+        size = s.get("_big") or s.get("_size") or s["size"]
+        two = bool(s.get("_two"))
+        if not two and len(s["_text"].split()) >= 3 and 2 * half < 0.7 * (b[2] - b[0]) and not scene.get("fit_box"):
+            two = True  # 'PEARL PALACE / FUNCTION HALL': two lines at its own size rather than one much smaller
+        nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, int(2 * half), p, style_of(s), wrap=two)
+        pngs[k] = (p, nw, nh, {**s, "_two": two})
+        narrowed += 1
+    if narrowed:
+        issues.append(f"{narrowed} line(s) kept clear of the side decoration")
+        pngs = _unstack(pngs, dy, gap=24) if scene.get("fit_box") else pngs
+
+    worst_ratio, fixed = 99.0, 0
+    for k, b, s in list(boxes(pngs, dy)):
+        if "_text" not in s:
+            continue
+        x0, y0, x1, y1 = (int(max(0, b[0])), int(max(0, b[1])), int(min(1080, b[2])), int(min(1920, b[3])))
+        if x1 - x0 < 4 or y1 - y0 < 4:
+            continue
+        st = style_of(s)
+        col = st if st else GOLD_FLAT
+        bgs = [tuple(np.median(f[y0:y1, x0:x1].reshape(-1, 3), 0)) for f in frames]
+        bg = min(bgs, key=lambda c: _ratio(col, c))
+        r = _ratio(col, bg)
+        busyness = max(float(m[y0 // 4:y1 // 4 + 1, x0 // 4:x1 // 4 + 1].mean()) for m in busy)
+        size = s.get("_big") or s.get("_size") or s["size"]
+        need = 3.0 if size >= 70 else 4.0
+        if r >= need and (busyness < 0.45 or (r >= need + 1.5 and size >= 70)):
+            worst_ratio = min(worst_ratio, r)
+            continue
+        new = _better_colour(col, bg, need) if r < need else col
+        light_bg = _rel_lum(bg) > 0.3
+        halo = None
+        if new is None or (busyness >= 0.45 and (_ratio(new, bg) < need + 1.5 or size < 70)):
+            # still hard to read: a soft glow of the opposite tone behind the letters
+            halo = (252, 246, 236) if light_bg else (24, 16, 12)
+            new = new or (_better_colour(col, bg, 2.2) or ((60, 30, 30) if light_bg else (250, 242, 226)))
+        p, w, h, _ = pngs[k]
+        nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, max(40, w - 78), p, new,
+                          wrap=bool(s.get("_two")), halo=halo)
+        pngs[k] = (p, nw, nh, {**s, "color": list(new)})
+        fixed += 1
+        bg_eff = (252, 246, 236) if (halo and light_bg) else (24, 16, 12) if halo else bg
+        worst_ratio = min(worst_ratio, _ratio(new, bg_eff) if halo else _ratio(new, bg))
+    if fixed:
+        issues.append(f"{fixed} line(s) recoloured for contrast")
+    if worst_ratio < 3.0:
+        score["background"] -= 10
+    elif worst_ratio < 4.5:
+        score["background"] -= 4
+    if worst_ratio < 2.0:
+        critical.append(f"contrast {worst_ratio:.1f}:1")
+
+    # 3. placement: overlaps, cut-off words, safe area
+    if _crowded(pngs, dy) or touching(pngs, dy, 2):
+        score["placement"] -= 12
+        critical.append("lines overlap each other or a picture")
+    for k, b, s in boxes(pngs, dy):
+        if b[0] < 0 or b[2] > 1080 or b[1] < 0 or b[3] > 1920:
+            critical.append(f"'{s.get('_text', s.get('type', ''))[:18]}' cut off at the edge")
+            score["placement"] -= 8
+        elif b[1] < SAFE[1] or b[3] > SAFE[3] or b[0] < SAFE[0] or b[2] > SAFE[2]:
+            score["placement"] -= 2
+            issues.append(f"'{s.get('_text', s.get('type', ''))[:18]}' outside the safe area")
+    fb = scene.get("fit_box")
+    if fb:
+        for k, b, s in boxes(pngs, dy):
+            if s["y"] >= fb[0] - 60 and (b[1] < fb[0] - 4 or b[3] > fb[1] + 4):
+                score["placement"] -= 10
+                critical.append(f"'{s.get('_text', '')[:18]}' outside its frame")
+    on_picture = getattr(_place_in_calm, "last_worst", 0.0) or 0.0
+    if on_picture == on_picture and on_picture > 0.6:
+        score["placement"] -= 4
+        issues.append("some words sit on detailed parts of the picture")
+
+    # 4. typography: missing letters, number of fonts, sizes in order (names biggest)
+    used, missing = set(), []
+    for k, b, s in boxes(pngs, dy):
+        if "_text" in s:
+            fp = slot_font(fonts, s)[0]
+            used.add(fp.name)
+            if not ARABIC.search(s["_text"]):
+                miss = _missing_glyphs(fp, s["_text"])
+                if miss and all(_missing_glyphs(FONTS / n, s["_text"]) for n in ("EBGaramond-VF.ttf",)):
+                    missing += miss
+    if missing:
+        score["typography"] -= 10
+        critical.append("letters no font can show: " + "".join(sorted(set(missing)))[:12])
+    if len(used) > 3:
+        score["consistency"] -= 4
+        issues.append(f"{len(used)} fonts on one card")
+
+    # 5. readability: no line smaller than a phone can show clearly
+    small = 0
+    for k, b, s in boxes(pngs, dy):
+        if "_text" in s:
+            lines = s["_text"].count("\n") + 1
+            if (b[3] - b[1]) / lines < 26:
+                small += 1
+    if small:
+        score["readability"] -= min(9, 3 * small)
+        issues.append(f"{small} line(s) small on a phone")
+
+    # 6. animation: every line on screen long enough to read
+    texts = [s for _, _, s in boxes(pngs, dy) if "_text" in s]
+    if texts:
+        last = max(float((s.get("in", 0) + s.get("dur", 22)) / fps) for s in texts)
+        fo = float(tpl.get("text_fade_out_frames", 14) / fps)
+        hold = float(dur) - fo - last
+        need = 2.5 if len(texts) >= 4 else 1.8
+        if hold < need:
+            score["animation"] -= 8 if hold < need / 2 else 4
+            issues.append(f"words fully shown for {hold:.1f}s")
+    total = sum(max(0, v) for v in score.values())
+    return pngs, dy, {"scene": scene.get("id"), "score": total, "parts": score, "issues": issues,
+                      "critical": critical}
+
+
+_SMALL_WORDS = {"of", "the", "and", "at", "in", "on", "to", "by", "for", "near", "opp", "opp."}
+
+
+def _title_case(text):
+    """'CHANDRAYANGUTTA FLYOVER, HASHAMABAD' -> 'Chandrayangutta Flyover, Hashamabad': quieter than capitals for the
+    small lines (addresses, the Hijri date); words with digits and short joining words stay as they read best."""
+    out = []
+    for i, w in enumerate(re.split(r"(\s+)", text)):
+        core = re.sub(r"[^A-Za-z]", "", w)
+        if not core or w.isspace():
+            out.append(w)
+        elif re.search(r"\d", w):
+            out.append(w.lower())  # 1ST -> 1st, 11TH -> 11th, 8:30 PM stays readable below
+        elif i and core.lower() in _SMALL_WORDS:
+            out.append(w.lower())
+        else:
+            out.append(w[:1].upper() + w[1:].lower())
+    return re.sub(r"\b(am|pm)\b", lambda m: m.group(1).upper(), "".join(out))
+
+
+def _split_long_date(scene, fmt):
+    """A long date ('FRIDAY, 11TH DECEMBER 2026 (1ST RAJJAB, 1448 HIJRI)' with 'AFTER ISHA, DINNER FOLLOWS') is not
+    crammed into one wrapped line: the date, the Hijri date (smaller, in the text font) and the time each get a
+    calm line of their own. Short dates are left as the design sets them."""
+    date, time_ = fmt["date"].strip(), fmt["time"].strip()
+    slots = scene.get("slots", [])
+    di = next((i for i, x in enumerate(slots) if x.get("text") == "{date}"), None)
+    if not date or di is None:
+        return scene
+    m = re.search(r"\(([^)]*)\)", date)
+    hijri = m.group(1).strip() if m and re.search(r"hijri|\b1[34]\d\d\b|rajab|rajjab|shaban|ramadan|shawwal|"
+                                                    r"muharram|safar|rabi|jumad|zil|dhul", m.group(1), re.I) else ""
+    greg = re.sub(r"\s*\([^)]*\)\s*", " ", date).strip(" ,") if hijri else date
+    if not hijri and len(date) + len(time_) <= 34:
+        return scene
+    d = slots[di]
+    size = d.get("size", 50)
+    fmt["_date_line"], fmt["_hijri_line"], fmt["_time_line"] = greg, _title_case(hijri) if hijri else "", time_
+    new = [{**d, "text": "{_date_line}", "size": int(size * 0.86)}]
+    step = int(size * 0.95)
+    y = d["y"]
+    if hijri:
+        y += step
+        new.append({**d, "text": "{_hijri_line}", "font": "serif", "size": int(size * 0.74), "y": y,
+                    "in": d.get("in", 0) + 4})
+    if time_:
+        y += step
+        new.append({**d, "text": "{_time_line}", "size": int(size * 0.7), "y": y, "in": d.get("in", 0) + 8})
+    grow = y - d["y"]
+    out = []
+    for i, x in enumerate(slots):
+        if i == di:
+            out += new
+        elif x.get("text") == "{time}":
+            continue  # on its own line now
+        elif x.get("y", 0) > d["y"] and x.get("type") not in ("image", "clip") and not x.get("wash"):
+            out.append({**x, "y": x["y"] + grow})
+        else:
+            out.append(x)
+    return {**scene, "slots": out}
 
 
 def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
@@ -1024,6 +1513,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     fonts = font_set(name or tpl.get("name") or tdir.name, tpl)
     fmt = defaultdict(str, fields)
     scene = _add_parents_lines(scene, fmt)
+    scene = _split_long_date(scene, fmt)
 
     # the "look": text colours, position and width; a scene (e.g. one event's background) can override it
     look = {k: tpl.get(k) for k in ("ink_colors", "ink_color", "max_text_width", "text_dy")}
@@ -1082,15 +1572,17 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 text = s["text"].format_map(fmt).strip()
                 if not text:
                     continue
+                if s.get("case") == "title":  # the small lines read quieter in title case than in capitals
+                    text = _title_case(text)
                 if s.get("lines", 1) > 1:  # a blessing: balanced lines, as many as it needs up to "lines"
                     text = _balanced_lines(text, s["lines"], s.get("chars_per_line", 30))
-                fp = fonts[s["font"]]
-                size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0))
+                fp, kf = slot_font(fonts, s)
+                size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0) * kf)
                 if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
                     _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
                     big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
                     # names of people stay on one line; a hall or a family list may go onto two lines
-                    two = s["font"] != "script" or len(text.split()) >= 3 or any(
+                    two = not scene.get("fit_box") and (s["font"] != "script" or len(text.split()) >= 3) or any(
                         k in s["text"] for k in ("{compliments}", "{invite_hosts}", "{groom_name}", "{bride_name}"))
                     w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
                     s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
@@ -1122,6 +1614,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         pngs, dy = layout(sc_try, dy0)
         bad = _crowded(pngs, dy)
         on_picture = _place_in_calm.last_worst if scene.get("auto_place", tpl.get("auto_place", True)) else 0.0
+        on_picture = 0.0 if on_picture != on_picture else float(on_picture)  # nothing measured (NaN)
         tries.append((bad, on_picture, blend, sc_try, pngs, dy))
         if not bad and on_picture <= 0.6:
             break
@@ -1130,7 +1623,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     clear = [t for t in tries if not t[0]]
     if clear:
         best = min(t[1] for t in clear)
-        bad, _, _, sc_try, pngs, dy = max((t for t in clear if t[1] <= max(0.6, best + 0.12)), key=lambda t: t[2])
+        ok = [t for t in clear if t[1] <= max(0.6, best + 0.12)] or clear
+        bad, _, _, sc_try, pngs, dy = max(ok, key=lambda t: t[2])
     else:
         bad, _, _, sc_try, pngs, dy = tries[-1]
         pngs = _unstack(pngs, dy)  # still touching at the design's own sizes: open the gaps a little
@@ -1140,22 +1634,69 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             return s.get("type") not in ("image", "clip") and not s.get("wash") and s.get("_y_set", s["y"]) >= box[0] - 60
 
         def extent(ps, d):
-            ys = [(s["y"] + d - h / 2 + (40 if "_text" in s else 8), s["y"] + d + h / 2 - (40 if "_text" in s else 8))
-                  for _, w, h, s in ps if inside(s)]
+            ys = []
+            for p, w, h, s in ps:
+                if inside(s):
+                    ink = _ink_box(p) if "_text" in s else None
+                    ys.append((s["y"] + d - h / 2 + ink[1], s["y"] + d - h / 2 + ink[3]) if ink else
+                              (s["y"] + d - h / 2 + 8, s["y"] + d + h / 2 - 8))
             return (min(a for a, _ in ys), max(b for _, b in ys)) if ys else (box[0], box[1])
+        pngs = _unstack(pngs, dy, gap=24)
         top, bot = extent(pngs, dy)
         k = 1.0
-        while bot - top > box[1] - box[0] and k > 0.62:  # too tall: everything a little smaller, then try again
-            k -= 0.08
-            sc_try = {**sc_try, "slots": [{**x, "size": int(x["size"] * 0.92)} if x.get("size") and x.get("type")
-                                          in (None, "text", "art") and x.get("y", 0) >= box[0] - 60 else x
+        def smallest(sc):  # the smallest letter size among the words in the space
+            return min([x["size"] for x in sc["slots"] if x.get("size") and x.get("type") in (None, "text")
+                        and x.get("y", 0) >= box[0] - 60] or [99])
+        # too tall: first close up the space between the lines, then make the letters a little smaller,
+        # step by step; never below what a phone shows clearly
+        def ok(x):  # the words and their divider move together, so the order never changes
+            return x.get("type") in (None, "text", "art", "divider") and x.get("y", 0) >= box[0] - 60
+        first = {i: x.get("size", 0) for i, x in enumerate(sc_try["slots"])}
+
+        def floor(x):  # titles and names may become much smaller; the details keep most of their size
+            i = next((i for i, y in enumerate(sc_try["slots"]) if y is x), None)
+            s0 = first.get(i, x.get("size", 0)) if i is not None else x.get("size", 0)
+            t = x.get("text", "")
+            big = x.get("font") == "script" or "{title}" in t or "_short}" in t or "{couple_joiner}" in t
+            if "{title}" in t:  # the function's name always leads: well above every detail line
+                return min(s0, max(34, int(s0 * 0.55), int(1.5 * detail_top)))
+            return min(s0, max(34, int(s0 * (0.55 if big else 0.85))))
+        detail_top = max([int(x.get("size", 0) * 0.85) for x in sc_try["slots"] if ok(x) and x.get("type") in (None, "text")
+                          and not any(k in x.get("text", "") for k in ("{title}", "_short}", "{couple_joiner}"))
+                          and x.get("font") != "script"] or [0])
+        ys0 = [x["y"] for x in sc_try["slots"] if ok(x)]
+        y_top = min(ys0) if ys0 else box[0]
+        steps = 0
+        while bot - top > box[1] - box[0] and steps < 14:
+            steps += 1
+            gap_k = 0.9 if steps <= 4 else 1.0           # spacing first (down to about two thirds)
+            size_k = 0.92 if steps > 2 else 1.0          # letters after the first two steps
+            if gap_k == 1.0 and not any(x.get("size", 0) > floor(x) + 2 for x in sc_try["slots"] if ok(x)):
+                break  # every line is already as small as a phone can show clearly
+            sc_try = {**sc_try, "slots": [{**x, "y": int(y_top + (x["y"] - y_top) * gap_k),
+                                           **({"size": max(int(x["size"] * size_k), floor(x))}
+                                              if x.get("size") else {})} if ok(x) else x
                                           for x in sc_try["slots"]]}
             pngs, dy = layout(sc_try, dy0)
+            pngs = _unstack(pngs, dy, gap=24)
             top, bot = extent(pngs, dy)
+        if bot - top > box[1] - box[0]:
+            # still too much to fit at a readable size: start at the top of the space and run on below it;
+            # the quality pass puts a soft panel behind any line that lands on the busy part of the picture
+            box = [box[0], min(SAFE[3] - 20, box[0] + (bot - top))]
+            sc_try = {**sc_try, "fit_box": box, "_fit_overflow": True}
         shift = (box[0] + box[1]) / 2 - (top + bot) / 2  # centred in the space
         pngs = [(p, w, h, {**s, "y": s["y"] + shift}) if inside(s) else (p, w, h, s) for p, w, h, s in pngs]
     scene = sc_try
     clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
+
+    # the quality pass: checks this card as it will look and corrects what it can (see quality_pass)
+    try:
+        pngs, dy, qa = quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, work, idx)
+    except Exception as e:
+        log("quality check skipped:", e)
+        qa = None
+    render_scene.last_qa = qa
 
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
            "-i", str(tdir / (scene.get("background_override") or tpl["background"]))]
@@ -1234,7 +1775,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             if eff(s) == "swoosh":  # glides in from the left and slows down as it lands
                 u = f"min(1,max(0,(t-{tin:.3f})/{d2:.3f}))"
                 side = -1 if (i // 2) % 2 == 0 else 1  # lines alternate: from the left, from the right
-                xs = f"'{x}+({side * 320})*pow(1-{u},3)'"
+                xs = f"'{x}+({side * 120})*pow(1-{u},3)'"
             ev = ":eval=frame" if xs != str(x) else ""
             fc.append(f"[{i + 1}:v]format=rgba,fade=t=in:st={tin:.3f}:d={d2 * 0.45:.3f}:alpha=1,"
                       f"fade=t=out:st={tin + d2 * 0.45:.3f}:d={d2 * 0.55:.3f}:alpha=1[u{i}]")
@@ -1283,6 +1824,8 @@ def event_scene(scene, title):
                                     [x for x in bg["slots"] if not x.get("wash")])
                 if "bg_from" in bg:
                     out["bg_from"] = bg["bg_from"]
+                if bg.get("fit_box"):  # the plain part of this function's picture, where its words must stay
+                    out["fit_box"] = bg["fit_box"]
                 return out
             return {**scene, "background_override": bg}
     return scene
@@ -1313,6 +1856,17 @@ def tidy_fields(fields):
     if re.search(r"guardian|blessing|patronage|auspices|under the", str(f.get("invite_label") or ""), re.I):
         f["invite_label"] = "INVITED BY"
     f["host_side"] = host_side(f)
+    # the hosts are the sending side's parents: when that side's father isn't named, take him from the hosts
+    who = f["host_side"]
+    hosts = str(f.get("invite_hosts") or "").strip()
+    if hosts and not str(f.get(f"{who}_father") or "").strip():
+        m = re.match(r"^\s*((?:MRS?\.?|MS\.?|DR\.?|ALHAJ|HAJI|JANAB)\s*(?:&|AND)\s*(?:MRS?\.?|DR\.?)\s*)(.+)$", hosts, re.I)
+        if m:
+            f[f"{who}_father"] = m.group(2).strip()
+            if not str(f.get(f"{who}_parents_label") or "").strip():
+                f[f"{who}_parents_label"] = m.group(1).strip().upper()
+    if not str(f.get(f"{who}_relation") or "").strip():
+        f[f"{who}_relation"] = "D/O" if who == "bride" else "S/O"
     return f
 
 
@@ -1623,11 +2177,17 @@ def render_job(job, out_path, preview_path=None):
     fields = save_the_date_from_events(fields, events)
 
     work = Path(tempfile.mkdtemp(prefix="invite_"))
+    qa_log = []
     try:
         clips = []
         for i, (sc, f, tr) in enumerate(build_scene_list(tpl, fields, events)):
             log(f"scene {i + 1}: {sc['id']}")
             p, d = render_scene(tpl, tdir, sc, f, work, i, name=tname)
+            qa = getattr(render_scene, "last_qa", None)
+            if qa:
+                qa_log.append(qa)
+                log(f"  quality {qa['score']}/100" + (f"; fixed: {', '.join(qa['issues'])}" if qa["issues"] else "")
+                    + (f"; NEEDS A LOOK: {', '.join(qa['critical'])}" if qa["critical"] else ""))
             clips.append((p, d, tr))
         if isinstance(job.get("shop_ad"), dict):  # the videographer's / shop's card at the end
             try:
@@ -1642,6 +2202,9 @@ def render_job(job, out_path, preview_path=None):
         music, align = choose_music(job, tpl, tdir, work)
         length = join_scenes(tpl, clips, music, out_path, align=align)
         log(f"done: {out_path} ({length:.1f}s)")
+        if qa_log:
+            job["quality"] = {"score": min(q["score"] for q in qa_log),
+                              "critical": [f"{q['scene']}: {c}" for q in qa_log for c in q["critical"]]}
         if preview_path:
             make_watermarked(out_path, preview_path, work)
         return out_path
@@ -2592,6 +3155,67 @@ def mode_api(interval):
                 f.unlink(missing_ok=True)
 
 
+
+def mode_qa(names, out_dir=None):
+    """Audits designs as customers will see them: every card drawn with the occasion's sample details (one card
+    per function), each scored by quality_pass; writes a picture of every card with its score and a report.
+        python worker.py qa mi_story_marble il_story_sagearch     (or: python worker.py qa --all)"""
+    out_dir = Path(out_dir or OUTPUT / "qa")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for name in names:
+        try:
+            tpl, tdir, _ = load_design(name)
+        except Exception as e:
+            log("qa: skipping", name, e)
+            continue
+        fields, events = sample_fields(tpl.get("category"))
+        if tpl.get("preview_events") and events:
+            events = order_events([dict(events[-1], title=t) for t in tpl["preview_events"][:4]])
+        merged = dict(load_categories().get(tpl.get("category", "marriage"), {}).get("defaults", {}))
+        merged.update(tpl.get("defaults", {}))
+        merged.update(fields)
+        merged = save_the_date_from_events(merged, events)
+        work = Path(tempfile.mkdtemp(prefix="qa_"))
+        shots, reports = [], []
+        try:
+            for i, (sc, f, _) in enumerate(build_scene_list(tpl, merged, events)):
+                clip, dur = render_scene(tpl, tdir, sc, f, work, i, name=name)
+                q = getattr(render_scene, "last_qa", None) or {"scene": sc.get("id"), "score": 0, "issues": [],
+                                                                 "critical": ["not checked"]}
+                q["title"] = f.get("title", "") if sc.get("repeat") == "events" else ""
+                reports.append(q)
+                shot = work / f"shot_{i:02d}.jpg"
+                run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * 0.86:.2f}", "-i", str(clip), "-frames:v", "1",
+                     "-vf", "scale=270:480", str(shot)])
+                shots.append(shot)
+        except Exception as e:
+            log("qa:", name, "failed:", e)
+            traceback.print_exc()
+        if shots:  # a contact sheet: every card with its score under it
+            W, H, cols = 270, 480, min(6, len(shots))
+            sheet = Image.new("RGB", (W * cols, (H + 34) * ((len(shots) + cols - 1) // cols)), (255, 255, 255))
+            d = ImageDraw.Draw(sheet)
+            for k, (sh, q) in enumerate(zip(shots, reports)):
+                x, y = (k % cols) * W, (k // cols) * (H + 34)
+                sheet.paste(Image.open(sh), (x, y))
+                tag = f"{q['scene']} {q.get('title', '')}"[:22] + f"  {q['score']}"
+                d.text((x + 6, y + H + 8), tag + ("  !" if q["critical"] else ""),
+                       fill=(180, 20, 20) if q["critical"] else (30, 30, 30))
+            sheet.save(out_dir / f"{name}.jpg", quality=88)
+        shutil.rmtree(work, ignore_errors=True)
+        low = min((q["score"] for q in reports), default=0)
+        crit = [f"{q['scene']}{(' ' + q['title']) if q.get('title') else ''}: {c}" for q in reports for c in q["critical"]]
+        rows.append({"design": name, "lowest": low, "average": round(sum(q["score"] for q in reports) / max(1, len(reports))),
+                     "critical": crit, "cards": reports})
+        log(f"qa {name}: lowest {low}/100" + (f", NEEDS A LOOK: {'; '.join(crit)}" if crit else ""))
+    (out_dir / "report.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
+    lines = ["| Design | Lowest | Average | Needs a look |", "|---|---|---|---|"]
+    lines += [f"| {r['design']} | {r['lowest']} | {r['average']} | {'; '.join(r['critical']) or '-'} |" for r in rows]
+    (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return rows
+
+
 # --------------------------------------------------------------------------- modes
 def mode_run(path):
     job = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -2691,10 +3315,17 @@ def main():
     b = sub.add_parser("watch-folder"); b.add_argument("folder"); b.add_argument("--interval", type=int, default=5)
     c = sub.add_parser("watch-cloudinary"); c.add_argument("--interval", type=int, default=10)
     sub.add_parser("previews", help="make preview.jpg for every template (local only)")
+    qq = sub.add_parser("qa", help="audit designs: every card scored, contact sheets + report in output/qa")
+    qq.add_argument("designs", nargs="*")
+    qq.add_argument("--all", action="store_true")
     sub.add_parser("publish-templates", help="upload previews + catalog.json so the app lists the designs")
     args = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found. Install it and make sure it is on PATH (see README).")
+    if args.mode == "qa":
+        names = [n for n, _ in list_templates() if not n.startswith("mx_")] if args.all else args.designs
+        mode_qa(names)
+        return
     if args.mode == "run":
         mode_run(args.job)
     elif args.mode == "previews":

@@ -10,10 +10,8 @@ const SAMPLES = [
   require('../assets/lettering/font_0.png'),
   require('../assets/lettering/font_1.png'),
   require('../assets/lettering/font_2.png'),
-  require('../assets/lettering/font_3.png'),
-  require('../assets/lettering/font_4.png'),
-  require('../assets/lettering/font_5.png'),
 ];
+const STYLE_NAMES = ['Royal luxury', 'Modern elegance', 'Royal traditional'];
 
 function Tile(props: { on: boolean; label: string; onPress: () => void; children: React.ReactNode }) {
   return (
@@ -60,7 +58,7 @@ export function LetteringPicker(props: { value: TextStyle; onChange: (v: TextSty
           </View>
         </Tile>
         {SAMPLES.map((src, i) => (
-          <Tile key={i} on={v.font === i} label={`Font style ${i + 1}`} onPress={() => set({ font: i })}>
+          <Tile key={i} on={v.font === i} label={STYLE_NAMES[i]} onPress={() => set({ font: i })}>
             <Image source={src} style={{ width: '100%', aspectRatio: 480 / 170 }} resizeMode="cover" />
           </Tile>
         ))}

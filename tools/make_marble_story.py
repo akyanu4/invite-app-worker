@@ -13,7 +13,7 @@ base = json.loads((ROOT / 'ivory_jharokha' / 'template.json').read_text(encoding
 
 INK = {'script': [120, 32, 70], 'caps': [96, 74, 36], 'serif': [70, 56, 40], 'art': [150, 112, 48]}
 EMERALD = {'script': [22, 92, 70], 'caps': [96, 74, 36], 'serif': [52, 64, 52], 'art': [24, 108, 80]}
-DEEP = {'script': [104, 18, 50], 'caps': [70, 40, 22], 'serif': [62, 38, 26], 'art': [120, 84, 30]}  # on pink/cream pictures
+DEEP = {'script': [104, 18, 50], 'caps': [112, 76, 32], 'serif': [74, 50, 34], 'art': [120, 84, 30]}  # on pink/cream pictures: maroon names, antique gold-brown capitals, soft ink details
 NIGHT = {'script': [252, 230, 178], 'caps': [255, 248, 232], 'serif': [250, 242, 224], 'art': [240, 206, 128]}  # light ivory on the night sky
 
 
@@ -28,9 +28,9 @@ per = {'bismillah': card('mi_panel_close', 0, 560, EMERALD, 0), 'invite': card('
        'couple': card('mi_gazebo', 0, 520, INK, 0), 'groom': card('mi_rose_frame', 0, 600, INK, 150),
        'bride': card('mi_rose_frame', 0, 600, INK, 300), 'save': card('mi_rose_frame', 0, 600, INK, 450),
        'closing': card('mi_gazebo', 0, 520, INK, 200)}
-ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 820, DEEP),
+ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 720, DEEP),
       r'mehndi|mehendi|henna': card('mi_nikah', -560, 820, DEEP, 200),
-      r'sangeet|sangit|dholki|dholak|geet': card('mi_haldi', -560, 820, DEEP, 200),
+      r'sangeet|sangit|dholki|dholak|geet': card('mi_haldi', -560, 720, DEEP, 200),
       r'nikah|nikkah|nikha|nikaah': card('mi_nikah', -560, 820, DEEP),
       r'baraat|barat|shaadi|shadi|wedding': card('mi_walima_night', -620, 820, NIGHT, 200),
       r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('mi_walima_night', -620, 820, NIGHT, 300),
@@ -63,12 +63,17 @@ for sc in story['scenes']:
         if 'bg_from' in c:
             sc['bg_from'] = c['bg_from']
     if sc['id'] == 'invite':  # below the gold scroll the doves land on
-        pos = {'{invite_label}': 880, 'divider': 930, '{invite_hosts}': 960, '{invite_line1}': 1120,
-               '{invite_line2}': 1205}
+        pos = {'{invite_label}': (880, None), 'divider': (930, None), '{invite_hosts}': (990, 72),
+               '{invite_line1}': (1140, 36), '{invite_line2}': (1215, 36)}
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text', '')
             if k in pos:
-                x['y'] = pos[k]
+                x['y'], z = pos[k]
+                if z:
+                    x['size'] = z
+                if k == '{invite_hosts}':
+                    x['max_width'] = 760
+        sc['look'] = {**sc['look'], 'max_text_width': 680}
         sc['auto_place'] = False
     if sc['id'] in ('groom', 'bride'):  # below the gold scroll the doves land on, a little smaller to fit the frame
         w = sc['id']
@@ -100,7 +105,7 @@ for sc in story['scenes']:
                 if k in ('{groom_short}', '{bride_short}'):
                     x['max_width'] = 760
         sc['auto_place'] = False
-        sc['fit_box'] = [1300, 1790]  # the plaque: long names, 'Daughter of' and the parents' line are fitted to it
+        sc['fit_box'] = [1350, 1695]  # the plaque: long names, 'Daughter of' and the parents' line are fitted to it
     if sc['id'] == 'closing':  # the blessing on the water, the families on the gazebo's (wide) plaque
         pos = {'calligraphy/barakallah.png': (1215, 110), '{closing_line}': (1390, 44), 'divider': (1446, None),
                '{compliments_label}': (1492, 32), '{compliments}': (1610, 100)}
@@ -124,9 +129,13 @@ for sc in story['scenes']:
                 x['y'], z = lay[k]
                 if z:
                     x['size'] = z
+            if k in ('{address1}', '{address2}'):  # the small lines: the text serif, in title case, not capitals
+                x.update(font='serif', case='title', size=33)
         sc['auto_place'] = False
         for v in ev.values():
             v['look']['text_dy'] = 0
+            # the plain top of each function's picture: the words are fitted into it, never onto the flowers
+            v['fit_box'] = [110, 600] if 'mi_walima_night' in v['background'] else [130, 560]
     if sc['id'] == 'closing':
         scenes.append(copy.deepcopy(DUA))
     scenes.append(sc)
