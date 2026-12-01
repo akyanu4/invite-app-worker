@@ -938,24 +938,33 @@ CLIP_CARD_CX = 239
 NAMES_FROM, NAMES_TO = 78, 108  # clip frames over which the names are written
 
 
+CAPS_FONT = [None]
+
+
 def _names_art(names, script_font):
     """The couple's names in raised gold foil, laid out for a card 1000 px wide: groom, "&", bride.
     Returns (rgb, alpha, shadow, line spans) where each span is the alpha's x range and rows of one line."""
     lines = [(n, 190) for n in names[:1]] + ([("&", 110), (names[1], 190)] if len(names) > 1 else [])
-    if len(names) > 2:  # "Daughter of" and, smaller under it, her father's name (two lines when long)
+    fonts = {}
+    if len(names) > 2:  # "Daughter of" and under it, in brackets in plain capitals, her father's name
         w = names[2].split()
-        if len(names[2]) > 16 and len(w) > 1:
+        caps = CAPS_FONT[0] or script_font
+        if len(names[2]) > 18 and len(w) > 1:
             cut = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
-            lines += [(" ".join(w[:cut]), 150), (" ".join(w[cut:]), 150)]
+            parts = ["(" + " ".join(w[:cut]), " ".join(w[cut:]) + ")"]
         else:
-            lines.append((names[2], 150))
+            parts = ["(" + names[2] + ")"]
+        for t in parts:
+            fonts[len(lines)] = caps
+            lines.append((t.upper(), 84))
     Wd = 1000
     masks = []
-    for text, size in lines:
+    for k, (text, size) in enumerate(lines):
+        font = fonts.get(k, script_font)
         sz = size
-        while sz > 40 and ImageFont.truetype(str(script_font), sz).getbbox(text)[2] > Wd * 0.78:
-            sz -= 6
-        masks.append(text_mask(text, script_font, sz, Wd, int(sz * 1.35)))
+        while sz > 30 and ImageFont.truetype(str(font), sz).getbbox(text)[2] > Wd * 0.78:
+            sz -= 4
+        masks.append(text_mask(text, font, sz, Wd, int(sz * (1.35 if k not in fonts else 2.3))))
     gap = -30
     Hd = sum(m.shape[0] for m in masks) + gap * (len(masks) - 1)
     alpha = np.zeros((Hd, Wd), np.float32)
@@ -1487,6 +1496,7 @@ SECONDS = {"envelope": 6.0}  # openings that play slower than the usual 3.5 seco
 def render_opening(kind, target_png, out_mp4, initials, script_font, caps_font=None, fps="30000/1001", seconds=3.5,
                    names=None):
     target = np.asarray(Image.open(target_png).convert("RGB").resize((W, H)), np.float32)
+    CAPS_FONT[0] = caps_font  # for a parent's name written under the names
     if kind == "envelope" and ENVELOPE_CLIP.exists():  # the filmed black and gold envelope
         return envelope_clip(target, out_mp4, initials, script_font, fps, names)
     if kind in FILMED:
