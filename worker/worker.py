@@ -1481,8 +1481,13 @@ def opening_for(name, tpl, category, asked=None):
 def _names(fields, category):
     """The names written on the card in the envelope opening: ["Ayaan", "Sara"], or one name; None if unknown."""
     if category == "marriage":
-        a, b = (fields.get("groom_short") or "").strip(), (fields.get("bride_short") or "").strip()
-        if re.match(r"(?i)(daughter|d\s*/\s*o)\b", b):
+        f = tidy_fields(fields)
+        a, b = (f.get("groom_short") or "").strip(), (f.get("bride_short") or "").strip()
+        father = (f.get("bride_father") or "").strip()
+        if a and b and NOT_A_NAME.match(b) and father:  # "Ahmed & Daughter of", her father's name under it
+            nice = " ".join(w.title() if w.isupper() and (len(w) > 2 or w.isalpha()) else w for w in father.split())
+            return [a, "Daughter of", nice] if len(nice) <= 34 else [a]
+        if NOT_A_NAME.match(b):
             b = ""
         got = [n for n in (a, b) if n and len(n) <= 18]
         return got or None

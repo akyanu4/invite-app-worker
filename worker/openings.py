@@ -942,6 +942,13 @@ def _names_art(names, script_font):
     """The couple's names in raised gold foil, laid out for a card 1000 px wide: groom, "&", bride.
     Returns (rgb, alpha, shadow, line spans) where each span is the alpha's x range and rows of one line."""
     lines = [(n, 190) for n in names[:1]] + ([("&", 110), (names[1], 190)] if len(names) > 1 else [])
+    if len(names) > 2:  # "Daughter of" and, smaller under it, her father's name (two lines when long)
+        w = names[2].split()
+        if len(names[2]) > 16 and len(w) > 1:
+            cut = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
+            lines += [(" ".join(w[:cut]), 150), (" ".join(w[cut:]), 150)]
+        else:
+            lines.append((names[2], 150))
     Wd = 1000
     masks = []
     for text, size in lines:
@@ -972,7 +979,7 @@ def _write_mask(rows, shape, u):
     """How much of the names is written at progress u (0..1): line by line, left to right, with a soft pen edge."""
     Hd, Wd = shape
     out = np.zeros((Hd, Wd), np.float32)
-    weights = [3, 1, 3][:len(rows)]
+    weights = [3, 1, 3, 2, 2][:len(rows)]
     total = sum(weights)
     start = 0.0
     tip = None
