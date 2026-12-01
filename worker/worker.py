@@ -1711,8 +1711,9 @@ def _add_text_panel(pngs, dy, scene, style_of, work, idx, tpl, tdir, start, dur,
     cx, cy, rx, ry = (X0 + X1) / 2, (Y0 + Y1) / 2, (X1 - X0) / 2 + 30, (Y1 - Y0) / 2 + 30
     d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
     A = np.clip((1.25 - d) / 0.45, 0, 1)  # full inside, fading out over the last part of the oval
-    A = np.maximum(A, cv2.GaussianBlur(((xx >= X0) & (xx <= X1) & (yy >= Y0) & (yy <= Y1)).astype(np.float32),
-                                       (0, 0), 30))
+    # and fully behind every line, a little past its ends, before it fades
+    A = np.maximum(A, cv2.GaussianBlur(((xx >= X0 - 40) & (xx <= X1 + 40) & (yy >= Y0 - 20) & (yy <= Y1 + 20))
+                                       .astype(np.float32), (0, 0), 28))
     A = A * 0.82
     rgba = np.zeros((1920, 1080, 4), np.float32)
     rgba[..., :3] = col
@@ -1958,10 +1959,9 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 log("could not measure the open space:", e)
                 band = None
             if band:
-                bw = band[2] - 40  # the band's open width: no line wider than that
-                sc_base = {**sc_base, "fit_box": band[:2], "auto_place": False, "_auto_box": True,
-                           "slots": [{**x, "max_width": min(x.get("max_width") or 9999, bw)}
-                                     if x.get("type") in (None, "text") else x for x in sc_base["slots"]]}
+                # (lines are not squeezed to the band's width: wrapping them makes the block taller and pushes it
+                # onto the people; the edge narrowing and the soft panel look after line ends instead)
+                sc_base = {**sc_base, "fit_box": band[:2], "auto_place": False, "_auto_box": True}
                 sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
                                                if x.get("text") in narrow else x for x in sc_base["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
@@ -1982,10 +1982,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             except Exception:
                 band = None
             if band:
-                bw = band[2] - 40
-                sc_base = {**sc_base, "fit_box": band[:2],
-                           "slots": [{**x, "max_width": min(x.get("max_width") or 9999, bw)}
-                                     if x.get("type") in (None, "text") else x for x in sc_base["slots"]]}
+                sc_base = {**sc_base, "fit_box": band[:2]}
                 sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
                                                if x.get("text") in narrow else x for x in sc_base["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
