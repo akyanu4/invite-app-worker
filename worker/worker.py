@@ -837,8 +837,8 @@ def grow_clip(png, out, fps, seed=0):
 def _date_parts(date):
     """("12", "FEB", "FRI", "2027") from texts like "FRI, 12 FEB 2027" or "12th February 2027"; None if unclear."""
     d = (date or "").strip()
-    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([A-Za-z]{3,9})\.?,?\s*(\d{4})?", d) or \
-        re.search(r"([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?", d)
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([A-Za-z]{3,9})\.?,?\s*(\d{4})?", d, re.I) or \
+        re.search(r"([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?\s*(\d{4})?", d, re.I)
     if not m:
         return None
     a, b, y = m.groups()
@@ -1348,6 +1348,53 @@ def order_events(events):
     return [k[3] for k in sorted(keyed, key=lambda k: k[:3])]
 
 
+_MONTH_NAMES = {m[:3].lower(): m for m in ("January", "February", "March", "April", "May", "June", "July", "August",
+                                             "September", "October", "November", "December")}
+
+
+def _ordinal(n):
+    n = int(n)
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def save_the_date_from_events(fields, events):
+    """When the card has no save-the-date of its own, it is made from the functions: "Nikah & Valima" over
+    "9th & 11th December 2026". Left as it is when the dates can't be read."""
+    f = dict(fields)
+    if str(f.get("save_dates") or "").strip() or not events:
+        return f
+    names, days = [], []
+    for e in events:
+        t = re.sub(r"\s+(ceremony|function|party|programme|program)$", "", str(e.get("title") or "").strip(), flags=re.I)
+        t = t.title() if t.isupper() else t
+        if t and t not in names:
+            names.append(t)
+        parts = _date_parts(e.get("date"))
+        if not parts:
+            return f
+        d = (int(parts[0]), parts[1].lower(), parts[3])
+        if d not in days:
+            days.append(d)
+    join = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " & " + xs[-1]
+    year = days[-1][2]
+    if len({(m, y) for _, m, y in days}) == 1:  # one month: "9th & 11th December 2026"
+        text = f"{join([_ordinal(d) for d, _, _ in days])} {_MONTH_NAMES[days[0][1]]} {year}".strip()
+    else:  # "30th Nov, 2nd & 3rd Dec 2026"
+        groups = []
+        for d, m, _ in days:
+            if groups and groups[-1][1] == m:
+                groups[-1][0].append(_ordinal(d))
+            else:
+                groups.append(([_ordinal(d)], m))
+        text = f"{', '.join(f'{join(ds)} {m.title()}' for ds, m in groups)} {year}".strip()
+    f["save_dates"] = text
+    if not str(f.get("save_days") or "").strip():
+        f["save_days"] = join(names) if names else ""
+    if len(days) > 1 and str(f.get("save_title") or "").strip().lower() == "save the date":
+        f["save_title"] = "Save the Dates"
+    return f
+
+
 def render_job(job, out_path, preview_path=None):
     tname = job.get("template") or "rose_gold"
     try:
@@ -1373,6 +1420,7 @@ def render_job(job, out_path, preview_path=None):
     if not events and any(s.get("repeat") == "events" for s in tpl["scenes"]):
         raise ValueError("Job has no events (date/venue).")
     events = order_events(events)
+    fields = save_the_date_from_events(fields, events)
 
     work = Path(tempfile.mkdtemp(prefix="invite_"))
     try:
