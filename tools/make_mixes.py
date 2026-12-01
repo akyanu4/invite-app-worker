@@ -74,7 +74,7 @@ for tj in sorted((ROOT / 'templates').glob('*/template.json')):
         if pal == own or pal in done:
             continue
         fset = rng.randrange(6)
-        op = rng.choice(OPEN_P if party else OPEN_W)
+        op = t.get('opening') or rng.choice(OPEN_P if party else OPEN_W)  # a design's own opening stays
         rev = rng.choice(['blur', 'swoosh'] if story else list(REVEALS))  # letters are slow on long stories
         name = f"mx_{base.replace('il_', '', 1)}_{pal.lower().replace(' ', '')}_{fset}{op[:2]}{rev[:2]}"
         if name in have:

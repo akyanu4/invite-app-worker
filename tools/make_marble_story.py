@@ -13,6 +13,7 @@ base = json.loads((ROOT / 'ivory_jharokha' / 'template.json').read_text(encoding
 
 INK = {'script': [120, 32, 70], 'caps': [96, 74, 36], 'serif': [70, 56, 40], 'art': [150, 112, 48]}
 EMERALD = {'script': [22, 92, 70], 'caps': [96, 74, 36], 'serif': [52, 64, 52], 'art': [24, 108, 80]}
+DEEP = {'script': [104, 18, 50], 'caps': [70, 40, 22], 'serif': [62, 38, 26], 'art': [120, 84, 30]}  # on pink/cream pictures
 NIGHT = {'script': [252, 230, 178], 'caps': [255, 248, 232], 'serif': [250, 242, 224], 'art': [240, 206, 128]}  # light ivory on the night sky
 
 
@@ -27,18 +28,21 @@ per = {'bismillah': card('mi_panel_close', 0, 560, EMERALD, 0), 'invite': card('
        'couple': card('mi_gazebo', 0, 520, INK, 0), 'groom': card('mi_rose_frame', 0, 600, INK, 150),
        'bride': card('mi_rose_frame', 0, 600, INK, 300), 'save': card('mi_rose_frame', 0, 600, INK, 450),
        'closing': card('mi_gazebo', 0, 520, INK, 200)}
-ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 820),
-      r'mehndi|mehendi|henna': card('mi_nikah', -560, 820, INK, 200),
-      r'sangeet|sangit|dholki|dholak|geet': card('mi_haldi', -560, 820, INK, 200),
-      r'nikah|nikkah|nikha|nikaah': card('mi_nikah', -560, 820),
+ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 820, DEEP),
+      r'mehndi|mehendi|henna': card('mi_nikah', -560, 820, DEEP, 200),
+      r'sangeet|sangit|dholki|dholak|geet': card('mi_haldi', -560, 820, DEEP, 200),
+      r'nikah|nikkah|nikha|nikaah': card('mi_nikah', -560, 820, DEEP),
       r'baraat|barat|shaadi|shadi|wedding': card('mi_walima_night', -620, 820, NIGHT, 200),
       r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('mi_walima_night', -620, 820, NIGHT, 300),
       r'valima|walima|reception|dawat': card('mi_walima_night', -620, 820, NIGHT)}
 NIGHT_SHADE = {'type': 'image', 'src': 'washes/night_top.png', 'size': 1920, 'x': 540, 'y': 960, 'in': 0, 'dur': 20,
                'reveal': 'blur', 'wash': True}  # the night sky darkened behind the words, so the address clears the arch
+IVORY_GLOW = {**NIGHT_SHADE, 'src': 'washes/ivory_top.png'}  # a soft light behind the words on pink and cream
 for k, v in ev.items():
     if 'mi_walima_night' in v['background']:
         v['slots'] = [NIGHT_SHADE]
+    elif 'mi_nikah' in v['background'] or 'mi_haldi' in v['background']:
+        v['slots'] = [IVORY_GLOW]
 
 DUA = {'id': 'dua', 'start_frame': 0, 'end_frame': 270, 'transition_in': 'fade', 'skip_if_empty': ['dua_text'],
        'background_override': '../mi_dua/background.mp4', 'bg_from': 0, 'auto_place': False,
@@ -69,11 +73,11 @@ for sc in story['scenes']:
     if sc['id'] in ('groom', 'bride'):  # below the gold scroll the doves land on, a little smaller to fit the frame
         w = sc['id']
         pos = {f'{{{w}_label}}': (850, 40), f'{{{w}_name}}': (930, 104), '{groom_nickname}': (1055, 72),
-               f'{{{w}_relation}}': (1170, 56), f'{{{w}_parents_label}}': (1230, 54), f'{{{w}_father}}': (1315, 62)}
-        pos['divider'] = (1115, None) if w == 'groom' else (1050, None)
+               f'{{{w}_relation}}': (1172, 56), f'{{{w}_parents_label}}': (1228, 54), f'{{{w}_father}}': (1306, 62)}
+        pos['divider'] = (1105, None) if w == 'groom' else (1040, None)
         if w == 'bride':
-            pos.update({'{bride_label}': (800, 40), '{bride_name}': (910, 104), '{bride_relation}': (1110, 56),
-                        '{bride_parents_label}': (1170, 54), '{bride_father}': (1255, 62)})
+            pos.update({'{bride_label}': (800, 40), '{bride_name}': (910, 104), '{bride_relation}': (1107, 56),
+                        '{bride_parents_label}': (1163, 54), '{bride_father}': (1241, 62)})
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text', '')
             if k in pos:
@@ -96,6 +100,7 @@ for sc in story['scenes']:
                 if k in ('{groom_short}', '{bride_short}'):
                     x['max_width'] = 760
         sc['auto_place'] = False
+        sc['fit_box'] = [1300, 1790]  # the plaque: long names, 'Daughter of' and the parents' line are fitted to it
     if sc['id'] == 'closing':  # the blessing on the water, the families on the gazebo's (wide) plaque
         pos = {'calligraphy/barakallah.png': (1215, 110), '{closing_line}': (1390, 44), 'divider': (1446, None),
                '{compliments_label}': (1492, 32), '{compliments}': (1610, 100)}
@@ -126,7 +131,7 @@ for sc in story['scenes']:
         scenes.append(copy.deepcopy(DUA))
     scenes.append(sc)
 story.update(name='mi_story_marble', title='Marble Inlay Story', order=-26.4, scenes=scenes, music_id='guitar',
-             category='marriage', background='../mi_panel_close/background.mp4', opening='marblepanel', animated=True,
+             category='marriage', background='../mi_panel_close/background.mp4', opening='marblepanel', animated=True, divider='scroll',
              preview_scene='event', preview_events=['Nikah Ceremony', 'Haldi', 'Valima', 'Mehndi'],
              description='A white marble panel with emerald inlay in a Mughal courtyard opens the video and the '
                          'names are written on it; the couple in a marble gazebo by the swans, haldi with the '

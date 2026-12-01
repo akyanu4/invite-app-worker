@@ -13,7 +13,7 @@ Modes
 
 Requires: Python 3.10+, ffmpeg on PATH, packages in requirements.txt.
 """
-import argparse, itertools, json, os, re, shutil, subprocess, sys, tempfile, time, traceback, urllib.request
+import argparse, itertools, json, math, os, re, shutil, subprocess, sys, tempfile, time, traceback, urllib.request
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
@@ -88,8 +88,9 @@ def _stylize(A, ext=3):
     return out
 
 
-def _ink(A, color):
-    """Dark-ink text for light backgrounds: solid colour, slightly lighter at the top, soft shadow."""
+def _ink(A, color, ext=None):
+    """Dark-ink text for light backgrounds: solid colour, slightly lighter at the top, soft shadow.
+    ext: how deep the raised sides are (script names use 1, so the fine strokes stay clean)."""
     h, w = A.shape
     ys = np.nonzero(A.max(1) > 0.1)[0]
     y0, y1 = (ys.min(), ys.max()) if len(ys) else (0, h)
@@ -112,18 +113,18 @@ def _ink(A, color):
         out[..., 3:4] = na
 
     deep = np.broadcast_to(c * 0.45, (h, w, 3)).astype(np.float32)  # the sides of the raised letters
-    ext = 3 if h > 90 else 2
+    ext = ext if ext is not None else (3 if h > 90 else 2)
     for i in range(ext, 0, -1):
         over(deep, np.roll(np.roll(A, i, 0), i, 1))
     over(face, A)
     return out
 
 
-def _style(A, style, ext=3):
-    """style: None/"gold" for the gold bevel, or an (r, g, b) ink colour."""
+def _style(A, style, ext=3, fine=False):
+    """style: None/"gold" for the gold bevel, or an (r, g, b) ink colour. fine: thin script, shallow edges."""
     if style is None or style == "gold":
-        return _stylize(A, ext)
-    return _ink(A, style)
+        return _stylize(A, 1 if fine else ext)
+    return _ink(A, style, 1 if fine else None)
 
 
 def _soft_copy(src, dst, sigma):
@@ -161,7 +162,17 @@ def _balanced_lines(text, most, per_line):
     return "\n".join(lines + [" ".join(left)])
 
 
+SCRIPT_FONTS = ("GreatVibes", "Parisienne", "AlexBrush", "PinyonScript", "Allura", "RougeScript")
+
+
+def _is_script(font_path):
+    return any(k in Path(str(font_path)).name for k in SCRIPT_FONTS)
+
+
 def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=False):
+    fine = _is_script(font_path)  # script lettering: no outline, shallow edges, so the names stay readable
+    if fine:
+        bold = False
     want = size
     _d = ImageDraw.Draw(Image.new("L", (1, 1)))
     sp = _font(font_path, size).getlength(" ")
@@ -209,10 +220,39 @@ def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=Fa
     im = Image.new("L", (max(1, bb[2] - bb[0]) + 2 * pad, max(1, bb[3] - bb[1]) + 2 * pad), 0)
     ImageDraw.Draw(im).multiline_text((pad - bb[0], pad - bb[1]), text, font=f, fill=255, stroke_width=sw,
                                       stroke_fill=255, align="center", spacing=size // 4)
-    return _save_rgba(_style(np.asarray(im, np.float32) / 255, style), path)
+    return _save_rgba(_style(np.asarray(im, np.float32) / 255, style, fine=fine), path)
 
 
-def divider_png(width, path, style=None):
+def scroll_divider_png(width, path, style=None):
+    """Our own ornamental divider: a central diamond with two curling scrolls and fine tapering lines."""
+    S = 3  # drawn large, then scaled down for smooth curves
+    w, h = (width + 40) * S, 56 * S
+    im = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(im)
+    cy, m = h // 2, w // 2
+    d.polygon([(m - 16 * S, cy), (m, cy - 12 * S), (m + 16 * S, cy), (m, cy + 12 * S)], fill=255)
+    for sgn in (-1, 1):
+        # a scroll: a curl that opens away from the middle, then a line that tapers to a fine point
+        pts = []
+        for i in range(0, 361, 6):
+            a = math.radians(i)
+            r = (11 - 6 * i / 360) * S
+            pts.append((m + sgn * (34 * S + r * math.cos(a)), cy - 2 * S + r * math.sin(a) * sgn))
+        d.line(pts, fill=255, width=int(2.6 * S))
+        x0 = m + sgn * 46 * S
+        x1 = m + sgn * (width // 2) * S
+        n = 40
+        for k in range(n):
+            t0, t1 = k / n, (k + 1) / n
+            d.line([(x0 + (x1 - x0) * t0, cy), (x0 + (x1 - x0) * t1, cy)], fill=255, width=max(1, int((3.2 - 2.4 * t0) * S)))
+        d.ellipse([x1 - 3 * S, cy - 3 * S, x1 + 3 * S, cy + 3 * S], fill=255)
+    im = im.resize((w // S, h // S), Image.LANCZOS)
+    return _save_rgba(_style(np.asarray(im, np.float32) / 255, style, 2), path)
+
+
+def divider_png(width, path, style=None, kind=None):
+    if kind == "scroll":
+        return scroll_divider_png(width, path, style)
     h = 40
     im = Image.new("L", (width + 40, h), 0)
     d = ImageDraw.Draw(im)
@@ -276,6 +316,9 @@ def card_tool(cat):
             "properties": {
                 "fields": {"type": "object", "properties": props(field_defs)},
                 "events": {"type": "array", "items": {"type": "object", "properties": props(event_defs)}},
+                "host_side": {"type": "string", "enum": ["groom", "bride", ""],
+                              "description": "Whose family sends this card: 'bride' when the bride is named first "
+                                             "or her parents invite (e.g. 'marriage of our daughter'), else 'groom'."},
             },
             "required": ["fields", "events"],
         },
@@ -287,6 +330,8 @@ def _clean_card(got):
     if not isinstance(got, dict):
         return {"fields": {}, "events": []}
     fields = {k: str(v) for k, v in (got.get("fields") or {}).items() if isinstance(v, (str, int, float))}
+    if got.get("host_side") in ("bride", "groom"):
+        fields["host_side"] = got["host_side"]
     events = [{k: str(v) for k, v in e.items() if isinstance(v, (str, int, float))}
               for e in (got.get("events") or []) if isinstance(e, dict)]
     return {"fields": fields, "events": events}
@@ -1011,7 +1056,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 s = {**s, "text": "{date}  |  {time}" if fmt["time"].strip() else "{date}",
                      "size": int(s["size"] * 0.82), "_grow": -105}
             if s.get("type") == "divider":
-                w, h = divider_png(s.get("width", 300), p, style_of(s))
+                w, h = divider_png(s.get("width", 300), p, style_of(s), s.get("style") or look.get("divider") or tpl.get("divider"))
             elif s.get("type") == "image":  # full-colour picture, e.g. the couple illustration
                 if not (ROOT / "art" / s["src"]).exists():
                     continue  # a picture not added yet (e.g. the sehra for the groom's card)
@@ -1089,6 +1134,26 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     else:
         bad, _, _, sc_try, pngs, dy = tries[-1]
         pngs = _unstack(pngs, dy)  # still touching at the design's own sizes: open the gaps a little
+    box = scene.get("fit_box")  # [top, bottom]: the space the words must stay in (e.g. a plaque); fit them to it
+    if box:
+        def inside(s):  # only the lines placed in the space (a verse or rule above it stays where it is)
+            return s.get("type") not in ("image", "clip") and not s.get("wash") and s.get("_y_set", s["y"]) >= box[0] - 60
+
+        def extent(ps, d):
+            ys = [(s["y"] + d - h / 2 + (40 if "_text" in s else 8), s["y"] + d + h / 2 - (40 if "_text" in s else 8))
+                  for _, w, h, s in ps if inside(s)]
+            return (min(a for a, _ in ys), max(b for _, b in ys)) if ys else (box[0], box[1])
+        top, bot = extent(pngs, dy)
+        k = 1.0
+        while bot - top > box[1] - box[0] and k > 0.62:  # too tall: everything a little smaller, then try again
+            k -= 0.08
+            sc_try = {**sc_try, "slots": [{**x, "size": int(x["size"] * 0.92)} if x.get("size") and x.get("type")
+                                          in (None, "text", "art") and x.get("y", 0) >= box[0] - 60 else x
+                                          for x in sc_try["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            top, bot = extent(pngs, dy)
+        shift = (box[0] + box[1]) / 2 - (top + bot) / 2  # centred in the space
+        pngs = [(p, w, h, {**s, "y": s["y"] + shift}) if inside(s) else (p, w, h, s) for p, w, h, s in pngs]
     scene = sc_try
     clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
 
@@ -1244,7 +1309,20 @@ def tidy_fields(fields):
             f[f"{who}_short"] = ""  # "Daughter of" with no parents to name says nothing
     if not str(f.get("bride_short") or "").strip() or not str(f.get("groom_short") or "").strip():
         f["couple_joiner"] = ""
+    # "Under the guardianship of", "With the blessings of" ...: the card says it its own way; ours says "INVITED BY"
+    if re.search(r"guardian|blessing|patronage|auspices|under the", str(f.get("invite_label") or ""), re.I):
+        f["invite_label"] = "INVITED BY"
+    f["host_side"] = host_side(f)
     return f
+
+
+def host_side(f):
+    """'bride' when the bride's family sends the card (the card says so, or 'of our daughter'), else 'groom'."""
+    side = str(f.get("host_side") or "").strip().lower()
+    if side in ("bride", "groom"):
+        return side
+    words = " ".join(str(f.get(k) or "") for k in ("invite_line1", "invite_line2")).lower()
+    return "bride" if re.search(r"\bdaughter\b", words) and not re.search(r"\bson\b", words) else "groom"
 
 
 def _scene_is_empty(sc, fields):
@@ -1255,11 +1333,29 @@ def _scene_is_empty(sc, fields):
     return bool(content) and not any(t.format_map(fmt).strip() for t in content)
 
 
+def _bride_first(sc):
+    """The couple card with the bride's name in the groom's place and his in hers."""
+    slots = [dict(x) for x in sc.get("slots", [])]
+    g = next((x for x in slots if x.get("text") == "{groom_short}"), None)
+    b = next((x for x in slots if x.get("text") == "{bride_short}"), None)
+    if g and b:
+        g["text"], b["text"] = "{bride_short}", "{groom_short}"
+    return {**sc, "slots": slots}
+
+
 def build_scene_list(tpl, job_fields, events):
     """Expands repeating scenes. Returns [(scene, fields, transition_in)]."""
     items = []
     job_fields = tidy_fields(job_fields)
-    for sc in tpl["scenes"]:
+    scenes = list(tpl["scenes"])
+    if job_fields.get("host_side") == "bride":  # the bride's family's card: her card first, her name first
+        ids = [sc.get("id") for sc in scenes]
+        if "groom" in ids and "bride" in ids:
+            g, b = ids.index("groom"), ids.index("bride")
+            if g < b:
+                scenes[g], scenes[b] = scenes[b], scenes[g]
+        scenes = [_bride_first(sc) if sc.get("id") == "couple" else sc for sc in scenes]
+    for sc in scenes:
         keys = sc.get("skip_if_empty")
         if keys and not any(str(job_fields.get(k) or "").strip() for k in keys):
             continue  # e.g. no hosts typed -> no "Invited by" scene
@@ -1588,7 +1684,7 @@ def _names(fields, category):
             return [a, "Daughter of", nice] if len(nice) <= 34 else [a]
         if NOT_A_NAME.match(b):
             b = ""
-        got = [n for n in (a, b) if n and len(n) <= 18]
+        got = [n for n in ((b, a) if f.get("host_side") == "bride" else (a, b)) if n and len(n) <= 18]
         return got or None
     for k in ("name", "baby_name", "child_name"):
         v = (fields.get(k) or "").strip()

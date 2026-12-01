@@ -9240,6 +9240,2624 @@
      "Valima"
     ]
    }
+  },
+  {
+   "name": "mx_fc_family_emerald_3pebl",
+   "base": "fc_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait Emerald",
+    "description": "The couple with both families and the little cousins among white roses. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -29.189999999999998,
+    "tags": [
+     "Emerald",
+     "Faces",
+     "Family",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_family_navy_0ensw",
+   "base": "fc_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait Navy",
+    "description": "The couple with both families and the little cousins among white roses. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -29.18,
+    "tags": [
+     "Faces",
+     "Family",
+     "Illustrated",
+     "Navy",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_family_plum_0gole",
+   "base": "fc_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait Plum",
+    "description": "The couple with both families and the little cousins among white roses. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 0,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.169999999999998,
+    "tags": [
+     "Faces",
+     "Family",
+     "Illustrated",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_family_copper_5jasw",
+   "base": "fc_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait Copper",
+    "description": "The couple with both families and the little cousins among white roses. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 5,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -29.16,
+    "tags": [
+     "Copper",
+     "Faces",
+     "Family",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_family_teal_4scsw",
+   "base": "fc_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait Teal",
+    "description": "The couple with both families and the little cousins among white roses. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -29.15,
+    "tags": [
+     "Faces",
+     "Family",
+     "Illustrated",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_nikah_arch_emerald_0pebl",
+   "base": "fc_nikah_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rose Arch Couple Emerald",
+    "description": "The bride and groom on ivory chairs under an arch of white roses and candles. Emerald lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 0,
+    "opening": "petals",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -29.49,
+    "tags": [
+     "Emerald",
+     "Faces",
+     "Illustrated",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_nikah_arch_navy_5pele",
+   "base": "fc_nikah_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rose Arch Couple Navy",
+    "description": "The bride and groom on ivory chairs under an arch of white roses and candles. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 5,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -29.48,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_nikah_arch_plum_1scsw",
+   "base": "fc_nikah_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rose Arch Couple Plum",
+    "description": "The bride and groom on ivory chairs under an arch of white roses and candles. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -29.47,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_nikah_arch_copper_0scsw",
+   "base": "fc_nikah_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rose Arch Couple Copper",
+    "description": "The bride and groom on ivory chairs under an arch of white roses and candles. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -29.46,
+    "tags": [
+     "Copper",
+     "Faces",
+     "Illustrated",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_nikah_arch_teal_3cubl",
+   "base": "fc_nikah_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Rose Arch Couple Teal",
+    "description": "The bride and groom on ivory chairs under an arch of white roses and candles. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -29.45,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_reception_hall_emerald_1gole",
+   "base": "fc_reception_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Chandelier Reception Emerald",
+    "description": "The groom in a black suit and the bride in a white gown under a crystal chandelier. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.389999999999997,
+    "tags": [
+     "Emerald",
+     "Faces",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_reception_hall_navy_0jale",
+   "base": "fc_reception_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Chandelier Reception Navy",
+    "description": "The groom in a black suit and the bride in a white gown under a crystal chandelier. Navy lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 0,
+    "opening": "jaali",
+    "text_reveal": "letters",
+    "music_id": "guitar",
+    "order": -29.38,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Navy",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_reception_hall_plum_5shle",
+   "base": "fc_reception_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Chandelier Reception Plum",
+    "description": "The groom in a black suit and the bride in a white gown under a crystal chandelier. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "shutters",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.369999999999997,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_reception_hall_copper_0scbl",
+   "base": "fc_reception_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Chandelier Reception Copper",
+    "description": "The groom in a black suit and the bride in a white gown under a crystal chandelier. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -29.36,
+    "tags": [
+     "Copper",
+     "Faces",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_reception_hall_teal_5scsw",
+   "base": "fc_reception_hall",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Chandelier Reception Teal",
+    "description": "The groom in a black suit and the bride in a white gown under a crystal chandelier. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "scroll",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -29.349999999999998,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_story_ivory_emerald_1hasw",
+   "base": "fc_story_ivory",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Ivory Rose Story Emerald",
+    "description": "The same couple on every card, painted with their faces: the rose arch, the nikah with the elder, the reception under the chandelier, a dua together and the whole family at the end. Each function has its own colour and the initials grow into the names. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 1,
+    "opening": "hallcard",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.29,
+    "tags": [
+     "Emerald",
+     "Faces",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_story_ivory_navy_1habl",
+   "base": "fc_story_ivory",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Ivory Rose Story Navy",
+    "description": "The same couple on every card, painted with their faces: the rose arch, the nikah with the elder, the reception under the chandelier, a dua together and the whole family at the end. Each function has its own colour and the initials grow into the names. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 1,
+    "opening": "hallcard",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -25.28,
+    "tags": [
+     "Faces",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_story_ivory_plum_1habl",
+   "base": "fc_story_ivory",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Ivory Rose Story Plum",
+    "description": "The same couple on every card, painted with their faces: the rose arch, the nikah with the elder, the reception under the chandelier, a dua together and the whole family at the end. Each function has its own colour and the initials grow into the names. Plum lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 1,
+    "opening": "hallcard",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -25.27,
+    "tags": [
+     "Faces",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_story_ivory_copper_0hasw",
+   "base": "fc_story_ivory",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Ivory Rose Story Copper",
+    "description": "The same couple on every card, painted with their faces: the rose arch, the nikah with the elder, the reception under the chandelier, a dua together and the whole family at the end. Each function has its own colour and the initials grow into the names. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "hallcard",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.26,
+    "tags": [
+     "Copper",
+     "Faces",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_story_ivory_teal_5habl",
+   "base": "fc_story_ivory",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Ivory Rose Story Teal",
+    "description": "The same couple on every card, painted with their faces: the rose arch, the nikah with the elder, the reception under the chandelier, a dua together and the whole family at the end. Each function has its own colour and the initials grow into the names. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "hallcard",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -25.25,
+    "tags": [
+     "Faces",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_vintage_garden_emerald_3gosw",
+   "base": "fc_vintage_garden",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Garden Couple Emerald",
+    "description": "The couple seated together in a rose garden arch, painted in soft vintage tones. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 3,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -29.29,
+    "tags": [
+     "Emerald",
+     "Faces",
+     "Illustrated",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_vintage_garden_navy_4scbl",
+   "base": "fc_vintage_garden",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Garden Couple Navy",
+    "description": "The couple seated together in a rose garden arch, painted in soft vintage tones. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -29.28,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_vintage_garden_plum_3gole",
+   "base": "fc_vintage_garden",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Garden Couple Plum",
+    "description": "The couple seated together in a rose garden arch, painted in soft vintage tones. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "golddust",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.27,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_vintage_garden_copper_0ensw",
+   "base": "fc_vintage_garden",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Garden Couple Copper",
+    "description": "The couple seated together in a rose garden arch, painted in soft vintage tones. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 0,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -29.26,
+    "tags": [
+     "Copper",
+     "Faces",
+     "Illustrated",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_fc_vintage_garden_teal_3enle",
+   "base": "fc_vintage_garden",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Garden Couple Teal",
+    "description": "The couple seated together in a rose garden arch, painted in soft vintage tones. Teal lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 3,
+    "opening": "envelope",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.25,
+    "tags": [
+     "Faces",
+     "Illustrated",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_night_walima_silver_2scbl",
+   "base": "il_night_walima",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Night Walima Silver",
+    "description": "A navy night sky, a crescent moon, string lights and a glowing pavilion. Silver lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      226,
+      230,
+      238
+     ],
+     "caps": [
+      205,
+      210,
+      222
+     ],
+     "serif": [
+      214,
+      218,
+      228
+     ],
+     "art": [
+      200,
+      206,
+      220
+     ]
+    },
+    "font_set": 2,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -29.1,
+    "tags": [
+     "Dark",
+     "Illustrated",
+     "Silver",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_night_walima_rosegold_3ensw",
+   "base": "il_night_walima",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Night Walima Rose gold",
+    "description": "A navy night sky, a crescent moon, string lights and a glowing pavilion. Rose gold lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      240,
+      182,
+      166
+     ],
+     "caps": [
+      226,
+      168,
+      150
+     ],
+     "serif": [
+      234,
+      196,
+      184
+     ],
+     "art": [
+      228,
+      160,
+      140
+     ]
+    },
+    "font_set": 3,
+    "opening": "envelope",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -29.09,
+    "tags": [
+     "Dark",
+     "Illustrated",
+     "Rose gold",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_night_walima_ivory_0gosw",
+   "base": "il_night_walima",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Night Walima Ivory",
+    "description": "A navy night sky, a crescent moon, string lights and a glowing pavilion. Ivory lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      248,
+      240,
+      220
+     ],
+     "caps": [
+      236,
+      226,
+      200
+     ],
+     "serif": [
+      242,
+      234,
+      214
+     ],
+     "art": [
+      232,
+      218,
+      186
+     ]
+    },
+    "font_set": 0,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -29.080000000000002,
+    "tags": [
+     "Dark",
+     "Illustrated",
+     "Ivory",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_night_walima_champagne_1scbl",
+   "base": "il_night_walima",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Night Walima Champagne",
+    "description": "A navy night sky, a crescent moon, string lights and a glowing pavilion. Champagne lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      238,
+      214,
+      160
+     ],
+     "caps": [
+      222,
+      196,
+      140
+     ],
+     "serif": [
+      232,
+      214,
+      176
+     ],
+     "art": [
+      214,
+      186,
+      120
+     ]
+    },
+    "font_set": 1,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -29.07,
+    "tags": [
+     "Champagne",
+     "Dark",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_sage_arch_maroon_0scbl",
+   "base": "il_sage_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sage Rose Arch Maroon",
+    "description": "An ivory arch of white roses on sage green, with gold lattice and the couple in ivory. Maroon lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      126,
+      30,
+      52
+     ],
+     "caps": [
+      104,
+      74,
+      32
+     ],
+     "serif": [
+      88,
+      58,
+      42
+     ],
+     "art": [
+      150,
+      108,
+      40
+     ]
+    },
+    "font_set": 0,
+    "opening": "scroll",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 1.5,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Maroon",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_sage_arch_emerald_5cusw",
+   "base": "il_sage_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sage Rose Arch Emerald",
+    "description": "An ivory arch of white roses on sage green, with gold lattice and the couple in ivory. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 1.51,
+    "tags": [
+     "Emerald",
+     "Illustrated",
+     "Light",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_sage_arch_navy_3jabl",
+   "base": "il_sage_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sage Rose Arch Navy",
+    "description": "An ivory arch of white roses on sage green, with gold lattice and the couple in ivory. Navy lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 3,
+    "opening": "jaali",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": 1.52,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Navy",
+     "Nikah"
+    ]
+   }
+  },
+  {
+   "name": "mx_sage_arch_plum_2lasw",
+   "base": "il_sage_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sage Rose Arch Plum",
+    "description": "An ivory arch of white roses on sage green, with gold lattice and the couple in ivory. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": 1.53,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Plum"
+    ]
+   }
+  },
+  {
+   "name": "mx_sage_arch_teal_4enbl",
+   "base": "il_sage_arch",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Sage Rose Arch Teal",
+    "description": "An ivory arch of white roses on sage green, with gold lattice and the couple in ivory. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 4,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": 1.55,
+    "tags": [
+     "Illustrated",
+     "Light",
+     "Nikah",
+     "Teal"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_archcouple_emerald_5jasw",
+   "base": "il_story_archcouple",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Arch Little Couple Emerald",
+    "description": "One rose arch all the way through, with a small painted couple under the words on every card: walking in together, standing for the couple card, seated side by side at the nikah and dressed up for the reception. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "jaali",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.689999999999998,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_archcouple_navy_4cusw",
+   "base": "il_story_archcouple",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Arch Little Couple Navy",
+    "description": "One rose arch all the way through, with a small painted couple under the words on every card: walking in together, standing for the couple card, seated side by side at the nikah and dressed up for the reception. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 4,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.68,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_archcouple_plum_2lasw",
+   "base": "il_story_archcouple",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Arch Little Couple Plum",
+    "description": "One rose arch all the way through, with a small painted couple under the words on every card: walking in together, standing for the couple card, seated side by side at the nikah and dressed up for the reception. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.669999999999998,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_archcouple_copper_3shsw",
+   "base": "il_story_archcouple",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Arch Little Couple Copper",
+    "description": "One rose arch all the way through, with a small painted couple under the words on every card: walking in together, standing for the couple card, seated side by side at the nikah and dressed up for the reception. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 3,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.66,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_archcouple_teal_5lasw",
+   "base": "il_story_archcouple",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Rose Arch Little Couple Teal",
+    "description": "One rose arch all the way through, with a small painted couple under the words on every card: walking in together, standing for the couple card, seated side by side at the nikah and dressed up for the reception. Teal lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.65,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_sagearch_emerald_4lasw",
+   "base": "il_story_sagearch",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sage Arch Little Couple Emerald",
+    "description": "One sage and ivory rose arch all the way through, with a small painted couple under the words: walking in together, reading their invitation on the sofa at the nikah, and in ivory for the reception. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 4,
+    "opening": "lanterns",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.79,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_sagearch_navy_5gosw",
+   "base": "il_story_sagearch",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sage Arch Little Couple Navy",
+    "description": "One sage and ivory rose arch all the way through, with a small painted couple under the words: walking in together, reading their invitation on the sofa at the nikah, and in ivory for the reception. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 5,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.78,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_sagearch_plum_3cusw",
+   "base": "il_story_sagearch",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sage Arch Little Couple Plum",
+    "description": "One sage and ivory rose arch all the way through, with a small painted couple under the words: walking in together, reading their invitation on the sofa at the nikah, and in ivory for the reception. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "curtain",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.77,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_sagearch_copper_5shsw",
+   "base": "il_story_sagearch",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sage Arch Little Couple Copper",
+    "description": "One sage and ivory rose arch all the way through, with a small painted couple under the words: walking in together, reading their invitation on the sofa at the nikah, and in ivory for the reception. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 5,
+    "opening": "shutters",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.76,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_story_sagearch_teal_5enbl",
+   "base": "il_story_sagearch",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Sage Arch Little Couple Teal",
+    "description": "One sage and ivory rose arch all the way through, with a small painted couple under the words: walking in together, reading their invitation on the sofa at the nikah, and in ivory for the reception. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -25.75,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_mi_story_marble_emerald_5masw",
+   "base": "mi_story_marble",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Marble Inlay Story Emerald",
+    "description": "A white marble panel with emerald inlay in a Mughal courtyard opens the video and the names are written on it; the couple in a marble gazebo by the swans, haldi with the family, the nikah at the jali screen and the walima under the lights at night. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "marblepanel",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.889999999999997,
+    "tags": [
+     "Emerald",
+     "Faceless",
+     "Haldi",
+     "Illustrated",
+     "Nikah",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_mi_story_marble_navy_2masw",
+   "base": "mi_story_marble",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Marble Inlay Story Navy",
+    "description": "A white marble panel with emerald inlay in a Mughal courtyard opens the video and the names are written on it; the couple in a marble gazebo by the swans, haldi with the family, the nikah at the jali screen and the walima under the lights at night. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 2,
+    "opening": "marblepanel",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.88,
+    "tags": [
+     "Faceless",
+     "Haldi",
+     "Illustrated",
+     "Navy",
+     "Nikah",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_mi_story_marble_plum_5masw",
+   "base": "mi_story_marble",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Marble Inlay Story Plum",
+    "description": "A white marble panel with emerald inlay in a Mughal courtyard opens the video and the names are written on it; the couple in a marble gazebo by the swans, haldi with the family, the nikah at the jali screen and the walima under the lights at night. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 5,
+    "opening": "marblepanel",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -25.869999999999997,
+    "tags": [
+     "Faceless",
+     "Haldi",
+     "Illustrated",
+     "Nikah",
+     "Plum",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_mi_story_marble_copper_3masw",
+   "base": "mi_story_marble",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Marble Inlay Story Copper",
+    "description": "A white marble panel with emerald inlay in a Mughal courtyard opens the video and the names are written on it; the couple in a marble gazebo by the swans, haldi with the family, the nikah at the jali screen and the walima under the lights at night. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 3,
+    "opening": "marblepanel",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -25.86,
+    "tags": [
+     "Copper",
+     "Faceless",
+     "Haldi",
+     "Illustrated",
+     "Nikah",
+     "Story",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_mi_story_marble_teal_2mabl",
+   "base": "mi_story_marble",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Marble Inlay Story Teal",
+    "description": "A white marble panel with emerald inlay in a Mughal courtyard opens the video and the names are written on it; the couple in a marble gazebo by the swans, haldi with the family, the nikah at the jali screen and the walima under the lights at night. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 2,
+    "opening": "marblepanel",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -25.849999999999998,
+    "tags": [
+     "Faceless",
+     "Haldi",
+     "Illustrated",
+     "Nikah",
+     "Story",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_nf_family_emerald_2pele",
+   "base": "nf_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait (faceless) Emerald",
+    "description": "The couple with both families and the little cousins among white roses. Emerald lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 2,
+    "opening": "petals",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.139999999999997,
+    "tags": [
+     "Emerald",
+     "Faceless",
+     "Family",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_nf_family_navy_3gosw",
+   "base": "nf_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait (faceless) Navy",
+    "description": "The couple with both families and the little cousins among white roses. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 3,
+    "opening": "golddust",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -29.13,
+    "tags": [
+     "Faceless",
+     "Family",
+     "Illustrated",
+     "Navy",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_nf_family_plum_2enle",
+   "base": "nf_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait (faceless) Plum",
+    "description": "The couple with both families and the little cousins among white roses. Plum lettering, letter by letter.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "letters",
+    "music_id": "acoustic",
+    "order": -29.119999999999997,
+    "tags": [
+     "Faceless",
+     "Family",
+     "Illustrated",
+     "Plum",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_nf_family_copper_2enbl",
+   "base": "nf_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait (faceless) Copper",
+    "description": "The couple with both families and the little cousins among white roses. Copper lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 2,
+    "opening": "envelope",
+    "text_reveal": "blur",
+    "music_id": "guitar",
+    "order": -29.11,
+    "tags": [
+     "Copper",
+     "Faceless",
+     "Family",
+     "Illustrated",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_nf_family_teal_5labl",
+   "base": "nf_family",
+   "ink_everywhere": false,
+   "set": {
+    "title": "Family Portrait (faceless) Teal",
+    "description": "The couple with both families and the little cousins among white roses. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "lanterns",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -29.099999999999998,
+    "tags": [
+     "Faceless",
+     "Family",
+     "Illustrated",
+     "Teal",
+     "Valima"
+    ]
+   }
+  },
+  {
+   "name": "mx_vt_story_family_emerald_5hasw",
+   "base": "vt_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Vintage Family Story Emerald",
+    "description": "Warm sepia paintings like an old album: the elders at the nikah, haldi, hugs at the Valima and the family together, with the date set large beside the time. Emerald lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      16,
+      96,
+      72
+     ],
+     "caps": [
+      28,
+      72,
+      54
+     ],
+     "serif": [
+      36,
+      66,
+      54
+     ],
+     "art": [
+      50,
+      110,
+      70
+     ]
+    },
+    "font_set": 5,
+    "opening": "hallcard",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -24.99,
+    "tags": [
+     "Baraat",
+     "Emerald",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima",
+     "Vintage"
+    ]
+   }
+  },
+  {
+   "name": "mx_vt_story_family_navy_3hasw",
+   "base": "vt_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Vintage Family Story Navy",
+    "description": "Warm sepia paintings like an old album: the elders at the nikah, haldi, hugs at the Valima and the family together, with the date set large beside the time. Navy lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      26,
+      50,
+      110
+     ],
+     "caps": [
+      30,
+      44,
+      80
+     ],
+     "serif": [
+      40,
+      52,
+      80
+     ],
+     "art": [
+      40,
+      70,
+      130
+     ]
+    },
+    "font_set": 3,
+    "opening": "hallcard",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -24.98,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Navy",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima",
+     "Vintage"
+    ]
+   }
+  },
+  {
+   "name": "mx_vt_story_family_plum_3hasw",
+   "base": "vt_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Vintage Family Story Plum",
+    "description": "Warm sepia paintings like an old album: the elders at the nikah, haldi, hugs at the Valima and the family together, with the date set large beside the time. Plum lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      100,
+      32,
+      96
+     ],
+     "caps": [
+      84,
+      44,
+      78
+     ],
+     "serif": [
+      74,
+      46,
+      70
+     ],
+     "art": [
+      120,
+      60,
+      110
+     ]
+    },
+    "font_set": 3,
+    "opening": "hallcard",
+    "text_reveal": "swoosh",
+    "music_id": "acoustic",
+    "order": -24.97,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Plum",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima",
+     "Vintage"
+    ]
+   }
+  },
+  {
+   "name": "mx_vt_story_family_copper_5hasw",
+   "base": "vt_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Vintage Family Story Copper",
+    "description": "Warm sepia paintings like an old album: the elders at the nikah, haldi, hugs at the Valima and the family together, with the date set large beside the time. Copper lettering, gliding lines.",
+    "ink_colors": {
+     "script": [
+      150,
+      72,
+      44
+     ],
+     "caps": [
+      118,
+      70,
+      40
+     ],
+     "serif": [
+      96,
+      62,
+      44
+     ],
+     "art": [
+      160,
+      100,
+      50
+     ]
+    },
+    "font_set": 5,
+    "opening": "hallcard",
+    "text_reveal": "swoosh",
+    "music_id": "guitar",
+    "order": -24.96,
+    "tags": [
+     "Baraat",
+     "Copper",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Valima",
+     "Vintage"
+    ]
+   }
+  },
+  {
+   "name": "mx_vt_story_family_teal_5habl",
+   "base": "vt_story_family",
+   "ink_everywhere": true,
+   "set": {
+    "title": "Vintage Family Story Teal",
+    "description": "Warm sepia paintings like an old album: the elders at the nikah, haldi, hugs at the Valima and the family together, with the date set large beside the time. Teal lettering, soft focus.",
+    "ink_colors": {
+     "script": [
+      22,
+      104,
+      140
+     ],
+     "caps": [
+      28,
+      52,
+      96
+     ],
+     "serif": [
+      34,
+      70,
+      110
+     ],
+     "art": [
+      28,
+      84,
+      128
+     ]
+    },
+    "font_set": 5,
+    "opening": "hallcard",
+    "text_reveal": "blur",
+    "music_id": "acoustic",
+    "order": -24.95,
+    "tags": [
+     "Baraat",
+     "Haldi",
+     "Illustrated",
+     "Mehndi",
+     "Nikah",
+     "Rukhsati",
+     "Sangeet",
+     "Story",
+     "Teal",
+     "Valima",
+     "Vintage"
+    ]
+   }
   }
  ]
 }

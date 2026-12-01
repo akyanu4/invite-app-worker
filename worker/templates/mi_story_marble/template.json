@@ -304,7 +304,11 @@
         "date_layout": "pipe"
       },
       "bg_from": 0,
-      "auto_place": false
+      "auto_place": false,
+      "fit_box": [
+        1300,
+        1790
+      ]
     },
     {
       "id": "groom",
@@ -346,7 +350,7 @@
           "type": "divider",
           "width": 300,
           "x": 540,
-          "y": 1115,
+          "y": 1105,
           "in": 42,
           "dur": 20
         },
@@ -356,7 +360,7 @@
           "size": 56,
           "max_width": 800,
           "x": 540,
-          "y": 1170,
+          "y": 1172,
           "in": 50,
           "dur": 22
         },
@@ -366,7 +370,7 @@
           "size": 54,
           "max_width": 880,
           "x": 540,
-          "y": 1230,
+          "y": 1228,
           "in": 56,
           "dur": 24
         },
@@ -376,7 +380,7 @@
           "size": 62,
           "max_width": 880,
           "x": 540,
-          "y": 1315,
+          "y": 1306,
           "in": 62,
           "dur": 28
         }
@@ -442,7 +446,7 @@
           "type": "divider",
           "width": 300,
           "x": 540,
-          "y": 1050,
+          "y": 1040,
           "in": 38,
           "dur": 20
         },
@@ -452,7 +456,7 @@
           "size": 56,
           "max_width": 800,
           "x": 540,
-          "y": 1110,
+          "y": 1107,
           "in": 46,
           "dur": 22
         },
@@ -462,7 +466,7 @@
           "size": 54,
           "max_width": 880,
           "x": 540,
-          "y": 1170,
+          "y": 1163,
           "in": 52,
           "dur": 24
         },
@@ -472,7 +476,7 @@
           "size": 62,
           "max_width": 880,
           "x": 540,
-          "y": 1255,
+          "y": 1241,
           "in": 58,
           "dur": 28
         }
@@ -593,29 +597,42 @@
             "max_text_width": 820,
             "ink_colors": {
               "script": [
-                120,
-                32,
-                70
+                104,
+                18,
+                50
               ],
               "caps": [
-                96,
-                74,
-                36
+                70,
+                40,
+                22
               ],
               "serif": [
-                70,
-                56,
-                40
+                62,
+                38,
+                26
               ],
               "art": [
-                150,
-                112,
-                48
+                120,
+                84,
+                30
               ]
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/ivory_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         },
         "mehndi|mehendi|henna": {
           "background": "../mi_nikah/background.mp4",
@@ -624,29 +641,42 @@
             "max_text_width": 820,
             "ink_colors": {
               "script": [
-                120,
-                32,
-                70
+                104,
+                18,
+                50
               ],
               "caps": [
-                96,
-                74,
-                36
+                70,
+                40,
+                22
               ],
               "serif": [
-                70,
-                56,
-                40
+                62,
+                38,
+                26
               ],
               "art": [
-                150,
-                112,
-                48
+                120,
+                84,
+                30
               ]
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/ivory_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         },
         "sangeet|sangit|dholki|dholak|geet": {
           "background": "../mi_haldi/background.mp4",
@@ -655,29 +685,42 @@
             "max_text_width": 820,
             "ink_colors": {
               "script": [
-                120,
-                32,
-                70
+                104,
+                18,
+                50
               ],
               "caps": [
-                96,
-                74,
-                36
+                70,
+                40,
+                22
               ],
               "serif": [
-                70,
-                56,
-                40
+                62,
+                38,
+                26
               ],
               "art": [
-                150,
-                112,
-                48
+                120,
+                84,
+                30
               ]
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/ivory_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         },
         "nikah|nikkah|nikha|nikaah": {
           "background": "../mi_nikah/background.mp4",
@@ -686,29 +729,42 @@
             "max_text_width": 820,
             "ink_colors": {
               "script": [
-                120,
-                32,
-                70
+                104,
+                18,
+                50
               ],
               "caps": [
-                96,
-                74,
-                36
+                70,
+                40,
+                22
               ],
               "serif": [
-                70,
-                56,
-                40
+                62,
+                38,
+                26
               ],
               "art": [
-                150,
-                112,
-                48
+                120,
+                84,
+                30
               ]
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/ivory_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         },
         "baraat|barat|shaadi|shadi|wedding": {
           "background": "../mi_walima_night/background.mp4",
@@ -1141,6 +1197,7 @@
   "max_text_width": 720,
   "opening": "marblepanel",
   "animated": true,
+  "divider": "scroll",
   "preview_events": [
     "Nikah Ceremony",
     "Haldi",
