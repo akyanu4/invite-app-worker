@@ -1516,7 +1516,7 @@ def list_templates():
         if not (tj.parent / tpl.get("background", "background.mp4")).exists():
             log(f"skipping design '{tj.parent.name}': its background video is missing")
             continue
-        out.append((tj.parent.name, tpl))
+        out.append((tj.parent.name, _readable(tpl)))  # the same design load_design() gives, so fingerprints agree
     for name, m in _mixes().items():
         if (TEMPLATES / name).exists() or not (TEMPLATES / m.get("base", "") / "template.json").exists():
             continue
