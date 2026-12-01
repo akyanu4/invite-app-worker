@@ -58,6 +58,14 @@ for sc in story['scenes']:
         sc['background_override'], sc['look'] = c['background'], c['look']
         if 'bg_from' in c:
             sc['bg_from'] = c['bg_from']
+    if sc['id'] == 'invite':  # below the gold scroll the doves land on
+        pos = {'{invite_label}': 880, 'divider': 930, '{invite_hosts}': 960, '{invite_line1}': 1120,
+               '{invite_line2}': 1205}
+        for x in sc['slots']:
+            k = 'divider' if x.get('type') == 'divider' else x.get('text', '')
+            if k in pos:
+                x['y'] = pos[k]
+        sc['auto_place'] = False
     if sc['id'] in ('groom', 'bride'):  # below the gold scroll the doves land on, a little smaller to fit the frame
         w = sc['id']
         pos = {f'{{{w}_label}}': (850, 40), f'{{{w}_name}}': (930, 104), '{groom_nickname}': (1055, 72),
