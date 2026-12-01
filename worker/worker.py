@@ -610,9 +610,11 @@ def _add_parents_lines(scene, fmt):
 # Dates"; caps: labels and lines in capitals; serif: invitation lines, dates, venues and addresses.
 ROYAL_LUXURY = {"script": "PinyonScript-Regular.ttf", "title": "CormorantGaramond-VF.ttf",
                 "caps": "CormorantGaramond-VF.ttf", "serif": "EBGaramond-VF.ttf"}
+# Modern: Playfair Display + Lora + Montserrat Light (the plan's modern combination)
 MODERN_ELEGANCE = {"script": "Playfair-VF.ttf", "title": "Playfair-VF.ttf",
-                   "caps": "MontserratLight-VF.ttf", "serif": "Montserrat-VF.ttf"}
-ROYAL_TRADITIONAL = {"script": "Cinzel-VF.ttf", "title": "Cinzel-VF.ttf", "caps": "Cinzel-VF.ttf",
+                   "caps": "MontserratLight-VF.ttf", "serif": "Lora-VF.ttf"}
+# Traditional: Cinzel headings and labels + Great Vibes for the couple's names + EB Garamond details
+ROYAL_TRADITIONAL = {"script": "GreatVibes-Regular.ttf", "title": "Cinzel-VF.ttf", "caps": "Cinzel-VF.ttf",
                      "serif": "EBGaramond-VF.ttf"}
 # Cormorant Garamond titles with EB Garamond details is the default: most designs get it
 # Hyderabad / Nizami direction: Cormorant Garamond titles with EB Garamond details for most designs, Cinzel for
@@ -645,21 +647,36 @@ def slot_font(fonts, s):
 _codes_cache = {}
 
 
+LETTERING = {"royal": 0, "traditional": 2, "modern": 6}
+
+
+def lettering_style(name, tpl):
+    """Which of the plan's lettering styles suits a design (section 8: each style its own identity):
+    traditional for Nikah, masjid and night-sky designs; modern for the photo-style and sketch designs;
+    royal luxury (the default) for palaces, arches, marble, ivory and gold. A design may name its own
+    ("lettering": "royal" | "traditional" | "modern"); a colour mix follows its base design."""
+    own = tpl.get("lettering")
+    if own in LETTERING:
+        return own
+    base = name if (TEMPLATES / name / "template.json").exists() else _mixes().get(name, {}).get("base", name)
+    n = base.lower()
+    if any(w in n for w in ("nikah", "noor", "masjid", "moonlit", "night_walima", "mosque")):
+        return "traditional"
+    if n.startswith(("fc_", "sk_")) or any(w in n for w in (
+            "reception", "baraat_lights", "sangeet", "journey",  # photo-style and modern stories
+            "baraat_dance", "fireworks", "dholki", "dholak", "marigold", "haldi_glow",  # contemporary, festive
+            "babyshower", "birthday", "cradle")):  # the other occasions
+        return "modern"
+    return "royal"
+
+
+
 def font_set(name, tpl):
-    """The design's lettering: its own "font_set" number if it has one, else picked by its style number."""
-    k = tpl.get("font_set")
-    if isinstance(k, dict):  # a design with its own lettering
-        fs = dict(tpl["fonts"])
-        fs.update(k)
-        return {key: FONTS / v for key, v in fs.items()}
-    if k is None:
-        if not _codes_cache:
-            try:
-                _codes_cache.update(json.loads((ROOT / "style_codes.json").read_text(encoding="utf-8")))
-            except Exception:
-                pass
-        code = _codes_cache.get(name, "")
-        k = (int(code[3:]) - 1) % DESIGN_SETS if code[3:].isdigit() else 0
+    """The design's lettering, chosen by its style (lettering_style); a customer's own choice in the app is
+    applied on top of this (apply_text_style). Old per-design numbers and the Oswald set are no longer used."""
+    k = LETTERING[lettering_style(name, tpl)]
+    if isinstance(tpl.get("_customer_font"), int):
+        k = tpl["_customer_font"]
     fs = dict(tpl["fonts"])
     fs.update(FONT_SETS[k] if 0 <= k < len(FONT_SETS) else FONT_SETS[k % DESIGN_SETS])
     return {key: FONTS / v for key, v in fs.items()}
@@ -679,7 +696,7 @@ def apply_text_style(tpl, style):
     t = copy.deepcopy(tpl)
     f = style.get("font")
     if isinstance(f, int) and not isinstance(f, bool) and 0 <= f < len(CUSTOMER_FONT_SETS):
-        t["font_set"] = CUSTOMER_FONT_SETS[f]
+        t["_customer_font"] = CUSTOMER_FONT_SETS[f]
     k = TEXT_SIZES.get(style.get("size"), 1.0)
     if k != 1.0:
         for sc in t.get("scenes", []):
@@ -1122,15 +1139,31 @@ def _clip_boxes(slots):
     return out
 
 
+def _pic_hits(path, s, w, h, box, air=48, side=12):
+    """True when the painted part of a picture laid on the card (alpha) comes within `air` px above / `side` px
+    beside the text box: the people and flowers themselves, not the clear parts of the picture file."""
+    try:
+        key = ("hits", str(path), os.stat(path).st_mtime_ns)
+        A = _ink_box.cache.get(key)
+        if A is None:
+            A = np.asarray(Image.open(path).getchannel("A")) > 160
+            _ink_box.cache[key] = A
+    except Exception:
+        return False
+    x0p, y0p = s["x"] - w / 2, s["y"] - h / 2
+    X0, X1 = int(max(0, box[0] - side - x0p)), int(min(A.shape[1], box[2] + side - x0p))
+    Y0, Y1 = int(max(0, box[1] - x0p * 0 - y0p - 4)), int(min(A.shape[0], box[3] + air - y0p))
+    if X1 <= X0 or Y1 <= Y0:
+        return False
+    return bool(A[Y0:Y1, X0:X1].any())
+
+
 def _crowded(pngs, dy, clips=()):
     """True when a card's words overlap each other, a picture on the card, or the edge of the screen."""
     words, pics = [], list(_clip_boxes(clips))
     for p, w, h, s in pngs:
         if s.get("type") == "image" and not s.get("wash"):
-            ink = _ink_box(p)  # the people themselves (the picture file has clear margins), plus a little air
-            pics.append((s["x"] - w / 2 + ink[0] - 12, s["y"] - h / 2 + ink[1] - 48, s["x"] - w / 2 + ink[2] + 12,
-                         s["y"] - h / 2 + ink[3]) if ink else
-                        (s["x"] - w * 0.4, s["y"] - h * 0.45, s["x"] + w * 0.4, s["y"] + h * 0.5))
+            pics.append((p, s, w, h))  # tested against what is painted, not its outline (corner flowers)
         elif s.get("type") == "divider":
             continue
         elif "_text" in s or s.get("type") == "art":
@@ -1148,6 +1181,10 @@ def _crowded(pngs, dy, clips=()):
             if min(a[2], b[2]) - max(a[0], b[0]) > 10 and min(a[3], b[3]) - max(a[1], b[1]) > 6:
                 return True
         for b in pics:
+            if isinstance(b[0], (str, Path)) or hasattr(b[0], "suffix"):
+                if _pic_hits(*b, a):
+                    return True
+                continue
             ix, iy = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
             if ix > 0 and iy > 0:  # any touch of the people (with the air around them) counts
                 return True
@@ -1588,17 +1625,20 @@ def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
         ref = cv2.GaussianBlur(np.median(q[:, 100:170], axis=1)[:, None, :], (1, 0), sigmaX=0, sigmaY=6)
         deco = np.linalg.norm(q - ref, axis=2) > 48
         mask += (edge | deco).astype(np.float32) / len(frames)
-    for p, w, h, s in pngs:  # pictures laid on the card count as taken (their real outline, plus air above)
+    for p, w, h, s in pngs:  # pictures laid on the card count as taken: what is painted, with air above heads
         if s.get("type") == "image" and not s.get("wash"):
-            ink = _ink_box(p) if p is not None else None
-            if ink:
-                X0, Y0 = s["x"] - w / 2 + ink[0] - 12, s["y"] - h / 2 + ink[1] - 64  # clear air above their heads
-                X1, Y1 = s["x"] - w / 2 + ink[2] + 12, s["y"] - h / 2 + ink[3]
-            else:
-                X0, Y0, X1, Y1 = s["x"] - w * 0.42, s["y"] - h / 2, s["x"] + w * 0.42, s["y"] + h / 2
-            y0, y1 = int(max(0, Y0) // 4), int(min(1919, Y1) // 4)
-            x0, x1 = int(max(0, X0) // 4), int(min(1079, X1) // 4)
-            mask[y0:y1, x0:x1] = 1.0
+            try:
+                A = np.asarray(Image.open(p).getchannel("A").resize((max(1, int(w) // 4), max(1, int(h) // 4))))
+                A = (A > 160).astype(np.uint8)
+                A = cv2.dilate(A, np.ones((17, 7), np.uint8), anchor=(3, 0)).astype(np.float32)  # grows ~64 px upward
+            except Exception:
+                A = np.ones((max(1, int(h) // 4), max(1, int(w) // 4)), np.float32)
+            x0, y0 = int((s["x"] - w / 2) // 4), int((s["y"] - h / 2) // 4)
+            ys, xs = max(0, -y0), max(0, -x0)
+            y1, x1 = min(480, y0 + A.shape[0]), min(270, x0 + A.shape[1])
+            if y1 > max(0, y0) and x1 > max(0, x0):
+                sub = A[ys:ys + y1 - max(0, y0), xs:xs + x1 - max(0, x0)]
+                mask[max(0, y0):y1, max(0, x0):x1] = np.maximum(mask[max(0, y0):y1, max(0, x0):x1], sub)
     # as wide as the widest line of the card (a long title next to a moon needs its whole width open)
     widest = max([(_ink_box(p)[2] - _ink_box(p)[0]) for p, w, h, s in pngs
                   if "_text" in s and _ink_box(p)] or [0])
@@ -1609,9 +1649,9 @@ def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
     for width in (min_w, min_w - 80, min_w - 140):  # a narrower band (an arch's top) is fine for short lines
         band = _tallest_run(mask, width)
         if band:
-            found.append(band)
+            found.append(band + [width])  # [top, bottom, width]: the lines must then fit that width too
             if band[1] - band[0] >= 620:
-                return band
+                return band + [width]
     return max(found, key=lambda b: b[1] - b[0]) if found else None
 
 
@@ -1918,7 +1958,10 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 log("could not measure the open space:", e)
                 band = None
             if band:
-                sc_base = {**sc_base, "fit_box": band, "auto_place": False, "_auto_box": True}
+                bw = band[2] - 40  # the band's open width: no line wider than that
+                sc_base = {**sc_base, "fit_box": band[:2], "auto_place": False, "_auto_box": True,
+                           "slots": [{**x, "max_width": min(x.get("max_width") or 9999, bw)}
+                                     if x.get("type") in (None, "text") else x for x in sc_base["slots"]]}
                 sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
                                                if x.get("text") in narrow else x for x in sc_base["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
@@ -1939,7 +1982,10 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             except Exception:
                 band = None
             if band:
-                sc_base = {**sc_base, "fit_box": band}
+                bw = band[2] - 40
+                sc_base = {**sc_base, "fit_box": band[:2],
+                           "slots": [{**x, "max_width": min(x.get("max_width") or 9999, bw)}
+                                     if x.get("type") in (None, "text") else x for x in sc_base["slots"]]}
                 sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
                                                if x.get("text") in narrow else x for x in sc_base["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
