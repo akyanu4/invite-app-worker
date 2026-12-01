@@ -50,9 +50,10 @@ def log(*a):
 # light-to-medium weights for the variable fonts (never bold): refined, but never too thin to read
 FONT_WEIGHTS = {"CormorantGaramond-VF.ttf": 500, "EBGaramond-VF.ttf": 450, "Playfair-VF.ttf": 400,
                 "Cinzel-VF.ttf": 400, "Montserrat-VF.ttf": 400, "MontserratLight-VF.ttf": 300, "Lora-VF.ttf": 400,
-                "NotoNastaliqUrdu-VF.ttf": 400}
+                "NotoNastaliqUrdu-VF.ttf": 400, "LibreBaskerville-VF.ttf": 400, "NotoNaskhArabic-VF.ttf": 400}
 # letter spacing (share of the size) for lines in capitals: headings and labels breathe
-FONT_TRACKING = {"Cinzel-VF.ttf": 0.10, "CormorantGaramond-VF.ttf": 0.08, "MontserratLight-VF.ttf": 0.16,
+FONT_TRACKING = {"LibreBaskerville-VF.ttf": 0.06, "Lato-Regular.ttf": 0.08, "Lato-Light.ttf": 0.1,
+                 "Cinzel-VF.ttf": 0.10, "CormorantGaramond-VF.ttf": 0.08, "MontserratLight-VF.ttf": 0.16,
                  "Montserrat-VF.ttf": 0.06, "EBGaramond-VF.ttf": 0.05, "Playfair-VF.ttf": 0.05}
 _font_cache = {}
 
@@ -619,14 +620,31 @@ ROYAL_TRADITIONAL = {"script": "GreatVibes-Regular.ttf", "title": "Cinzel-VF.ttf
 # Cormorant Garamond titles with EB Garamond details is the default: most designs get it
 # Hyderabad / Nizami direction: Cormorant Garamond titles with EB Garamond details for most designs, Cinzel for
 # some; modern elegance only when the customer picks it (index 6, outside the six the designs take turns with)
+# more combinations from the plan's own lists (section 3), each for a style of section 8:
+# Classic: Libre Baskerville headings and capitals, Alex Brush names, Lato details (ivory, minimalist floral)
+CLASSIC_BASKERVILLE = {"script": "AlexBrush-Regular.ttf", "title": "LibreBaskerville-VF.ttf",
+                       "caps": "LibreBaskerville-VF.ttf", "serif": "Lato-Regular.ttf"}
+# Champagne: Cormorant Garamond headings, Allura names, Montserrat Light details and capitals (ivory and champagne)
+CHAMPAGNE = {"script": "Allura-Regular.ttf", "title": "CormorantGaramond-VF.ttf",
+             "caps": "MontserratLight-VF.ttf", "serif": "MontserratLight-VF.ttf"}
+# Mughal: Cinzel headings and capitals, Pinyon Script names, Lora details (Mughal royal, emerald and gold)
+MUGHAL = {"script": "PinyonScript-Regular.ttf", "title": "Cinzel-VF.ttf", "caps": "Cinzel-VF.ttf",
+          "serif": "Lora-VF.ttf"}
+# Contemporary: Playfair Display headings, Great Vibes names, Lato Light details, Montserrat Light capitals
+CONTEMPORARY = {"script": "GreatVibes-Regular.ttf", "title": "Playfair-VF.ttf", "caps": "MontserratLight-VF.ttf",
+                "serif": "Lato-Light.ttf"}
 FONT_SETS = [ROYAL_LUXURY, ROYAL_LUXURY, ROYAL_TRADITIONAL, ROYAL_LUXURY, ROYAL_LUXURY, ROYAL_TRADITIONAL,
-             MODERN_ELEGANCE]
+             MODERN_ELEGANCE, CLASSIC_BASKERVILLE, CHAMPAGNE, MUGHAL, CONTEMPORARY]
 DESIGN_SETS = 6
-CUSTOMER_FONT_SETS = [0, 6, 2]  # the customer's three choices in the app: royal luxury, modern, royal traditional
+# the customer's choices in the app, in this order: royal luxury, modern, traditional, classic, champagne, mughal,
+# contemporary (the app's lettering pictures font_0..font_6 follow the same order)
+CUSTOMER_FONT_SETS = [0, 6, 2, 7, 8, 9, 10]
 # the same point size looks bigger or smaller in different fonts; this evens them out
 FONT_SCALE = {"Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "Allura-Regular.ttf": 1.12,
               "CormorantGaramond-VF.ttf": 1.12, "EBGaramond-VF.ttf": 1.05, "Lora-VF.ttf": 0.95,
-              "Montserrat-VF.ttf": 0.88, "MontserratLight-VF.ttf": 0.9, "MarcellusSC-Regular.ttf": 1.04}
+              "Montserrat-VF.ttf": 0.88, "MontserratLight-VF.ttf": 0.9, "MarcellusSC-Regular.ttf": 1.04,
+              "LibreBaskerville-VF.ttf": 0.86, "Lato-Regular.ttf": 0.95, "Lato-Light.ttf": 0.95,
+              "AlexBrush-Regular.ttf": 1.08}
 # slots in the "script" font that carry people's names keep the names font; others (headings) use the title font
 NAME_KEYS = ("{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}", "{compliments}", "{name}",
              "{baby_name}", "{child_name}", "{groom_nickname}")
@@ -647,7 +665,7 @@ def slot_font(fonts, s):
 _codes_cache = {}
 
 
-LETTERING = {"royal": 0, "traditional": 2, "modern": 6}
+LETTERING = {"royal": 0, "traditional": 2, "modern": 6, "classic": 7, "champagne": 8, "mughal": 9, "contemporary": 10}
 
 
 def lettering_style(name, tpl):

@@ -215,7 +215,7 @@ async function route(req: Request): Promise<Response> {
     // lettering: the customer's font style (one of six), text size and position; anything else is ignored
     const ts = typeof x.text_style === 'object' && x.text_style ? x.text_style : {};
     const textStyle = {
-      font: Number.isInteger(ts.font) && ts.font >= 0 && ts.font < 3 ? ts.font : undefined,
+      font: Number.isInteger(ts.font) && ts.font >= 0 && ts.font < 7 ? ts.font : undefined, // the seven lettering styles
       size: ['smaller', 'normal', 'larger'].includes(ts.size) ? ts.size : 'normal',
       position: ['higher', 'auto', 'lower'].includes(ts.position) ? ts.position : 'auto',
     };

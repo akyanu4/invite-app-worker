@@ -140,7 +140,7 @@ export type VideoFile = { id: string; title: string; videoUrl: string };
 
 /** The customer's own lettering choices; the worker keeps text clear of the picture whatever they pick. */
 export type TextStyle = {
-  /** One of the six font sets (0-5); left out = the design's own lettering. */
+  /** One of the seven lettering styles (0-6); left out = the design's own lettering. */
   font?: number;
   size: 'smaller' | 'normal' | 'larger';
   position: 'higher' | 'auto' | 'lower';

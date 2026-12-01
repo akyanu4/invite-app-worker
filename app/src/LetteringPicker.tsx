@@ -10,8 +10,13 @@ const SAMPLES = [
   require('../assets/lettering/font_0.png'),
   require('../assets/lettering/font_1.png'),
   require('../assets/lettering/font_2.png'),
+  require('../assets/lettering/font_3.png'),
+  require('../assets/lettering/font_4.png'),
+  require('../assets/lettering/font_5.png'),
+  require('../assets/lettering/font_6.png'),
 ];
-const STYLE_NAMES = ['Royal luxury', 'Modern elegance', 'Royal traditional'];
+// same order as the worker's CUSTOMER_FONT_SETS
+const STYLE_NAMES = ['Royal luxury', 'Modern elegance', 'Royal traditional', 'Classic', 'Champagne', 'Mughal', 'Contemporary'];
 
 function Tile(props: { on: boolean; label: string; onPress: () => void; children: React.ReactNode }) {
   return (
