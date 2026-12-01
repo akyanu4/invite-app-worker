@@ -735,7 +735,20 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/night_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         },
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../mi_walima_night/background.mp4",
@@ -766,7 +779,20 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/night_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         },
         "valima|walima|reception|dawat": {
           "background": "../mi_walima_night/background.mp4",
@@ -797,7 +823,20 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 0
+          "bg_from": 0,
+          "slots": [
+            {
+              "type": "image",
+              "src": "washes/night_top.png",
+              "size": 1920,
+              "x": 540,
+              "y": 960,
+              "in": 0,
+              "dur": 20,
+              "reveal": "blur",
+              "wash": true
+            }
+          ]
         }
       },
       "auto_place": false

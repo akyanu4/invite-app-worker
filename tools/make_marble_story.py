@@ -34,6 +34,11 @@ ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 820),
       r'baraat|barat|shaadi|shadi|wedding': card('mi_walima_night', -620, 820, NIGHT, 200),
       r'rukhsati|ruksati|rukhsat|vidaai|bidaai': card('mi_walima_night', -620, 820, NIGHT, 300),
       r'valima|walima|reception|dawat': card('mi_walima_night', -620, 820, NIGHT)}
+NIGHT_SHADE = {'type': 'image', 'src': 'washes/night_top.png', 'size': 1920, 'x': 540, 'y': 960, 'in': 0, 'dur': 20,
+               'reveal': 'blur', 'wash': True}  # the night sky darkened behind the words, so the address clears the arch
+for k, v in ev.items():
+    if 'mi_walima_night' in v['background']:
+        v['slots'] = [NIGHT_SHADE]
 
 DUA = {'id': 'dua', 'start_frame': 0, 'end_frame': 270, 'transition_in': 'fade', 'skip_if_empty': ['dua_text'],
        'background_override': '../mi_dua/background.mp4', 'bg_from': 0, 'auto_place': False,
