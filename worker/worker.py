@@ -1038,8 +1038,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
                     big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
                     # names of people stay on one line; a hall or a family list may go onto two lines
-                    two = s["font"] != "script" or any(k in s["text"] for k in ("{compliments}", "{invite_hosts}",
-                                                                                 "{groom_name}", "{bride_name}"))
+                    two = s["font"] != "script" or len(text.split()) >= 3 or any(
+                        k in s["text"] for k in ("{compliments}", "{invite_hosts}", "{groom_name}", "{bride_name}"))
                     w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
                     s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
                 else:
@@ -1220,9 +1220,16 @@ def tidy_fields(fields):
     """Fixes what a card often leaves out: a name that is really a relation ("Daughter of") is no name, and a
     couple card with only one name drops its "with"."""
     f = dict(fields)
-    for k in ("bride_short", "groom_short", "bride_name", "groom_name"):
-        if NOT_A_NAME.match(str(f.get(k) or "")):
-            f[k] = ""
+    for who in ("bride", "groom"):
+        father = str(f.get(f"{who}_father") or "").strip()
+        if NOT_A_NAME.match(str(f.get(f"{who}_name") or "")):
+            f[f"{who}_name"] = ""
+        short = str(f.get(f"{who}_short") or "").strip()
+        if father and not str(f.get(f"{who}_name") or "").strip() and (not short or NOT_A_NAME.match(short)):
+            # the card names the bride by her parents: "Fardeen with Daughter of", her parents under it
+            f[f"{who}_short"] = "Daughter of" if who == "bride" else "Son of"
+        elif NOT_A_NAME.match(short) and not father:
+            f[f"{who}_short"] = ""  # "Daughter of" with no parents to name says nothing
     if not str(f.get("bride_short") or "").strip() or not str(f.get("groom_short") or "").strip():
         f["couple_joiner"] = ""
     return f
