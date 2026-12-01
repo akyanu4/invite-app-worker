@@ -208,7 +208,7 @@
           "size": 78,
           "max_width": 700,
           "x": 540,
-          "y": 520,
+          "y": 1170,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -216,10 +216,10 @@
         {
           "text": "{couple_title}",
           "font": "caps",
-          "size": 40,
+          "size": 36,
           "max_width": 760,
           "x": 540,
-          "y": 640,
+          "y": 1236,
           "in": 20,
           "dur": 20
         },
@@ -227,17 +227,17 @@
           "type": "divider",
           "width": 260,
           "x": 540,
-          "y": 700,
+          "y": 1280,
           "in": 26,
           "dur": 20
         },
         {
           "text": "{groom_short}",
           "font": "script",
-          "size": 190,
-          "max_width": 820,
+          "size": 140,
+          "max_width": 760,
           "x": 540,
-          "y": 830,
+          "y": 1405,
           "in": 40,
           "dur": 26,
           "reveal": "blur"
@@ -245,20 +245,20 @@
         {
           "text": "{couple_joiner}",
           "font": "script",
-          "size": 90,
+          "size": 64,
           "max_width": 400,
           "x": 540,
-          "y": 968,
+          "y": 1508,
           "in": 50,
           "dur": 24
         },
         {
           "text": "{bride_short}",
           "font": "script",
-          "size": 150,
-          "max_width": 820,
+          "size": 120,
+          "max_width": 760,
           "x": 540,
-          "y": 1095,
+          "y": 1605,
           "in": 58,
           "dur": 26,
           "reveal": "blur"
@@ -302,7 +302,8 @@
         },
         "date_layout": "pipe"
       },
-      "bg_from": 0
+      "bg_from": 0,
+      "auto_place": false
     },
     {
       "id": "groom",
@@ -518,7 +519,7 @@
           "size": 96,
           "max_width": 860,
           "x": 540,
-          "y": 92,
+          "y": 142,
           "in": 18,
           "dur": 26
         },
@@ -528,7 +529,7 @@
           "size": 54,
           "max_width": 860,
           "x": 540,
-          "y": 262,
+          "y": 312,
           "in": 32,
           "dur": 24
         },
@@ -538,7 +539,7 @@
           "size": 42,
           "max_width": 820,
           "x": 540,
-          "y": 262,
+          "y": 312,
           "in": 42,
           "dur": 24
         },
@@ -546,7 +547,7 @@
           "type": "divider",
           "width": 300,
           "x": 540,
-          "y": 368,
+          "y": 418,
           "in": 50,
           "dur": 20
         },
@@ -556,7 +557,7 @@
           "size": 50,
           "max_width": 880,
           "x": 540,
-          "y": 428,
+          "y": 478,
           "in": 56,
           "dur": 24
         },
@@ -566,7 +567,7 @@
           "size": 33,
           "max_width": 860,
           "x": 540,
-          "y": 492,
+          "y": 542,
           "in": 64,
           "dur": 26
         },
@@ -576,7 +577,7 @@
           "size": 33,
           "max_width": 860,
           "x": 540,
-          "y": 530,
+          "y": 580,
           "in": 70,
           "dur": 26
         }

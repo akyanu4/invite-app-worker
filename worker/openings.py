@@ -1245,13 +1245,24 @@ def filmed_opening(kind, target, out_mp4, initials, script_font, fps, names=None
     return (n + 3) / rate
 
 
-def _names_on_rect(f, art, rect, u):
-    """The names written (up to progress u) in raised gold, centred in a still card's rectangle."""
+def _tight(art, pad=12):
+    """The names art cut to the width the names actually use, so short names can be drawn large."""
+    nrgb, nalpha, nshadow, nrows = art
+    cols = np.where(nalpha.max(0) > 0.05)[0]
+    if not len(cols):
+        return art
+    x0, x1 = max(0, cols[0] - pad), min(nalpha.shape[1], cols[-1] + pad + 1)
+    return (nrgb[:, x0:x1], nalpha[:, x0:x1], nshadow[:, x0:x1], [(a, b, m[:, x0:x1]) for a, b, m in nrows])
+
+
+def _names_on_rect(f, art, rect, u, fill=0.8):
+    """The names written (up to progress u) in raised gold, centred in a still card's rectangle.
+    fill: the share of the rectangle's width the (1000 px wide) names art may take."""
     if u <= 0:
         return f
     nrgb, nalpha, nshadow, nrows = art
     x, y, w, h = rect
-    z = min(w * 0.8 / nalpha.shape[1], h * 0.78 / nalpha.shape[0])
+    z = min(w * fill / nalpha.shape[1], h * 0.78 / nalpha.shape[0])
     ww, hh = int(nalpha.shape[1] * z), int(nalpha.shape[0] * z)
     x0, y0 = int(x + (w - ww) / 2), int(y + (h - hh) / 2)
     reveal, tip = _write_mask(nrows, nalpha.shape, u)
@@ -1415,7 +1426,7 @@ def marble_opening(target, out_mp4, initials, script_font, fps, names=None):
             fr = cv2.resize(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), (W, H), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
             clip.append(np.clip(fr * 1.4 - cv2.GaussianBlur(fr, (0, 0), 2.0) * 0.4, 0, 255))
         cap.release()
-    art = _names_art(names or [initials], script_font)
+    art = _tight(_names_art(names or [initials], script_font))
     cx0, cy0, cx1, cy1 = MARBLE_CROP
     z_end = W / (cx1 - cx0)
     c_end = ((cx0 + cx1) / 2, (cy0 + cy1) / 2)
@@ -1443,8 +1454,8 @@ def marble_opening(target, out_mp4, initials, script_font, fps, names=None):
             # the names, written in gold on the plain middle; they fade as the camera reaches the first card
             fade = 1 - ease(seg(t, T_PUSH[1] - 0.5, T_PUSH[1] + 0.2))
             if t >= T_WRITE[0] and fade > 0:
-                g = _names_on_rect(f.copy(), art, (px0 + 20, py0 + 120, px1 - px0 - 40, py1 - py0 - 300),
-                                   ease(seg(t, *T_WRITE)))
+                g = _names_on_rect(f.copy(), art, (px0 - 10, py0 + 60, px1 - px0 + 20, py1 - py0 - 160),
+                                   ease(seg(t, *T_WRITE)), fill=0.9)  # names large: across the panel's plain middle
                 f = blend(f, g, fade)
             u = ease(seg(t, *T_PUSH))
             z = blend(1.0 + 0.04 * seg(t, 0, T_PUSH[0]), z_end, u)

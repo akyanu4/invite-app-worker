@@ -58,11 +58,20 @@ for sc in story['scenes']:
         sc['background_override'], sc['look'] = c['background'], c['look']
         if 'bg_from' in c:
             sc['bg_from'] = c['bg_from']
-    if sc['id'] == 'couple':  # names in the sky over the gazebo, the plaque at the foot stays for the families
+    if sc['id'] == 'couple':  # the names on the big plaque at the foot of the pool, the verse on the water above it
+        pos = {'calligraphy/azwaja.png': (1170, None), '{couple_title}': (1236, 36), 'divider': (1280, None),
+               '{groom_short}': (1405, 140), '{couple_joiner}': (1508, 64), '{bride_short}': (1605, 120)}
         for x in sc['slots']:
-            k = x.get('text', x.get('src', ''))
+            k = 'divider' if x.get('type') == 'divider' else x.get('text', x.get('src', ''))
             if k in ('{couple_line}',):
                 x['text'] = ''
+            if k in pos:
+                x['y'], z = pos[k]
+                if z:
+                    x['size'] = z
+                if k in ('{groom_short}', '{bride_short}'):
+                    x['max_width'] = 760
+        sc['auto_place'] = False
     if sc['id'] == 'closing':  # the families on the gazebo's plaque
         for x in sc['slots']:
             x['y'] = int(1500 + (x['y'] - 960) * 0.55)
@@ -72,8 +81,8 @@ for sc in story['scenes']:
         sc['event_backgrounds'] = ev
         # every function picture keeps its top ~38% plain: the whole card goes there, set out compactly
         # (the one-line date pulls the lines above down and the lines below up by about 52 px: allowed for here)
-        lay = {'{title}': (92, 96), '{date}': (262, 54), '{time}': (262, 42), 'divider': (368, None),
-               '{venue}': (428, 50), '{address1}': (492, 33), '{address2}': (530, 33)}
+        lay = {'{title}': (142, 96), '{date}': (312, 54), '{time}': (312, 42), 'divider': (418, None),
+               '{venue}': (478, 50), '{address1}': (542, 33), '{address2}': (580, 33)}
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text')
             if k in lay:
