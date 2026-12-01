@@ -895,28 +895,18 @@
       "skip_if_empty": [
         "dua_text"
       ],
-      "background_override": "../mi_rose_frame/background.mp4",
-      "bg_from": 600,
+      "background_override": "../mi_dua/background.mp4",
+      "bg_from": 0,
+      "auto_place": false,
       "slots": [
-        {
-          "type": "art",
-          "src": "calligraphy/allah_medallion.png",
-          "size": 190,
-          "max_width": 420,
-          "x": 540,
-          "y": 560,
-          "in": 6,
-          "dur": 30,
-          "reveal": "blur"
-        },
         {
           "text": "{dua_title}",
           "font": "script",
-          "size": 100,
-          "max_width": 560,
+          "size": 92,
+          "max_width": 860,
           "x": 540,
-          "y": 760,
-          "in": 20,
+          "y": 390,
+          "in": 10,
           "dur": 26,
           "reveal": "blur"
         },
@@ -924,26 +914,26 @@
           "type": "divider",
           "width": 260,
           "x": 540,
-          "y": 850,
-          "in": 28,
+          "y": 462,
+          "in": 20,
           "dur": 20
         },
         {
           "text": "{dua_text}",
           "font": "serif",
-          "size": 52,
-          "max_width": 580,
+          "size": 44,
+          "max_width": 860,
           "x": 540,
-          "y": 1020,
-          "in": 36,
+          "y": 565,
+          "in": 28,
           "dur": 30,
-          "lines": 4,
-          "chars_per_line": 24
+          "lines": 3,
+          "chars_per_line": 34
         }
       ],
       "look": {
         "text_dy": 0,
-        "max_text_width": 580,
+        "max_text_width": 860,
         "ink_colors": {
           "script": [
             120,

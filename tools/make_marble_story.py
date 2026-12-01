@@ -36,15 +36,14 @@ ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 820),
       r'valima|walima|reception|dawat': card('mi_walima_night', -620, 820, NIGHT)}
 
 DUA = {'id': 'dua', 'start_frame': 0, 'end_frame': 270, 'transition_in': 'fade', 'skip_if_empty': ['dua_text'],
-       'background_override': '../mi_rose_frame/background.mp4', 'bg_from': 600,
-       'slots': [{'type': 'art', 'src': 'calligraphy/allah_medallion.png', 'size': 190, 'max_width': 420, 'x': 540,
-                  'y': 560, 'in': 6, 'dur': 30, 'reveal': 'blur'},
-                 {'text': '{dua_title}', 'font': 'script', 'size': 100, 'max_width': 560, 'x': 540, 'y': 760,
-                  'in': 20, 'dur': 26, 'reveal': 'blur'},
-                 {'type': 'divider', 'width': 260, 'x': 540, 'y': 850, 'in': 28, 'dur': 20},
-                 {'text': '{dua_text}', 'font': 'serif', 'size': 52, 'max_width': 580, 'x': 540, 'y': 1020,
-                  'in': 36, 'dur': 30, 'lines': 4, 'chars_per_line': 24}],
-       'look': {'text_dy': 0, 'max_text_width': 580, 'ink_colors': INK}}
+       'background_override': '../mi_dua/background.mp4', 'bg_from': 0, 'auto_place': False,
+       # the couple with their hands raised in dua (faceless); the words sit on the plain wall under the rose garland
+       'slots': [{'text': '{dua_title}', 'font': 'script', 'size': 92, 'max_width': 860, 'x': 540, 'y': 390,
+                  'in': 10, 'dur': 26, 'reveal': 'blur'},
+                 {'type': 'divider', 'width': 260, 'x': 540, 'y': 462, 'in': 20, 'dur': 20},
+                 {'text': '{dua_text}', 'font': 'serif', 'size': 44, 'max_width': 860, 'x': 540, 'y': 565,
+                  'in': 28, 'dur': 30, 'lines': 3, 'chars_per_line': 34}],
+       'look': {'text_dy': 0, 'max_text_width': 860, 'ink_colors': INK}}
 
 story = copy.deepcopy(base)
 scenes = []
