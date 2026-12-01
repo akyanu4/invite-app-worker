@@ -48,12 +48,14 @@ for k, v in ev.items():
 DUA = {'id': 'dua', 'start_frame': 0, 'end_frame': 270, 'transition_in': 'fade', 'skip_if_empty': ['dua_text'],
        'background_override': '../mi_dua/background.mp4', 'bg_from': 0, 'auto_place': False,
        # the couple with their hands raised in dua (faceless); the words sit on the plain wall under the rose garland
-       'slots': [{'text': '{dua_title}', 'font': 'script', 'size': 92, 'max_width': 860, 'x': 540, 'y': 390,
+       'slots': [{'text': '{dua_title}', 'font': 'script', 'size': 96, 'max_width': 860, 'x': 540, 'y': 290,
                   'in': 10, 'dur': 26, 'reveal': 'blur'},
-                 {'type': 'divider', 'width': 260, 'x': 540, 'y': 462, 'in': 20, 'dur': 20},
-                 {'text': '{dua_text}', 'font': 'serif', 'size': 44, 'max_width': 860, 'x': 540, 'y': 565,
+                 {'type': 'divider', 'width': 260, 'x': 540, 'y': 365, 'in': 20, 'dur': 20},
+                 {'text': '{dua_text}', 'font': 'serif', 'size': 48, 'max_width': 860, 'x': 540, 'y': 475,
                   'in': 28, 'dur': 30, 'lines': 3, 'chars_per_line': 34}],
-       'look': {'text_dy': 0, 'max_text_width': 860, 'ink_colors': INK}}
+       'look': {'text_dy': 0, 'max_text_width': 860, 'ink_colors': INK},
+       # the plain wall between the rose garland and the flowered screen: the words stay inside it
+       'fit_box': [215, 595], 'sized_for_phone': True}
 
 story = copy.deepcopy(base)
 scenes = []
