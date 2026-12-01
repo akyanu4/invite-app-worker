@@ -2073,14 +2073,14 @@ def merge_same_place_events(events):
     out = []
     for e in events or []:
         t = (e.get("title") or "").strip()
-        meal = re.search(r"(?i)\b(dinner|lunch|dawat|khana|reception)\b", t)
+        meal = re.search(r"(?i)\b(dinner|lunch|khana)\b", t)  # a meal; a Reception or Dawat is a function of its own
         host = None
         for o in out:
             same_place = norm(o.get("venue")) and norm(o.get("venue")) == norm(e.get("venue"))
             same_day = norm(o.get("date")) == norm(e.get("date")) or not norm(e.get("date"))
             ot = (o.get("title") or "").strip()
-            base = re.sub(r"(?i)\s*\b(dinner|lunch|dawat|khana|reception)\b\s*", " ", t).strip()
-            if same_place and same_day and (norm(base) == norm(ot) or (meal and not base) or norm(t) == norm(ot)):
+            base = re.sub(r"(?i)\s*\b(dinner|lunch|khana)\b\s*", " ", t).strip()
+            if same_place and same_day and (norm(base) == norm(ot) or (meal and not base)):
                 host = o
                 break
         if host is None:
