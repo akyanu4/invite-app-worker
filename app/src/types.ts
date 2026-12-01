@@ -88,6 +88,16 @@ export type Order = {
   queue_position?: number;
 };
 
+/** A shop's own card at the end of its videos ("Video invitation by ..."). */
+export type ShopAd = {
+  enabled: boolean;
+  name: string;
+  tagline?: string;
+  phone?: string;
+  address?: string;
+  logo_url?: string;
+};
+
 export type ShopUser = {
   id: string;
   phone: string;
@@ -96,6 +106,7 @@ export type ShopUser = {
   city?: string;
   status: 'pending' | 'approved' | 'rejected';
   created_at?: string;
+  ad?: ShopAd | null;
 };
 
 export type Promo = {

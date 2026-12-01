@@ -35,7 +35,23 @@ const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0
 const normPhone = (v: unknown) => str(v, 20).replace(/[^\d+]/g, '');
 
 function publicUser(u: any) {
-  return { id: u.id, phone: u.phone, name: u.name, shop_name: u.shop_name, city: u.city, status: u.status };
+  return { id: u.id, phone: u.phone, name: u.name, shop_name: u.shop_name, city: u.city, status: u.status, ad: u.ad ?? null };
+}
+
+const LOGO_URL = /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.*invites\/logos\//;
+const CARD_URL = /^https:\/\/res\.cloudinary\.com\//;
+
+/** The shop's end card as saved by the shop: only these fields, trimmed; a logo only from our own uploads. */
+function cleanAd(x: any) {
+  const logo = str(x?.logo_url, 500);
+  return {
+    enabled: x?.enabled === true,
+    name: str(x?.name, 60),
+    tagline: str(x?.tagline, 80),
+    phone: str(x?.phone, 40),
+    address: str(x?.address, 100),
+    logo_url: LOGO_URL.test(logo) ? logo : '',
+  };
 }
 
 /** What the app may see about an order. The clean video link appears only after payment. */
@@ -134,6 +150,14 @@ async function route(req: Request): Promise<Response> {
     if (!u || !checkPassword(str(x.password, 100), u.pass_hash)) throw new HttpError(401, 'Mobile number or password is incorrect.');
     return json({ token: signToken({ sub: u.id, role: 'shop' }), user: publicUser(u) });
   }
+  if (m === 'POST' && a === 'auth' && b === 'ad') {
+    const u = await currentShop(req);
+    if (!u) throw new HttpError(401, 'Not signed in.');
+    const ad = cleanAd(await body(req));
+    if (ad.enabled && !ad.name) throw new HttpError(400, 'Enter the name to show at the end of your videos.');
+    await q('UPDATE users SET ad = $2 WHERE id = $1', [u.id, JSON.stringify(ad)]);
+    return json({ user: publicUser(await one('SELECT * FROM users WHERE id = $1', [u.id])) });
+  }
   if (m === 'GET' && a === 'auth' && b === 'me') {
     const u = await currentShop(req);
     if (!u) throw new HttpError(401, 'Not signed in.');
@@ -150,6 +174,8 @@ async function route(req: Request): Promise<Response> {
     const x = await body(req).catch(() => ({}) as Record<string, unknown>);
     // kind "music": a customer's own song (uploaded as a Cloudinary video/audio file)
     if (x.kind === 'music') return json(cloudinaryUploadSignature(`invites/songs/${randomId('song', 12)}`));
+    // kind "logo": a shop's logo for the card at the end of its videos
+    if (x.kind === 'logo') return json(cloudinaryUploadSignature(`invites/logos/${randomId('logo', 12)}`));
     return json(cloudinaryUploadSignature(`invites/cards/${randomId('card', 12)}`));
   }
 
@@ -160,8 +186,11 @@ async function route(req: Request): Promise<Response> {
     const category = str(x.category, 40);
     const template = str(x.template, 60);
     if (!category || !template) throw new HttpError(400, 'Choose a design first.');
-    const cardUrl = str(x.card_image_url, 500);
-    if (cardUrl && !/^https:\/\/res\.cloudinary\.com\//.test(cardUrl)) throw new HttpError(400, 'Card photo must be uploaded through the app.');
+    // one card photo, or several (e.g. a separate Nikah card and Valima card), read together
+    const cardUrls = (Array.isArray(x.card_image_urls) ? x.card_image_urls : [x.card_image_url])
+      .map((v: unknown) => str(v, 500)).filter(Boolean).slice(0, 4);
+    if (cardUrls.some((u: string) => !CARD_URL.test(u))) throw new HttpError(400, 'Card photo must be uploaded through the app.');
+    const cardUrl = cardUrls[0] ?? '';
     const fields = typeof x.fields === 'object' && x.fields ? x.fields : {};
     const events = Array.isArray(x.events) ? x.events.slice(0, 6) : [];
     if (!cardUrl && !Object.values(fields).some((v) => typeof v === 'string' && v.trim())) {
@@ -192,8 +221,12 @@ async function route(req: Request): Promise<Response> {
     const OPENINGS = ['envelope', 'velvetbox', 'haveli', 'hallcard', 'bismillah', 'curtain', 'shutters', 'scroll', 'jaali', 'petals',
       'bluepetals', 'lanterns', 'golddust', 'giftbox', 'none'];
     const opening = OPENINGS.includes(str(x.opening, 20)) ? str(x.opening, 20) : undefined;
+    // a signed-in shop that turned on its end card gets it on every video it makes
+    const ad = shop && shop.status !== 'rejected' && shop.ad?.enabled && shop.ad?.name ? cleanAd(shop.ad) : undefined;
     const job = {
       id, category, template, fields, events, card_image_url: cardUrl || undefined, ai_quality: ai, opening,
+      card_image_urls: cardUrls.length > 1 ? cardUrls : undefined,
+      shop_ad: ad ? { name: ad.name, tagline: ad.tagline, phone: ad.phone, address: ad.address, logo_url: ad.logo_url } : undefined,
       music_id: musicUrl ? undefined : musicId, music_url: musicUrl || undefined,
       text_style: textStyle.font === undefined && textStyle.size === 'normal' && textStyle.position === 'auto'
         ? undefined : textStyle,

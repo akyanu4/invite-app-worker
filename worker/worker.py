@@ -299,6 +299,8 @@ AI_MODELS = {
 
 
 def read_card(image_url, category="marriage", quality="accurate"):
+    """image_url: one photo's address, or a list of them (e.g. a separate Nikah card and Valima card)."""
+    urls = [u for u in (image_url if isinstance(image_url, (list, tuple)) else [image_url]) if u][:4]
     import anthropic
     if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
         raise ValueError("Reading card photos needs a Claude API key. Add ANTHROPIC_API_KEY=... to the "
@@ -310,6 +312,11 @@ def read_card(image_url, category="marriage", quality="accurate"):
     log(f"reading card ({quality}) with", model)
     tool = card_tool(cat)
     prompt = card_prompt(cat) + "\nAnswer only by calling the save_card tool."
+    if len(urls) > 1:
+        prompt = (f"There are {len(urls)} photos: separate printed cards for the same family's celebration (for example "
+                  "one for the Nikah and one for the Valima). Read all of them and combine them into ONE answer: the "
+                  "people's names and families once, and every function from every card as its own event, in date "
+                  "order, without repeating a function that appears on more than one card.\n") + prompt
     # Forcing the tool is the most reliable, but some models (e.g. Sonnet 5.5) refuse a forced
     # tool_choice; for those we ask nicely and also accept a JSON answer written as text.
     forced = model not in _NO_FORCED_TOOL
@@ -322,7 +329,7 @@ def read_card(image_url, category="marriage", quality="accurate"):
                 tools=[tool],
                 tool_choice={"type": "tool", "name": "save_card"} if forced else {"type": "auto"},
                 messages=[{"role": "user", "content": [
-                    {"type": "image", "source": {"type": "url", "url": image_url}},
+                    *({"type": "image", "source": {"type": "url", "url": u}} for u in urls),
                     {"type": "text", "text": prompt},
                 ]}],
             )
@@ -1407,6 +1414,90 @@ def save_the_date_from_events(fields, events):
     return f
 
 
+def shop_end_card(ad, tpl, tname, last_clip, work, seconds=4.0):
+    """The videographer's or shop's own card at the very end ("Video invitation by ..."): their name, a line about
+    them, phone, address and logo, over a soft, darkened still of the last card. Returns (path, seconds, "fade")."""
+    name = str(ad.get("name") or "").strip()
+    if not name:
+        return None
+    fonts = font_set(tname, tpl)
+    W, H = 1080, 1920
+    still = work / "end_bg.png"
+    run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i", str(last_clip), "-frames:v", "1",
+         "-vf", f"scale={W}:{H}", str(still)])
+    bg = Image.open(still).convert("RGB").filter(ImageFilter.GaussianBlur(22))
+    bg = Image.blend(bg, Image.new("RGB", (W, H), (18, 14, 12)), 0.62)
+    im = bg.convert("RGBA")
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    gold, ivory = (232, 196, 120, 255), (250, 242, 226, 255)
+
+    def font(key, size):
+        return ImageFont.truetype(str(fonts.get(key) or fonts["serif"]), size)
+
+    def line(text, key, size, colour, y, max_w=920):
+        while size > 26 and font(key, size).getbbox(text)[2] - font(key, size).getbbox(text)[0] > max_w:
+            size -= 4
+        f = font(key, size)
+        bb = d.textbbox((0, 0), text, font=f)
+        x = (W - (bb[2] - bb[0])) / 2 - bb[0]
+        d.text((x + 3, y + 3 - bb[1]), text, font=f, fill=(0, 0, 0, 150))
+        d.text((x, y - bb[1]), text, font=f, fill=colour)
+        return y + (bb[3] - bb[1])
+
+    logo = None
+    src = str(ad.get("logo_url") or "").strip()
+    if src:
+        try:
+            path = work / "shop_logo"
+            if os.path.exists(src):
+                shutil.copy(src, path)
+            else:
+                with urllib.request.urlopen(src, timeout=20) as fh:
+                    path.write_bytes(fh.read())
+            logo = Image.open(path).convert("RGBA")
+            logo.thumbnail((360, 300), Image.LANCZOS)
+        except Exception as e:
+            log("could not use the shop logo:", e)
+            logo = None
+    # the block of lines, centred on the screen
+    rows = [("Video invitation by", "caps", 46, ivory, 40)]
+    if logo:
+        rows.append(("__logo__", None, 0, None, 40))
+    rows.append((name, "script", 150, gold, 46))
+    for key, kind, size in (("tagline", "serif", 54), ("phone", "caps", 60), ("address", "serif", 46)):
+        v = str(ad.get(key) or "").strip()
+        if v:
+            rows.append(((("Call / WhatsApp  " + v) if key == "phone" else v), kind, size, ivory if key != "phone" else gold, 30))
+    heights = []
+    for text, kind, size, _, gap in rows:
+        if text == "__logo__":
+            heights.append(logo.height + gap)
+        else:
+            bb = font(kind, size).getbbox(text)
+            heights.append(min(bb[3] - bb[1], size * 1.4) + gap)
+    y = (H - sum(heights)) / 2
+    for (text, kind, size, colour, gap), h in zip(rows, heights):
+        if text == "__logo__":
+            layer.alpha_composite(logo, (int((W - logo.width) / 2), int(y)))
+            y += logo.height + gap
+        else:
+            y = line(text, kind, size, colour, y) + gap
+    # thin gold rules above and below the block
+    for yy in ((H - sum(heights)) / 2 - 50, y + 20):
+        d.line([(W / 2 - 170, yy), (W / 2 + 170, yy)], fill=(232, 196, 120, 200), width=3)
+    im.alpha_composite(layer)
+    card = work / "shop_end.png"
+    im.convert("RGB").save(card)
+    out = work / "shop_end.mp4"
+    fps = tpl["fps"]
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", str(card), "-vf",
+         f"format=yuv420p,loop=-1:1,trim=duration={seconds},zoompan=z='1+0.00025*on':x='iw/2-(iw/zoom/2)':"
+         f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps}", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+         "-pix_fmt", "yuv420p", "-an", str(out)])
+    return out, seconds, "fade"
+
+
 def render_job(job, out_path, preview_path=None):
     tname = job.get("template") or "rose_gold"
     try:
@@ -1420,8 +1511,9 @@ def render_job(job, out_path, preview_path=None):
     cat = load_categories().get(category, {})
     fields, events = dict(cat.get("defaults", {})), []
     fields.update(tpl.get("defaults", {}))
-    if job.get("card_image_url") and not job.get("skip_card_reading"):
-        got = read_card(job["card_image_url"], category, job.get("ai_quality", "accurate"))
+    cards = job.get("card_image_urls") or ([job["card_image_url"]] if job.get("card_image_url") else [])
+    if cards and not job.get("skip_card_reading"):
+        got = read_card(cards, category, job.get("ai_quality", "accurate"))
         # a blank from the card never replaces the design's own wording (the dua, "Please save the date", ...)
         fields.update({k: v for k, v in got.get("fields", {}).items() if v is not None and str(v).strip()})
         events = got.get("events", [])
@@ -1441,6 +1533,13 @@ def render_job(job, out_path, preview_path=None):
             log(f"scene {i + 1}: {sc['id']}")
             p, d = render_scene(tpl, tdir, sc, f, work, i, name=tname)
             clips.append((p, d, tr))
+        if isinstance(job.get("shop_ad"), dict):  # the videographer's / shop's card at the end
+            try:
+                end = shop_end_card(job["shop_ad"], tpl, tname, clips[-1][0], work)
+                if end:
+                    clips.append(end)
+            except Exception as e:
+                log("could not make the shop's end card:", e)
         op = add_opening(job, tpl, tname, category, fields, clips, work)
         if op:
             clips = [op] + [(clips[0][0], clips[0][1], "cut")] + clips[1:]

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import bundled from './categories.json';
 import { photoPart } from './platform/files';
 import { getAdminToken, getShopToken } from './storage';
-import type { AiQuality, AppConfig, Catalog, Category, Fields, InviteEvent, Order, Promo, ShopUser, TextStyle } from './types';
+import type { AiQuality, AppConfig, Catalog, Category, Fields, InviteEvent, Order, Promo, ShopAd, ShopUser, TextStyle } from './types';
 
 /**
  * The app's server (Vercel). On the website it is the same address; the phone app needs
@@ -53,6 +53,10 @@ export type AuthResult = { token: string; user: ShopUser };
 export const signUp = (x: { phone: string; password: string; name: string; shop_name: string; city: string }) =>
   call<AuthResult>('/api/auth/signup', { body: x });
 export const signIn = (phone: string, password: string) => call<AuthResult>('/api/auth/login', { body: { phone, password } });
+/** Saves the shop's own card shown at the end of its videos. */
+export async function saveShopAd(ad: ShopAd): Promise<ShopUser> {
+  return (await call<{ user: ShopUser }>('/api/auth/ad', { body: ad, token: await getShopToken() })).user;
+}
 export async function getMe(): Promise<ShopUser | null> {
   const token = await getShopToken();
   if (!token) return null;
@@ -61,10 +65,10 @@ export async function getMe(): Promise<ShopUser | null> {
 
 // ---------------------------------------------------------------- orders
 /** Uploads the card photo with a one-time signature from the server (no Cloudinary keys in the app). */
-export async function uploadCard(uri: string, mimeType?: string | null): Promise<string> {
+export async function uploadCard(uri: string, mimeType?: string | null, kind?: 'logo'): Promise<string> {
   const sig = await call<{ cloud_name: string; api_key: string; timestamp: number; public_id: string; signature: string }>(
     '/api/upload/sign',
-    { body: {} }
+    { body: kind ? { kind } : {} }
   );
   const type = mimeType || 'image/jpeg';
   const p = await photoPart(uri, type.includes('png') ? 'card.png' : 'card.jpg', type);
@@ -77,7 +81,7 @@ export async function uploadCard(uri: string, mimeType?: string | null): Promise
     form.append('signature', sig.signature);
     const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`, { method: 'POST', body: form });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`The card photo could not be uploaded: ${body?.error?.message ?? res.status}`);
+    if (!res.ok) throw new Error(`The ${kind === 'logo' ? 'logo' : 'card photo'} could not be uploaded: ${body?.error?.message ?? res.status}`);
     return body.secure_url as string;
   } finally {
     p.cleanup();
@@ -114,6 +118,8 @@ export async function createOrder(x: {
   fields?: Fields;
   events?: InviteEvent[];
   card_image_url?: string;
+  /** Several card photos read together, e.g. a separate Nikah card and Valima card. */
+  card_image_urls?: string[];
   ai_quality?: AiQuality;
   music_id?: string;
   music_url?: string;

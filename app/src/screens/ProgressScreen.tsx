@@ -12,7 +12,7 @@ import type { PickedCard } from './CardScreen';
 
 export type Request =
   | { kind: 'details'; category: string; template: string; fields: Fields; events: InviteEvent[]; music: MusicChoice; lettering?: TextStyle; opening?: string }
-  | { kind: 'card'; category: string; template: string; card: PickedCard; quality: AiQuality; music: MusicChoice; lettering?: TextStyle; opening?: string };
+  | { kind: 'card'; category: string; template: string; cards: PickedCard[]; quality: AiQuality; music: MusicChoice; lettering?: TextStyle; opening?: string };
 
 const POLL_MS = 15000;
 const SLOW_AFTER_S = 45 * 60;
@@ -86,11 +86,11 @@ export function ProgressScreen(props: {
         };
         const created =
           request.kind === 'card'
-            ? await createOrder({
-                ...base,
-                card_image_url: await uploadCard(request.card.uri, request.card.mimeType),
-                ai_quality: request.quality,
-              })
+            ? await (async () => {
+                const urls: string[] = [];
+                for (const c of request.cards) urls.push(await uploadCard(c.uri, c.mimeType));
+                return createOrder({ ...base, card_image_url: urls[0], card_image_urls: urls, ai_quality: request.quality });
+              })()
             : await createOrder({ ...base, fields: request.fields, events: request.events });
         if (!alive.current) return;
         props.onCreated(created);

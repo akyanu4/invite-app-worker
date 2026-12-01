@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminSignIn, signIn, signUp } from '../api';
+import { adminSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
 import { Badge, Button, Chip, Field, Header } from '../components';
 import { notify } from '../platform/notify';
 import { setAdminToken, setShopToken } from '../storage';
 import { C, F, s } from '../theme';
-import type { AppConfig, ShopUser } from '../types';
+import type { AppConfig, ShopAd, ShopUser } from '../types';
 
 export function AccountScreen(props: {
   shop: ShopUser | null;
@@ -99,7 +100,8 @@ export function AccountScreen(props: {
                 }}
               />
             </View>
-          ) : (
+          ) : null}
+          {shop ? <ShopAdForm shop={shop} onSaved={props.onShop} /> : (
             <>
               <Text style={s.display}>For shops</Text>
               <Text style={[s.muted, { marginTop: 6, marginBottom: 18 }]}>
@@ -156,5 +158,78 @@ export function AccountScreen(props: {
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+/** The shop's own card at the end of every video it makes: name, a line about it, phone, address and logo. */
+function ShopAdForm(props: { shop: ShopUser; onSaved: (u: ShopUser) => void }) {
+  const { shop } = props;
+  const saved: ShopAd = shop.ad ?? { enabled: false, name: shop.shop_name, phone: shop.phone, address: shop.city ?? '' };
+  const [ad, setAd] = useState<ShopAd>(saved);
+  const [logo, setLogo] = useState<{ uri: string; mimeType?: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof ShopAd) => (v: string) => setAd((a) => ({ ...a, [k]: v }));
+
+  async function pickLogo() {
+    if (Platform.OS !== 'web') {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) return notify('Permission needed', 'Allow photo access to choose your logo.');
+    }
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    if (!res.canceled && res.assets?.[0]) setLogo({ uri: res.assets[0].uri, mimeType: res.assets[0].mimeType });
+  }
+
+  async function save() {
+    try {
+      setBusy(true);
+      const logo_url = logo ? await uploadCard(logo.uri, logo.mimeType, 'logo') : ad.logo_url;
+      const user = await saveShopAd({ ...ad, logo_url });
+      props.onSaved(user);
+      setAd(user.ad ?? ad);
+      setLogo(null);
+      notify('Saved', ad.enabled ? 'Your shop’s card will be shown at the end of every video you make.' : 'Your shop’s card is turned off.');
+    } catch (e) {
+      notify('Couldn’t save', e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const logoUri = logo?.uri ?? ad.logo_url;
+  return (
+    <View style={{ marginTop: 22 }}>
+      <Text style={s.section}>Your shop at the end of videos</Text>
+      <Text style={[s.small, { marginTop: 4, marginBottom: 12 }]}>
+        Every video you make ends with a short card: “Video invitation by” your shop, with your phone and address, so
+        guests know who to call.
+      </Text>
+      <View style={[s.panel, { paddingBottom: 6 }]}>
+        <View style={[s.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
+          <Text style={[s.body, { fontFamily: F.semi, flex: 1 }]}>Show my shop’s card</Text>
+          <Switch
+            value={ad.enabled}
+            onValueChange={(v) => setAd((a) => ({ ...a, enabled: v }))}
+            trackColor={{ true: C.maroon, false: C.line }}
+            accessibilityLabel="Show my shop’s card at the end of videos"
+          />
+        </View>
+        <Field label="Name shown" value={ad.name} onChange={set('name')} hint="Noor Video & Photo Studio" />
+        <Field label="A line about you (optional)" value={ad.tagline ?? ''} onChange={set('tagline')} hint="Wedding films and photography" />
+        <Field label="Phone / WhatsApp" value={ad.phone ?? ''} onChange={set('phone')} hint="98765 43210" keyboard="phone-pad" />
+        <Field label="Address (optional)" value={ad.address ?? ''} onChange={set('address')} hint="Main Road, Mehdipatnam, Hyderabad" />
+        <View style={[s.row, { marginBottom: 12 }]}>
+          {logoUri ? (
+            <Image source={{ uri: logoUri }} style={{ width: 56, height: 56, borderRadius: 10, marginRight: 12 }} resizeMode="contain" />
+          ) : (
+            <View style={{ width: 56, height: 56, borderRadius: 10, marginRight: 12, backgroundColor: C.goldSoft,
+                           alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="image-outline" size={22} color={C.gold} />
+            </View>
+          )}
+          <Button title={logoUri ? 'Change logo' : 'Add logo (optional)'} icon="image-outline" variant="secondary" onPress={pickLogo} style={{ flex: 1 }} />
+        </View>
+      </View>
+      <Button title="Save" onPress={save} busy={busy} disabled={ad.enabled && !ad.name.trim()} style={{ marginTop: 14 }} />
+    </View>
   );
 }

@@ -63,6 +63,8 @@ const SCHEMA = [
      active BOOLEAN NOT NULL DEFAULT true,
      note TEXT NOT NULL DEFAULT '',
      created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // a shop's own card at the end of its videos ("Video invitation by ..."): name, line, phone, address, logo
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS ad JSONB`,
   `CREATE TABLE IF NOT EXISTS catalog (
      id INTEGER PRIMARY KEY,
      data JSONB NOT NULL,

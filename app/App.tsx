@@ -180,11 +180,11 @@ export default function App() {
           design={design}
           tracks={tracks}
           onBack={() => setRoute({ name: 'template', design })}
-          onMake={(card, quality, music, lettering, opening) =>
+          onMake={(cards, quality, music, lettering, opening) =>
             setRoute({
               name: 'progress',
               design,
-              request: { kind: 'card', category: cat.id, template: design.id, card, quality, music, lettering, opening },
+              request: { kind: 'card', category: cat.id, template: design.id, cards, quality, music, lettering, opening },
             })
           }
         />
