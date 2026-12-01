@@ -1394,6 +1394,7 @@ def haveli_opening(target, out_mp4, initials, script_font, fps, names=None):
 
 # --------------------------------------------------------------------------- marble panel (from a still picture)
 MARBLE = Path(__file__).resolve().parent / "art" / "openings" / "marble_panel.jpg"
+MARBLE_CLIP = Path(__file__).resolve().parent / "art" / "openings" / "marble_panel.mp4"
 MARBLE_PLAIN = (352, 360, 735, 1305)   # the panel's plain middle, in 1080x1920 pixels
 MARBLE_CROP = (247, 307, 838, 1358)    # where the camera ends: the first card's own background is this crop
 
@@ -1403,21 +1404,35 @@ def marble_opening(target, out_mp4, initials, script_font, fps, names=None):
     gold on its plain middle, then the camera moves in until the panel's middle fills the screen and becomes the
     first card."""
     img = np.asarray(Image.open(MARBLE).convert("RGB").resize((W, H)), np.float32)
+    clip = []  # the filmed version (doves land on the panel, roses grow), if installed
+    if MARBLE_CLIP.exists():
+        cap = cv2.VideoCapture(str(MARBLE_CLIP))
+        crate = cap.get(cv2.CAP_PROP_FPS) or 24
+        while True:
+            ok, fr = cap.read()
+            if not ok:
+                break
+            fr = cv2.resize(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), (W, H), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+            clip.append(np.clip(fr * 1.4 - cv2.GaussianBlur(fr, (0, 0), 2.0) * 0.4, 0, 255))
+        cap.release()
     art = _names_art(names or [initials], script_font)
     cx0, cy0, cx1, cy1 = MARBLE_CROP
     z_end = W / (cx1 - cx0)
     c_end = ((cx0 + cx1) / 2, (cy0 + cy1) / 2)
     px0, py0, px1, py1 = MARBLE_PLAIN
     T_WRITE, T_PUSH, T_END = (1.0, 3.0), (3.6, 5.8), 6.6
+    if clip:  # the doves land first, then the names, then the camera moves in
+        lead = len(clip) / crate - 1.2
+        T_WRITE, T_PUSH, T_END = (lead, lead + 2.0), (lead + 2.6, lead + 4.8), lead + 5.6
     rate = float(Fraction(fps))
     n = int(round(T_END * rate))
     wr = Writer(out_mp4, fps)
     try:
         for i in range(n):
             t = i / rate
-            f = img.copy()
+            f = clip[min(len(clip) - 1, int(t * crate))].copy() if clip else img.copy()
             # a soft light passing over the marble
-            sweep = seg(t, 0.2, 1.6)
+            sweep = seg(t, T_WRITE[0] - 1.2, T_WRITE[0] + 0.2)
             if 0 < sweep < 1:
                 xs = np.arange(W, dtype=np.float32)[None, :]
                 ys = np.arange(H, dtype=np.float32)[:, None]

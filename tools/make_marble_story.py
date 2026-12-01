@@ -19,8 +19,7 @@ NIGHT = {'script': [252, 230, 178], 'caps': [255, 248, 232], 'serif': [250, 242,
 def card(n, dy=0, width=640, ink=INK, frm=None, date='pipe'):
     d = {'background': f'../{n}/background.mp4',
          'look': {'text_dy': dy, 'max_text_width': width, 'ink_colors': ink, 'date_layout': date}}
-    if frm is not None:
-        d['bg_from'] = frm
+    d['bg_from'] = 0  # every card starts at the beginning of its filmed clip, so the movement is always seen
     return d
 
 

@@ -407,7 +407,7 @@
         },
         "date_layout": "pipe"
       },
-      "bg_from": 150
+      "bg_from": 0
     },
     {
       "id": "bride",
@@ -502,7 +502,7 @@
         },
         "date_layout": "pipe"
       },
-      "bg_from": 300
+      "bg_from": 0
     },
     {
       "id": "event",
@@ -610,7 +610,8 @@
               ]
             },
             "date_layout": "pipe"
-          }
+          },
+          "bg_from": 0
         },
         "mehndi|mehendi|henna": {
           "background": "../mi_nikah/background.mp4",
@@ -641,7 +642,7 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 200
+          "bg_from": 0
         },
         "sangeet|sangit|dholki|dholak|geet": {
           "background": "../mi_haldi/background.mp4",
@@ -672,7 +673,7 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 200
+          "bg_from": 0
         },
         "nikah|nikkah|nikha|nikaah": {
           "background": "../mi_nikah/background.mp4",
@@ -702,7 +703,8 @@
               ]
             },
             "date_layout": "pipe"
-          }
+          },
+          "bg_from": 0
         },
         "baraat|barat|shaadi|shadi|wedding": {
           "background": "../mi_walima_night/background.mp4",
@@ -733,7 +735,7 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 200
+          "bg_from": 0
         },
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../mi_walima_night/background.mp4",
@@ -764,7 +766,7 @@
             },
             "date_layout": "pipe"
           },
-          "bg_from": 300
+          "bg_from": 0
         },
         "valima|walima|reception|dawat": {
           "background": "../mi_walima_night/background.mp4",
@@ -794,7 +796,8 @@
               ]
             },
             "date_layout": "pipe"
-          }
+          },
+          "bg_from": 0
         }
       },
       "auto_place": false
@@ -882,7 +885,7 @@
         },
         "date_layout": "pipe"
       },
-      "bg_from": 450
+      "bg_from": 0
     },
     {
       "id": "dua",
@@ -969,7 +972,7 @@
       "id": "closing",
       "start_frame": 0,
       "end_frame": 270,
-      "bg_from": 200,
+      "bg_from": 0,
       "transition_in": "fade",
       "skip_if_empty": [
         "closing_line",
