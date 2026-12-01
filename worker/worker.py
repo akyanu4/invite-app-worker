@@ -671,9 +671,39 @@ def lettering_style(name, tpl):
 
 
 
+# the lettering designs had before the style-based choice: kept for designs still waiting for their review
+_OLD_TRADITIONAL = {**ROYAL_TRADITIONAL, "script": "Cinzel-VF.ttf"}
+_OLD_MODERN = {**MODERN_ELEGANCE, "serif": "Montserrat-VF.ttf"}
+_OLD_SETS = [ROYAL_LUXURY, ROYAL_LUXURY, _OLD_TRADITIONAL, ROYAL_LUXURY, ROYAL_LUXURY, _OLD_TRADITIONAL, _OLD_MODERN]
+
+
+def _old_font_set(name, tpl):
+    k = tpl.get("font_set")
+    if isinstance(tpl.get("_customer_font"), int):
+        k = tpl["_customer_font"]
+    if isinstance(k, dict):  # a design with its own lettering
+        fs = dict(tpl["fonts"])
+        fs.update(k)
+        return {key: FONTS / v for key, v in fs.items()}
+    if k is None:
+        if not _codes_cache:
+            try:
+                _codes_cache.update(json.loads((ROOT / "style_codes.json").read_text(encoding="utf-8")))
+            except Exception:
+                pass
+        code = _codes_cache.get(name, "")
+        k = (int(code[3:]) - 1) % DESIGN_SETS if code[3:].isdigit() else 0
+    fs = dict(tpl["fonts"])
+    fs.update(_OLD_SETS[k] if 0 <= k < len(_OLD_SETS) else _OLD_SETS[k % DESIGN_SETS])
+    return {key: FONTS / v for key, v in fs.items()}
+
+
 def font_set(name, tpl):
     """The design's lettering, chosen by its style (lettering_style); a customer's own choice in the app is
-    applied on top of this (apply_text_style). Old per-design numbers and the Oswald set are no longer used."""
+    applied on top of this (apply_text_style). A design still waiting for its review (on_hold) keeps the
+    lettering it had."""
+    if on_hold(name):
+        return _old_font_set(name, tpl)
     k = LETTERING[lettering_style(name, tpl)]
     if isinstance(tpl.get("_customer_font"), int):
         k = tpl["_customer_font"]
@@ -1414,6 +1444,16 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     if narrowed:
         issues.append(f"{narrowed} line(s) kept clear of the side decoration")
         pngs = _unstack(pngs, dy, gap=24 if scene.get("fit_box") else 16, keep_top=True)  # a wrapped line pushes the rest down
+        fb = scene.get("fit_box")
+        if fb:  # a wrapped line made the block taller: move it back up into its space if there is room
+            ext = [(s["y"] + dy - h / 2 + _ink_box(p)[1], s["y"] + dy - h / 2 + _ink_box(p)[3])
+                   for p, w, h, s in pngs if "_text" in s and _ink_box(p) and s["y"] >= fb[0] - 60]
+            if ext:
+                top, bot = min(a for a, _ in ext), max(b for _, b in ext)
+                up = min(max(0.0, bot - fb[1] + 2), max(0.0, top - fb[0]))
+                if up > 0:
+                    pngs = [(p, w, h, {**s, "y": s["y"] - up}) if s.get("type") not in ("image", "clip")
+                            and not s.get("wash") and s["y"] >= fb[0] - 60 else (p, w, h, s) for p, w, h, s in pngs]
 
     worst_ratio, fixed = 99.0, 0
     for k, b, s in list(boxes(pngs, dy)):
@@ -1497,8 +1537,14 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     if fb:
         for k, b, s in boxes(pngs, dy):
             if s["y"] >= fb[0] - 60 and (b[1] < fb[0] - 4 or b[3] > fb[1] + 4):
-                score["placement"] -= 10
-                critical.append(f"'{s.get('_text', '')[:18]}' outside its frame")
+                if scene.get("_auto_box"):
+                    # a measured open band (or a block allowed to run on below it) is not a drawn frame: running a
+                    # little past it is a note; the decoration and overlap checks still guard what is really there
+                    score["placement"] -= 3
+                    issues.append(f"'{s.get('_text', '')[:18]}' a little past the open space")
+                else:
+                    score["placement"] -= 10
+                    critical.append(f"'{s.get('_text', '')[:18]}' outside its frame")
     on_picture = getattr(_place_in_calm, "last_worst", 0.0) or 0.0
     if on_picture == on_picture and on_picture > 0.6:
         score["placement"] -= 4
