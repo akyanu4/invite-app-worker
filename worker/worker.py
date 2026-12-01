@@ -254,7 +254,12 @@ def card_prompt(cat):
             "fields:\n" + "\n".join(lines) + "\n"
             f"events (one entry per event, in date order): {ev}\n"
             "Keep each line short (under ~35 characters). Use an empty string for anything not on the card. "
-            "If a name isn't printed (e.g. the bride's), use the wording the card uses.")
+            "If a person's name isn't printed (often the bride's), leave that name and its short form empty: "
+            "never put words such as 'Daughter of' or 'D/O' in a name field.\n"
+            "If one function is held in two places (for example the Nikah at a masjid and the dinner or lunch at a "
+            "function hall), add two events: one for each place, each with its own place, address and time, the "
+            "first with the function's name (e.g. 'Nikah') and the second named as the card says (e.g. "
+            "'Nikah Dinner'), or the same name if it does not say.")
 
 
 def card_tool(cat):
@@ -1206,13 +1211,41 @@ def event_scene(scene, title):
     return scene
 
 
+NOT_A_NAME = re.compile(r"^\s*(daughter|son|d\s*/\s*o|s\s*/\s*o|w\s*/\s*o|beloved|grand\s*daughter|grand\s*son)\b", re.I)
+LABEL_KEYS = ("_label", "_relation", "couple_joiner", "couple_title", "couple_line", "save_line1", "save_title",
+              "dua_title", "groom_nickname", "bismillah")
+
+
+def tidy_fields(fields):
+    """Fixes what a card often leaves out: a name that is really a relation ("Daughter of") is no name, and a
+    couple card with only one name drops its "with"."""
+    f = dict(fields)
+    for k in ("bride_short", "groom_short", "bride_name", "groom_name"):
+        if NOT_A_NAME.match(str(f.get(k) or "")):
+            f[k] = ""
+    if not str(f.get("bride_short") or "").strip() or not str(f.get("groom_short") or "").strip():
+        f["couple_joiner"] = ""
+    return f
+
+
+def _scene_is_empty(sc, fields):
+    """True when every line that carries real details (not just a label like "THE BRIDE" or "Please") is blank."""
+    fmt = defaultdict(str, fields)
+    content = [x["text"] for x in sc.get("slots", []) if x.get("text") and "{" in x["text"]
+               and not any(k in x["text"] for k in LABEL_KEYS)]
+    return bool(content) and not any(t.format_map(fmt).strip() for t in content)
+
+
 def build_scene_list(tpl, job_fields, events):
     """Expands repeating scenes. Returns [(scene, fields, transition_in)]."""
     items = []
+    job_fields = tidy_fields(job_fields)
     for sc in tpl["scenes"]:
         keys = sc.get("skip_if_empty")
         if keys and not any(str(job_fields.get(k) or "").strip() for k in keys):
             continue  # e.g. no hosts typed -> no "Invited by" scene
+        if sc.get("repeat") != "events" and _scene_is_empty(sc, job_fields):
+            continue  # nothing of this card was given (e.g. no save-the-date on the printed card)
         if sc.get("repeat") == "events":
             for i, ev in enumerate(events):
                 f = dict(job_fields)
@@ -1330,7 +1363,8 @@ def render_job(job, out_path, preview_path=None):
     fields.update(tpl.get("defaults", {}))
     if job.get("card_image_url") and not job.get("skip_card_reading"):
         got = read_card(job["card_image_url"], category, job.get("ai_quality", "accurate"))
-        fields.update({k: v for k, v in got.get("fields", {}).items() if v is not None})
+        # a blank from the card never replaces the design's own wording (the dua, "Please save the date", ...)
+        fields.update({k: v for k, v in got.get("fields", {}).items() if v is not None and str(v).strip()})
         events = got.get("events", [])
         job["extracted_from_card"] = got  # kept in the result so the app can show/edit it
     fields.update({k: v for k, v in (job.get("fields") or {}).items() if isinstance(v, str) and v.strip()})
