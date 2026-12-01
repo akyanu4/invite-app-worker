@@ -58,6 +58,22 @@ for sc in story['scenes']:
         sc['background_override'], sc['look'] = c['background'], c['look']
         if 'bg_from' in c:
             sc['bg_from'] = c['bg_from']
+    if sc['id'] in ('groom', 'bride'):  # below the gold scroll the doves land on, a little smaller to fit the frame
+        w = sc['id']
+        pos = {f'{{{w}_label}}': (850, 40), f'{{{w}_name}}': (930, 104), '{groom_nickname}': (1055, 72),
+               f'{{{w}_relation}}': (1170, 56), f'{{{w}_parents_label}}': (1230, 54), f'{{{w}_father}}': (1315, 62)}
+        pos['divider'] = (1115, None) if w == 'groom' else (1050, None)
+        if w == 'bride':
+            pos.update({'{bride_label}': (800, 40), '{bride_name}': (910, 104), '{bride_relation}': (1110, 56),
+                        '{bride_parents_label}': (1170, 54), '{bride_father}': (1255, 62)})
+        for x in sc['slots']:
+            k = 'divider' if x.get('type') == 'divider' else x.get('text', '')
+            if k in pos:
+                x['y'], z = pos[k]
+                if z:
+                    x['size'] = z
+        sc['look'] = {**sc['look'], 'max_text_width': 620}
+        sc['auto_place'] = False
     if sc['id'] == 'couple':  # the names on the big plaque at the foot of the pool, the verse on the water above it
         pos = {'calligraphy/azwaja.png': (1170, None), '{couple_title}': (1236, 36), 'divider': (1280, None),
                '{groom_short}': (1405, 140), '{couple_joiner}': (1508, 64), '{bride_short}': (1605, 120)}

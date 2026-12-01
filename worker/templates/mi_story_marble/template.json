@@ -314,30 +314,30 @@
         {
           "text": "{groom_label}",
           "font": "caps",
-          "size": 46,
+          "size": 40,
           "max_width": 800,
           "x": 540,
-          "y": 560,
+          "y": 850,
           "in": 14,
           "dur": 20
         },
         {
           "text": "{groom_name}",
           "font": "script",
-          "size": 130,
+          "size": 104,
           "max_width": 900,
           "x": 540,
-          "y": 720,
+          "y": 930,
           "in": 26,
           "dur": 26
         },
         {
           "text": "{groom_nickname}",
           "font": "script",
-          "size": 100,
+          "size": 72,
           "max_width": 800,
           "x": 540,
-          "y": 860,
+          "y": 1055,
           "in": 32,
           "dur": 26
         },
@@ -345,37 +345,37 @@
           "type": "divider",
           "width": 300,
           "x": 540,
-          "y": 960,
+          "y": 1115,
           "in": 42,
           "dur": 20
         },
         {
           "text": "{groom_relation}",
           "font": "caps",
-          "size": 72,
+          "size": 56,
           "max_width": 800,
           "x": 540,
-          "y": 1060,
+          "y": 1170,
           "in": 50,
           "dur": 22
         },
         {
           "text": "{groom_parents_label}",
           "font": "caps",
-          "size": 70,
+          "size": 54,
           "max_width": 880,
           "x": 540,
-          "y": 1170,
+          "y": 1230,
           "in": 56,
           "dur": 24
         },
         {
           "text": "{groom_father}",
           "font": "caps",
-          "size": 80,
+          "size": 62,
           "max_width": 880,
           "x": 540,
-          "y": 1290,
+          "y": 1315,
           "in": 62,
           "dur": 28
         }
@@ -383,7 +383,7 @@
       "background_override": "../mi_rose_frame/background.mp4",
       "look": {
         "text_dy": 0,
-        "max_text_width": 600,
+        "max_text_width": 620,
         "ink_colors": {
           "script": [
             120,
@@ -408,7 +408,8 @@
         },
         "date_layout": "pipe"
       },
-      "bg_from": 0
+      "bg_from": 0,
+      "auto_place": false
     },
     {
       "id": "bride",
@@ -419,20 +420,20 @@
         {
           "text": "{bride_label}",
           "font": "caps",
-          "size": 46,
+          "size": 40,
           "max_width": 800,
           "x": 540,
-          "y": 560,
+          "y": 800,
           "in": 14,
           "dur": 20
         },
         {
           "text": "{bride_name}",
           "font": "script",
-          "size": 130,
+          "size": 104,
           "max_width": 900,
           "x": 540,
-          "y": 720,
+          "y": 910,
           "in": 26,
           "dur": 26
         },
@@ -440,37 +441,37 @@
           "type": "divider",
           "width": 300,
           "x": 540,
-          "y": 860,
+          "y": 1050,
           "in": 38,
           "dur": 20
         },
         {
           "text": "{bride_relation}",
           "font": "caps",
-          "size": 72,
+          "size": 56,
           "max_width": 800,
           "x": 540,
-          "y": 960,
+          "y": 1110,
           "in": 46,
           "dur": 22
         },
         {
           "text": "{bride_parents_label}",
           "font": "caps",
-          "size": 70,
+          "size": 54,
           "max_width": 880,
           "x": 540,
-          "y": 1070,
+          "y": 1170,
           "in": 52,
           "dur": 24
         },
         {
           "text": "{bride_father}",
           "font": "caps",
-          "size": 80,
+          "size": 62,
           "max_width": 880,
           "x": 540,
-          "y": 1190,
+          "y": 1255,
           "in": 58,
           "dur": 28
         }
@@ -478,7 +479,7 @@
       "background_override": "../mi_rose_frame/background.mp4",
       "look": {
         "text_dy": 0,
-        "max_text_width": 600,
+        "max_text_width": 620,
         "ink_colors": {
           "script": [
             120,
@@ -503,7 +504,8 @@
         },
         "date_layout": "pipe"
       },
-      "bg_from": 0
+      "bg_from": 0,
+      "auto_place": false
     },
     {
       "id": "event",
