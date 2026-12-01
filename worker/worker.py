@@ -1779,6 +1779,22 @@ def make_sample(name):
             f.unlink(missing_ok=True)
 
 
+def next_featured_work(skip=()):
+    """("preview" | "sample", name) for the first featured design that still needs one, else None."""
+    designs = dict(list_templates())
+    seen = _seen()
+    base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
+    for name in featured_designs():
+        tpl = designs.get(name)
+        if tpl is None or name in skip:
+            continue
+        if not preview_is_fresh(name, tpl) or f"{base}/templates/{name}" not in seen:
+            return "preview", name
+        if not sample_is_fresh(name, tpl):
+            return "sample", name
+    return None
+
+
 def next_missing_sample(skip=()):
     """The next design whose full sample video is missing or out of date: designs with no sample at all
     first, then those whose sample is older than the design (in the app's order)."""
@@ -2093,7 +2109,28 @@ def mode_api(interval):
         if not job:
             _restart_if_updated()
             if time.time() >= busy_until:
-                # idle: first bring previews up to date (one at a time, so orders are never kept waiting);
+                # idle: the featured designs first (featured.json order), each with its preview and its full
+                # sample video, so the designs shown at the top of the app are always complete
+                try:
+                    first = next_featured_work(failed)
+                except Exception:
+                    traceback.print_exc()
+                    first = None
+                if first:
+                    what, fname = first
+                    try:
+                        if what == "preview":
+                            make_preview(fname)
+                            upload_preview(fname)
+                        else:
+                            make_sample(fname)
+                        _publish_quietly()
+                        last_publish = time.time()
+                    except Exception as e:
+                        log(f"could not make the {what} for", fname, ":", e)
+                        failed.add(fname)
+                    continue
+                # then bring the other previews up to date (one at a time, so orders are never kept waiting);
                 # the app's list is updated every few previews and whenever they are all done
                 try:
                     pname = next_stale_preview(failed)
