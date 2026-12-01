@@ -2,6 +2,18 @@
   "*": "2026-12-01 fine script names, scroll divider, fitted couple names",
   "mi_story_marble": "2026-12-01b typography system, fitted plaque and function cards, quality check",
   "_only": [
-    "mi_story_marble"
-  ]
+    "mi_story_marble",
+    "il_story_sagearch",
+    "il_story_archcouple",
+    "vt_story_family",
+    "il_night_walima",
+    "il_story_garden",
+    "nf_family"
+  ],
+  "il_story_sagearch": "2026-12-01c background-aware layout, reviewed",
+  "il_story_archcouple": "2026-12-01c background-aware layout, reviewed",
+  "vt_story_family": "2026-12-01c background-aware layout, reviewed",
+  "il_night_walima": "2026-12-01c background-aware layout, reviewed",
+  "il_story_garden": "2026-12-01c background-aware layout, reviewed",
+  "nf_family": "2026-12-01c background-aware layout, reviewed"
 }
