@@ -27,7 +27,8 @@ def card(n, dy=0, width=640, ink=INK, frm=None, date='pipe'):
 per = {'bismillah': card('mi_panel_close', 0, 560, EMERALD, 0), 'invite': card('mi_rose_frame', 0, 600, INK, 0),
        'couple': card('mi_gazebo', 0, 520, INK, 0), 'groom': card('mi_rose_frame', 0, 600, INK, 150),
        'bride': card('mi_rose_frame', 0, 600, INK, 300), 'save': card('mi_rose_frame', 0, 600, INK, 450),
-       'closing': card('mi_gazebo', 0, 520, INK, 200)}
+       'closing': card('mi_panel_close', 0, 600, EMERALD, 1200)}  # ends on the marble panel it opened on
+per['closing']['bg_from'] = 1200  # the doves already settled on the panel (the opening shows them landing)
 ev = {r'haldi|ubtan|manjha|manja': card('mi_haldi', -560, 720, DEEP),
       r'mehndi|mehendi|henna': card('mi_nikah', -560, 820, DEEP, 200),
       r'sangeet|sangit|dholki|dholak|geet': card('mi_haldi', -560, 720, DEEP, 200),
@@ -77,12 +78,12 @@ for sc in story['scenes']:
         sc['auto_place'] = False
     if sc['id'] in ('groom', 'bride'):  # below the gold scroll the doves land on, a little smaller to fit the frame
         w = sc['id']
-        pos = {f'{{{w}_label}}': (850, 40), f'{{{w}_name}}': (930, 104), '{groom_nickname}': (1055, 72),
-               f'{{{w}_relation}}': (1172, 56), f'{{{w}_parents_label}}': (1228, 54), f'{{{w}_father}}': (1306, 62)}
+        pos = {f'{{{w}_label}}': (850, 44), f'{{{w}_name}}': (930, 104), '{groom_nickname}': (1055, 72),
+               f'{{{w}_relation}}': (1172, 46), f'{{{w}_parents_label}}': (1222, 42), f'{{{w}_father}}': (1296, 52)}  # the parents: calm, below the name
         pos['divider'] = (1105, None) if w == 'groom' else (1040, None)
         if w == 'bride':
-            pos.update({'{bride_label}': (800, 40), '{bride_name}': (910, 104), '{bride_relation}': (1107, 56),
-                        '{bride_parents_label}': (1163, 54), '{bride_father}': (1241, 62)})
+            pos.update({'{bride_label}': (800, 44), '{bride_name}': (910, 104), '{bride_relation}': (1107, 46),
+                        '{bride_parents_label}': (1157, 42), '{bride_father}': (1231, 52)})
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text', '')
             if k in pos:
@@ -91,6 +92,7 @@ for sc in story['scenes']:
                     x['size'] = z
         sc['look'] = {**sc['look'], 'max_text_width': 620}
         sc['auto_place'] = False
+        sc['sized_for_phone'] = True  # sizes set by the typography system: name leads, the parents calm
     if sc['id'] == 'couple':  # the names on the big plaque at the foot of the pool, the verse on the water above it
         pos = {'calligraphy/azwaja.png': (1170, None), '{couple_title}': (1236, 36), 'divider': (1280, None),
                '{groom_short}': (1405, 140), '{couple_joiner}': (1508, 64), '{bride_short}': (1605, 120)}
@@ -106,17 +108,19 @@ for sc in story['scenes']:
                     x['max_width'] = 760
         sc['auto_place'] = False
         sc['fit_box'] = [1350, 1695]  # the plaque: long names, 'Daughter of' and the parents' line are fitted to it
-    if sc['id'] == 'closing':  # the blessing on the water, the families on the gazebo's (wide) plaque
-        pos = {'calligraphy/barakallah.png': (1215, 110), '{closing_line}': (1390, 44), 'divider': (1446, None),
-               '{compliments_label}': (1492, 32), '{compliments}': (1610, 100)}
+    if sc['id'] == 'closing':  # the blessing and the families on the marble panel, as the film began
+        pos = {'calligraphy/barakallah.png': (660, 120), '{closing_line}': (830, 50), 'divider': (905, None),
+               '{compliments_label}': (985, 36), '{compliments}': (1150, 110)}
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text', x.get('src', ''))
             if k in pos:
                 x['y'], z = pos[k]
                 if z:
                     x['size'] = z
-        sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 720}
+        sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 600}
         sc['auto_place'] = False
+        sc['fit_box'] = [560, 1480]  # the calm marble inside the inlaid frame, below the doves
+        sc['sized_for_phone'] = True
     if sc.get('repeat') == 'events':
         sc['event_backgrounds'] = ev
         # every function picture keeps its top ~38% plain: the whole card goes there, set out compactly

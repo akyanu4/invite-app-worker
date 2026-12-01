@@ -1318,7 +1318,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
             lft -= 1
         while rgt < len(prof) - 1 and prof[rgt + 1] < 0.35:
             rgt += 1
-        half = min(cx - lft, rgt - cx) * 4 - 20
+        half = min(cx - lft, rgt - cx) * 4 - 44  # a clear margin from the decoration, not just not touching
         if b[0] >= s["x"] - half and b[2] <= s["x"] + half:
             continue
         if 2 * half < 0.6 * (b[2] - b[0]):
@@ -1333,7 +1333,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         narrowed += 1
     if narrowed:
         issues.append(f"{narrowed} line(s) kept clear of the side decoration")
-        pngs = _unstack(pngs, dy, gap=24) if scene.get("fit_box") else pngs
+        pngs = _unstack(pngs, dy, gap=24, keep_top=True) if scene.get("fit_box") else pngs  # a wrapped line pushes the rest down
 
     worst_ratio, fixed = 99.0, 0
     for k, b, s in list(boxes(pngs, dy)):
@@ -1474,7 +1474,7 @@ def _split_long_date(scene, fmt):
     hijri = m.group(1).strip() if m and re.search(r"hijri|\b1[34]\d\d\b|rajab|rajjab|shaban|ramadan|shawwal|"
                                                     r"muharram|safar|rabi|jumad|zil|dhul", m.group(1), re.I) else ""
     greg = re.sub(r"\s*\([^)]*\)\s*", " ", date).strip(" ,") if hijri else date
-    if not hijri and len(date) + len(time_) <= 34:
+    if not hijri and len(date) + len(time_) <= 26:
         return scene
     d = slots[di]
     size = d.get("size", 50)
@@ -2421,8 +2421,8 @@ def _readable(tpl):
     t = copy.deepcopy(tpl)
     for sc in t.get("scenes", []):
         words = [x for x in sc.get("slots", []) if x.get("type") in (None, "text")]
-        if not words:
-            continue
+        if not words or sc.get("sized_for_phone"):
+            continue  # a card already sized for a phone (the typography system) keeps its sizes
         grew = []
         for x in words:
             z = x["size"]
