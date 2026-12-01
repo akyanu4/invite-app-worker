@@ -415,10 +415,12 @@ def card_prompt(cat):
             "Keep each line short (under ~35 characters). Use an empty string for anything not on the card. "
             "If a person's name isn't printed (often the bride's), leave that name and its short form empty: "
             "never put words such as 'Daughter of' or 'D/O' in a name field.\n"
-            "If one function is held in two places (for example the Nikah at a masjid and the dinner or lunch at a "
-            "function hall), add two events: one for each place, each with its own place, address and time, the "
-            "first with the function's name (e.g. 'Nikah') and the second named as the card says (e.g. "
-            "'Nikah Dinner'), or the same name if it does not say.")
+            "If one function is held in two DIFFERENT places (for example the Nikah at a masjid and the dinner or "
+            "lunch at a function hall), add two events: one for each place, each with its own place, address and "
+            "time, the first with the function's name (e.g. 'Nikah') and the second named as the card says (e.g. "
+            "'Nikah Dinner'), or the same name if it does not say. If the dinner or lunch is at the SAME place "
+            "(e.g. 'Nikah after Isha, dinner follows'), keep ONE event and put both in its time "
+            "(e.g. 'AFTER ISHA, DINNER FOLLOWS').")
 
 
 def card_tool(cat):
@@ -2004,6 +2006,39 @@ def _event_day(date):
     return int(y) if y else 0, _MONTHS[mon[:3]], int(day)
 
 
+def merge_same_place_events(events):
+    """'Nikah after Isha, dinner follows' at one hall is one function, not two cards: a dinner or lunch (or the
+    same function again) on the same day at the same place joins the function it follows, its time added to
+    that function's time ('AFTER ISHA, DINNER FOLLOWS'). A dinner at another place keeps its own card."""
+    def norm(v):
+        return re.sub(r"[^a-z0-9]", "", (v or "").lower())
+
+    out = []
+    for e in events or []:
+        t = (e.get("title") or "").strip()
+        meal = re.search(r"(?i)\b(dinner|lunch|dawat|khana|reception)\b", t)
+        host = None
+        for o in out:
+            same_place = norm(o.get("venue")) and norm(o.get("venue")) == norm(e.get("venue"))
+            same_day = norm(o.get("date")) == norm(e.get("date")) or not norm(e.get("date"))
+            ot = (o.get("title") or "").strip()
+            base = re.sub(r"(?i)\s*\b(dinner|lunch|dawat|khana|reception)\b\s*", " ", t).strip()
+            if same_place and same_day and (norm(base) == norm(ot) or (meal and not base) or norm(t) == norm(ot)):
+                host = o
+                break
+        if host is None:
+            out.append(dict(e))
+            continue
+        tm = (e.get("time") or "").strip()
+        if meal and tm and meal.group(1).lower() not in tm.lower():
+            tm = f"{meal.group(1)} {tm}"  # 'FOLLOWS' -> 'DINNER FOLLOWS'
+        if tm and norm(tm) not in norm(host.get("time")):
+            joined = ", ".join(x for x in ((host.get("time") or "").strip(), tm) if x)
+            host["time"] = joined.upper() if (host.get("time") or "").isupper() else joined
+        log(f"'{t}' at the same place and day joined '{host.get('title')}'")
+    return out
+
+
 def order_events(events):
     """Puts the functions in order: by date when every one has a readable date, otherwise in the usual order
     (Dholki, Haldi/Manjha, Mehndi/Sanchak, Baraat, Nikah, Rukhsati, Valima). Same day: the usual order."""
@@ -2173,7 +2208,7 @@ def render_job(job, out_path, preview_path=None):
         events = job["events"]
     if not events and any(s.get("repeat") == "events" for s in tpl["scenes"]):
         raise ValueError("Job has no events (date/venue).")
-    events = order_events(events)
+    events = order_events(merge_same_place_events(events))
     fields = save_the_date_from_events(fields, events)
 
     work = Path(tempfile.mkdtemp(prefix="invite_"))
