@@ -1884,6 +1884,43 @@ def design_colour(name, tpl):
     return "Original", hexc
 
 
+# ---------- labels in the app's design list: Featured (chosen by hand), New (added in the last NEW_DAYS days),
+# Animated (characters or scenes that really move: filmed clips, a walking couple)
+NEW_DAYS = 7
+
+
+def featured_designs():
+    """featured.json: a list of design ids to show first, marked Featured. Edit it by hand."""
+    try:
+        return list(json.loads((ROOT / "featured.json").read_text(encoding="utf-8")))
+    except Exception:
+        return []
+
+
+def design_dates(names):
+    """The day each design first appeared (design_dates.json). A design not listed yet is new today; colour
+    versions take their original design's day unless they have their own."""
+    p = ROOT / "design_dates.json"
+    try:
+        dates = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        dates = {}
+    today, mixes, changed = time.strftime("%Y-%m-%d"), _mixes(), False
+    for name in names:
+        if name not in dates:
+            dates[name] = dates.get(mixes.get(name, {}).get("base", ""), today)
+            changed = True
+    if changed:
+        p.write_text(json.dumps(dates, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return dates
+
+
+def design_is_animated(tpl):
+    if tpl.get("animated"):
+        return True
+    return any(x.get("type") == "clip" for sc in tpl.get("scenes", []) for x in sc.get("slots", []))
+
+
 def publish_catalog():
     """Sends the design list to the app straight away, with every preview uploaded so far. Draws nothing:
     designs whose preview isn't ready yet join the list when it is (see refresh_one_preview)."""
@@ -1893,7 +1930,10 @@ def publish_catalog():
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
     tracks = {t["id"]: t["title"] for t in music_library()}
     catalog, waiting = [], 0
-    for name, tpl in list_templates():
+    designs = list_templates()
+    dates, featured = design_dates([n for n, _ in designs]), featured_designs()
+    new_since = time.strftime("%Y-%m-%d", time.localtime(time.time() - NEW_DAYS * 86400))
+    for name, tpl in designs:
         pic = seen.get(f"{base}/templates/{name}", {}).get("url")
         if not pic:
             waiting += 1
@@ -1912,6 +1952,11 @@ def publish_catalog():
             "theme": design_theme(name, tpl),
             "events": [f for f in FUNCTIONS if f in tpl.get("tags", [])],
             "group": _mixes().get(name, {}).get("base", name),
+            "added": dates.get(name, ""),
+            "new": dates.get(name, "") > new_since,
+            "featured": name in featured or tpl.get("featured", False),
+            "featured_rank": featured.index(name) if name in featured else None,
+            "animated": design_is_animated(tpl),
         }
         entry["colour"], entry["swatch"] = design_colour(name, tpl)
         clip = seen.get(f"{base}/templates/{name}_preview", {}).get("url")

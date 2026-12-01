@@ -96,7 +96,7 @@ for sc in story['scenes']:
         scenes.append(copy.deepcopy(DUA))
     scenes.append(sc)
 story.update(name='mi_story_marble', title='Marble Inlay Story', order=-26.4, scenes=scenes, music_id='guitar',
-             category='marriage', background='../mi_panel_close/background.mp4', opening='marblepanel',
+             category='marriage', background='../mi_panel_close/background.mp4', opening='marblepanel', animated=True,
              preview_scene='event', preview_events=['Nikah Ceremony', 'Haldi', 'Valima', 'Mehndi'],
              description='A white marble panel with emerald inlay in a Mughal courtyard opens the video and the '
                          'names are written on it; the couple in a marble gazebo by the swans, haldi with the '

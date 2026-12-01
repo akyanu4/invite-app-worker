@@ -11,6 +11,7 @@ import { C, F, s } from '../theme';
 import type { AppConfig, Category, HistoryItem, Order, ShopUser, TemplateInfo } from '../types';
 
 type Sort = 'featured' | 'az';
+type Pick = '' | 'featured' | 'new' | 'animated';
 
 function statusBadge(o?: Order) {
   if (!o) return null;
@@ -44,6 +45,7 @@ export function HomeScreen(props: {
   const { history, templates, categories, category, config, shop } = props;
   const inst = useInstallPrompt();
   const [theme, setTheme] = useState<string>('');
+  const [pick, setPick] = useState<Pick>('');
   const [fn, setFn] = useState<string>('');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
@@ -101,27 +103,46 @@ export function HomeScreen(props: {
     for (const members of groups.values()) {
       const first = members[0];
       if (theme && first.theme !== theme) continue;
+      if (pick === 'featured' && !members.some((m) => m.featured)) continue;
+      if (pick === 'new' && !members.some((m) => m.new)) continue;
+      if (pick === 'animated' && !first.animated) continue;
       if (fn && !first.events?.includes(fn)) continue;
       // a search for one colour's style number shows that colour; otherwise the original
       const card = q ? members.find(hit) : first;
       if (card) cards.push(card);
     }
     if (sort === 'az') return cards.sort((a, b) => a.title.localeCompare(b.title));
-    // Featured: take turns between themes, so the first screen shows one of each
+    // Featured: the hand-picked designs first, then the newest, then take turns between themes so the
+    // next screen shows one of each
+    const rank = (t: TemplateInfo) => t.featured_rank ?? 999;
+    const top = cards.filter((c) => c.featured).sort((a, b) => rank(a) - rank(b));
+    const fresh = cards
+      .filter((c) => !c.featured && c.new)
+      .sort((a, b) => (b.added ?? '').localeCompare(a.added ?? '') || (a.order ?? 100) - (b.order ?? 100));
+    const rest = cards.filter((c) => !c.featured && !c.new);
     const byTheme = new Map<string, TemplateInfo[]>();
-    for (const c of cards.sort((a, b) => (a.order ?? 100) - (b.order ?? 100))) {
+    for (const c of rest.sort((a, b) => (a.order ?? 100) - (b.order ?? 100))) {
       const k = c.theme ?? '';
       byTheme.set(k, [...(byTheme.get(k) ?? []), c]);
     }
     const lanes = [...byTheme.entries()]
       .sort((a, b) => indexOr(THEME_ORDER, a[0]) - indexOr(THEME_ORDER, b[0]))
       .map((e) => e[1]);
-    const out: TemplateInfo[] = [];
+    const out: TemplateInfo[] = [...top, ...fresh];
     for (let i = 0; out.length < cards.length; i++) for (const lane of lanes) if (lane[i]) out.push(lane[i]);
     return out;
-  }, [inCategory, groups, theme, fn, sort, query]);
+  }, [inCategory, groups, theme, pick, fn, sort, query]);
+  const picks = useMemo(
+    () =>
+      ([
+        ['featured', 'Featured', 'star-outline'],
+        ['new', 'New', 'sparkles-outline'],
+        ['animated', 'Animated', 'film-outline'],
+      ] as const).filter(([k]) => (inCategory ?? []).some((t) => t[k])),
+    [inCategory],
+  );
   // a long list loads a page at a time
-  useEffect(() => setLimit(PAGE), [theme, fn, query, sort, category]);
+  useEffect(() => setLimit(PAGE), [theme, pick, fn, query, sort, category]);
   const shown = useMemo(() => (matching ? matching.slice(0, limit) : null), [matching, limit]);
 
   const shopPrice = shop?.status === 'approved';
@@ -170,6 +191,7 @@ export function HomeScreen(props: {
                   accessibilityState={{ selected: on }}
                   onPress={() => {
                     setTheme('');
+                    setPick('');
                     setFn('');
                     props.onCategory(c.id);
                   }}
@@ -249,11 +271,15 @@ export function HomeScreen(props: {
             )}
           </View>
         )}
-        {themes.length > 1 && (
+        {(themes.length > 1 || picks.length > 0) && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ paddingRight: 8 }}>
-            <Chip label="All styles" on={!theme} onPress={() => setTheme('')} />
-            {themes.map((t) => (
-              <Chip key={t} label={t} on={theme === t} onPress={() => setTheme(theme === t ? '' : t)} />
+            <Chip label="All styles" on={!theme && !pick} onPress={() => { setTheme(''); setPick(''); }} />
+            {picks.map(([k, label, icon]) => (
+              <Chip key={k} label={label} icon={icon} on={pick === k}
+                    onPress={() => { setTheme(''); setPick(pick === k ? '' : k); }} />
+            ))}
+            {themes.length > 1 && themes.map((t) => (
+              <Chip key={t} label={t} on={theme === t} onPress={() => { setPick(''); setTheme(theme === t ? '' : t); }} />
             ))}
           </ScrollView>
         )}
@@ -269,7 +295,7 @@ export function HomeScreen(props: {
         {shown && shown.length === 0 ? (
           <View style={[s.panel, { alignItems: 'center', paddingVertical: 28, marginBottom: 16 }]}>
             <Ionicons name="color-palette-outline" size={28} color={C.gold} />
-            {query || theme || fn ? (
+            {query || theme || pick || fn ? (
               <>
                 <Text style={[s.body, { fontFamily: F.semi, marginTop: 8 }]}>No designs match</Text>
                 <Text style={[s.small, { marginTop: 2, textAlign: 'center' }]}>

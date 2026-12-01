@@ -1137,6 +1137,7 @@
   "text_reveal": "blur",
   "max_text_width": 720,
   "opening": "marblepanel",
+  "animated": true,
   "preview_events": [
     "Nikah Ceremony",
     "Haldi",

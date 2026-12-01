@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { PreviewVideo } from './PreviewVideo';
@@ -35,7 +36,7 @@ export function TemplateGrid(props: {
           <Pressable
             key={t.id}
             accessibilityRole="button"
-            accessibilityLabel={`${t.code ? `${t.code} ` : ''}${t.title} design`}
+            accessibilityLabel={`${t.code ? `${t.code} ` : ''}${t.title} design${t.featured ? ', featured' : t.new ? ', new' : ''}${t.animated ? ', animated' : ''}`}
             onPress={() => props.onPick(t)}
             style={({ pressed }) => ({ width: '33.333%', paddingHorizontal: GAP / 2, marginBottom: 16, opacity: pressed ? 0.8 : 1 })}
           >
@@ -54,6 +55,24 @@ export function TemplateGrid(props: {
               ) : t.preview_url ? (
                 <Image source={{ uri: t.preview_url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
               ) : null}
+              {(t.featured || t.new) && (
+                <View
+                  style={{ position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', borderRadius: 6,
+                           paddingHorizontal: 6, paddingVertical: 2, backgroundColor: t.featured ? C.gold : C.maroon }}
+                >
+                  {t.featured && <Ionicons name="star" size={10} color="#fff" style={{ marginRight: 3 }} />}
+                  <Text style={{ fontFamily: F.bold, fontSize: 10, letterSpacing: 0.3, color: '#fff' }}>{t.featured ? 'Featured' : 'New'}</Text>
+                </View>
+              )}
+              {t.animated && (
+                <View
+                  accessibilityLabel="Animated"
+                  style={{ position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, alignItems: 'center',
+                           justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' }}
+                >
+                  <Ionicons name="film-outline" size={12} color="#fff" />
+                </View>
+              )}
             </View>
             {!!t.code && (
               <Text style={{ marginTop: 7, fontFamily: F.semi, fontSize: 11, letterSpacing: 0.4, color: C.gold }}>{t.code}</Text>

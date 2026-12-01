@@ -43,6 +43,14 @@ export type TemplateInfo = {
   opening?: string;
   /** Name of the design's own music, when it is one of the library tracks. */
   music_title?: string;
+  /** Day the design was added (YYYY-MM-DD); `new` is true for the last week's designs. */
+  added?: string;
+  new?: boolean;
+  /** Chosen to show first; featured_rank orders them (0 = first). */
+  featured?: boolean;
+  featured_rank?: number | null;
+  /** Characters or scenes that really move (filmed clips, a walking couple). */
+  animated?: boolean;
 };
 
 /** A track from the free music library (published by the worker). */
