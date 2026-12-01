@@ -57,7 +57,7 @@ export function TemplateGrid(props: {
               ) : null}
               {(t.featured || t.new) && (
                 <View
-                  style={{ position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', borderRadius: 6,
+                  style={{ position: 'absolute', bottom: 6, left: 6, flexDirection: 'row', alignItems: 'center', borderRadius: 6,
                            paddingHorizontal: 6, paddingVertical: 2, backgroundColor: t.featured ? C.gold : C.maroon }}
                 >
                   {t.featured && <Ionicons name="star" size={10} color="#fff" style={{ marginRight: 3 }} />}
@@ -67,7 +67,7 @@ export function TemplateGrid(props: {
               {t.animated && (
                 <View
                   accessibilityLabel="Animated"
-                  style={{ position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, alignItems: 'center',
+                  style={{ position: 'absolute', bottom: 6, right: 6, width: 22, height: 22, borderRadius: 11, alignItems: 'center',
                            justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' }}
                 >
                   <Ionicons name="film-outline" size={12} color="#fff" />
