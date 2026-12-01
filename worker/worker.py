@@ -62,10 +62,14 @@ def _font(path, size):
     f = _font_cache.get(key)
     if f is None:
         urdu = "Nastaliq" in str(path)
+        # a copy of the font with full-height (lining) numbers, so '11' and '13' in a date stand as tall as
+        # the capitals (tools/lining_figures.py); the design keeps naming the original file
+        ln = Path(str(path).replace("-VF.ttf", "-LN.ttf"))
+        src = str(ln) if ln != Path(str(path)) and ln.exists() else str(path)
         if urdu and features.check("raqm"):  # joined, properly shaped Urdu letters
-            f = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
+            f = ImageFont.truetype(src, size, layout_engine=ImageFont.Layout.RAQM)
         else:
-            f = ImageFont.truetype(str(path), size)
+            f = ImageFont.truetype(src, size)
         w = FONT_WEIGHTS.get(Path(str(path)).name)
         if w and size < 36 and w < 500:
             w += 60  # very small lines a touch firmer, so they never look thin (still regular, never bold)
@@ -1302,15 +1306,29 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
             except Exception as e:
                 log("wash not counted in the check:", e)
     busy = [cv2.GaussianBlur(_edge_map(cv2.resize(f, (270, 480)).astype(np.uint8)), (0, 0), 2) for f in frames]
+    # decoration by colour as well as by detail: soft pale roses and leaves have gentle edges, so the detail map
+    # alone calls them calm; anything far from the card's own paper colour (measured where the words go) counts
+    tb = [bx_ for _, bx_, s_ in boxes(pngs, dy) if "_text" in s_]
+    fb_ = scene.get("fit_box")
+    ry0, ry1 = (fb_[0], fb_[1]) if fb_ else ((min(b_[1] for b_ in tb), max(b_[3] for b_ in tb)) if tb else (600, 1300))
+    deco = []
+    for f in frames:
+        q = cv2.resize(f, (270, 480)).astype(np.float32)
+        ref = np.median(q[max(0, int(ry0) // 4):max(1, int(ry1) // 4), 70:200].reshape(-1, 3), 0)
+        d = np.linalg.norm(q - ref, axis=2)
+        deco.append(cv2.GaussianBlur((d > 48).astype(np.float32), (0, 0), 1.2))
+    busy = [np.maximum(bm, dm) for bm, dm in zip(busy, deco)]
     # lines whose ends run onto decoration at the sides (garlands, leaves, pillars) are drawn narrower, so they
     # stay in the calm space the picture leaves for them; a line with too little calm room keeps its size and is
     # helped by the contrast step below instead
-    narrowed = 0
+    narrowed, narrow_to = 0, {}
     for k, b, s in list(boxes(pngs, dy)):
         if "_text" not in s:
             continue
         y0q, y1q = int(max(0, b[1]) // 4), int(min(1919, b[3]) // 4) + 1
-        prof = np.max([m[y0q:y1q].mean(0) for m in busy], 0)
+        # each band of the line on its own (the last line of a block meets the flowers first), not the average
+        bands = [(r, min(y1q, r + 10)) for r in range(y0q, max(y0q + 1, y1q), 10)]
+        prof = np.max([m[r0:r1].mean(0) for m in busy for r0, r1 in bands if r1 > r0], 0)
         prof = np.convolve(prof, np.ones(3) / 3, "same")
         cx = int(min(269, max(0, s["x"] // 4)))
         if prof[cx] > 0.35:
@@ -1328,14 +1346,16 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         p, w, h, _ = pngs[k]
         size = s.get("_big") or s.get("_size") or s["size"]
         two = bool(s.get("_two"))
-        if not two and len(s["_text"].split()) >= 3 and 2 * half < 0.7 * (b[2] - b[0]) and not scene.get("fit_box"):
+        if not two and len(s["_text"].split()) >= 3 and 2 * half < 0.9 * (b[2] - b[0]) and not _is_script(slot_font(fonts, s)[0]):
             two = True  # 'PEARL PALACE / FUNCTION HALL': two lines at its own size rather than one much smaller
         nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, int(2 * half), p, style_of(s), wrap=two)
         pngs[k] = (p, nw, nh, {**s, "_two": two})
         narrowed += 1
+        if s.get("text"):
+            narrow_to[s["text"]] = int(2 * half)
     if narrowed:
         issues.append(f"{narrowed} line(s) kept clear of the side decoration")
-        pngs = _unstack(pngs, dy, gap=24, keep_top=True) if scene.get("fit_box") else pngs  # a wrapped line pushes the rest down
+        pngs = _unstack(pngs, dy, gap=24 if scene.get("fit_box") else 16, keep_top=True)  # a wrapped line pushes the rest down
 
     worst_ratio, fixed = 99.0, 0
     for k, b, s in list(boxes(pngs, dy)):
@@ -1377,6 +1397,27 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         score["background"] -= 4
     if worst_ratio < 2.0:
         critical.append(f"contrast {worst_ratio:.1f}:1")
+
+    # 3a. no line sits on decoration (flowers, leaves, a frame): the colour map, around the letters themselves
+    on_deco = []
+    for k, b, s in boxes(pngs, dy):
+        if "_text" not in s:
+            continue
+        # the ends of a line are where flowers creep in: each end (its last ~12%, plus a little air) is measured
+        # on its own, as well as the whole line
+        y0, y1 = int(max(0, b[1] - 6)) // 4, int(min(1919, b[3] + 6)) // 4 + 1
+        ew = max(40, 0.12 * (b[2] - b[0]))
+        wins = [(b[0] - 28, b[0] + ew), (b[2] - ew, b[2] + 28), (b[0] - 16, b[2] + 16)]
+        share = 0.0
+        for (wa, wb), lim in zip(wins, (0.08, 0.08, 0.10)):
+            x0, x1 = int(max(0, wa)) // 4, int(min(1079, wb)) // 4 + 1
+            if x1 > x0 and y1 > y0:
+                share = max(share, max(float((dm[y0:y1, x0:x1] > 0.5).mean()) for dm in deco) / lim * 0.12)
+        if share > 0.12:
+            on_deco.append(s["_text"].split("\n")[0][:18])
+    if on_deco:
+        score["background"] -= 10
+        critical.append("on decoration: " + ", ".join(f"'{t}'" for t in on_deco))
 
     # 3. placement: overlaps, cut-off words, safe area
     if _crowded(pngs, dy) or touching(pngs, dy, 2):
@@ -1439,7 +1480,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
             score["animation"] -= 8 if hold < need / 2 else 4
             issues.append(f"words fully shown for {hold:.1f}s")
     total = sum(max(0, v) for v in score.values())
-    return pngs, dy, {"scene": scene.get("id"), "score": total, "parts": score, "issues": issues,
+    return pngs, dy, {"scene": scene.get("id"), "score": total, "parts": score, "issues": issues, "narrow": narrow_to,
                       "critical": critical}
 
 
@@ -1584,7 +1625,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
                     big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
                     # names of people stay on one line; a hall or a family list may go onto two lines
-                    two = not scene.get("fit_box") and (s["font"] != "script" or len(text.split()) >= 3) or any(
+                    two = (not scene.get("fit_box") or s["font"] == "caps") and (s["font"] != "script" or len(text.split()) >= 3) or any(
                         k in s["text"] for k in ("{compliments}", "{invite_hosts}", "{groom_name}", "{bride_name}"))
                     w, h = text_png(text, fp, big, mw(s), p, style_of(s), bold=True, wrap=two)
                     s = {**s, "_grow": h - h0, "_text": text, "_big": big, "_two": two}
@@ -1630,74 +1671,90 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     else:
         bad, _, _, sc_try, pngs, dy = tries[-1]
         pngs = _unstack(pngs, dy)  # still touching at the design's own sizes: open the gaps a little
-    box = scene.get("fit_box")  # [top, bottom]: the space the words must stay in (e.g. a plaque); fit them to it
-    if box:
-        def inside(s):  # only the lines placed in the space (a verse or rule above it stays where it is)
-            return s.get("type") not in ("image", "clip") and not s.get("wash") and s.get("_y_set", s["y"]) >= box[0] - 60
+    sc_base, dy_base = sc_try, dy
 
-        def extent(ps, d):
-            ys = []
-            for p, w, h, s in ps:
-                if inside(s):
-                    ink = _ink_box(p) if "_text" in s else None
-                    ys.append((s["y"] + d - h / 2 + ink[1], s["y"] + d - h / 2 + ink[3]) if ink else
-                              (s["y"] + d - h / 2 + 8, s["y"] + d + h / 2 - 8))
-            return (min(a for a, _ in ys), max(b for _, b in ys)) if ys else (box[0], box[1])
-        pngs = _unstack(pngs, dy, gap=24)
-        top, bot = extent(pngs, dy)
-        k = 1.0
-        def smallest(sc):  # the smallest letter size among the words in the space
-            return min([x["size"] for x in sc["slots"] if x.get("size") and x.get("type") in (None, "text")
-                        and x.get("y", 0) >= box[0] - 60] or [99])
-        # too tall: first close up the space between the lines, then make the letters a little smaller,
-        # step by step; never below what a phone shows clearly
-        def ok(x):  # the words and their divider move together, so the order never changes
-            return x.get("type") in (None, "text", "art", "divider") and x.get("y", 0) >= box[0] - 60
-        first = {i: x.get("size", 0) for i, x in enumerate(sc_try["slots"])}
+    def fit(sc_try, pngs, dy):
+        box = sc_try.get("fit_box")  # [top, bottom]: the space the words must stay in (e.g. a plaque); fit them to it
+        if box:
+            def inside(s):  # only the lines placed in the space (a verse or rule above it stays where it is)
+                return s.get("type") not in ("image", "clip") and not s.get("wash") and s.get("_y_set", s["y"]) >= box[0] - 60
 
-        def floor(x):  # titles and names may become much smaller; the details keep most of their size
-            i = next((i for i, y in enumerate(sc_try["slots"]) if y is x), None)
-            s0 = first.get(i, x.get("size", 0)) if i is not None else x.get("size", 0)
-            t = x.get("text", "")
-            big = x.get("font") == "script" or "{title}" in t or "_short}" in t or "{couple_joiner}" in t
-            if "{title}" in t:  # the function's name always leads: well above every detail line
-                return min(s0, max(34, int(s0 * 0.55), int(1.5 * detail_top)))
-            return min(s0, max(34, int(s0 * (0.55 if big else 0.85))))
-        detail_top = max([int(x.get("size", 0) * 0.85) for x in sc_try["slots"] if ok(x) and x.get("type") in (None, "text")
-                          and not any(k in x.get("text", "") for k in ("{title}", "_short}", "{couple_joiner}"))
-                          and x.get("font") != "script"] or [0])
-        ys0 = [x["y"] for x in sc_try["slots"] if ok(x)]
-        y_top = min(ys0) if ys0 else box[0]
-        steps = 0
-        while bot - top > box[1] - box[0] and steps < 14:
-            steps += 1
-            gap_k = 0.9 if steps <= 4 else 1.0           # spacing first (down to about two thirds)
-            size_k = 0.92 if steps > 2 else 1.0          # letters after the first two steps
-            if gap_k == 1.0 and not any(x.get("size", 0) > floor(x) + 2 for x in sc_try["slots"] if ok(x)):
-                break  # every line is already as small as a phone can show clearly
-            sc_try = {**sc_try, "slots": [{**x, "y": int(y_top + (x["y"] - y_top) * gap_k),
-                                           **({"size": max(int(x["size"] * size_k), floor(x))}
-                                              if x.get("size") else {})} if ok(x) else x
-                                          for x in sc_try["slots"]]}
-            pngs, dy = layout(sc_try, dy0)
+            def extent(ps, d):
+                ys = []
+                for p, w, h, s in ps:
+                    if inside(s):
+                        ink = _ink_box(p) if "_text" in s else None
+                        ys.append((s["y"] + d - h / 2 + ink[1], s["y"] + d - h / 2 + ink[3]) if ink else
+                                  (s["y"] + d - h / 2 + 8, s["y"] + d + h / 2 - 8))
+                return (min(a for a, _ in ys), max(b for _, b in ys)) if ys else (box[0], box[1])
             pngs = _unstack(pngs, dy, gap=24)
             top, bot = extent(pngs, dy)
-        if bot - top > box[1] - box[0]:
-            # still too much to fit at a readable size: start at the top of the space and run on below it;
-            # the quality pass puts a soft panel behind any line that lands on the busy part of the picture
-            box = [box[0], min(SAFE[3] - 20, box[0] + (bot - top))]
-            sc_try = {**sc_try, "fit_box": box, "_fit_overflow": True}
-        shift = (box[0] + box[1]) / 2 - (top + bot) / 2  # centred in the space
-        pngs = [(p, w, h, {**s, "y": s["y"] + shift}) if inside(s) else (p, w, h, s) for p, w, h, s in pngs]
-    scene = sc_try
-    clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
+            k = 1.0
+            def smallest(sc):  # the smallest letter size among the words in the space
+                return min([x["size"] for x in sc["slots"] if x.get("size") and x.get("type") in (None, "text")
+                            and x.get("y", 0) >= box[0] - 60] or [99])
+            # too tall: first close up the space between the lines, then make the letters a little smaller,
+            # step by step; never below what a phone shows clearly
+            def ok(x):  # the words and their divider move together, so the order never changes
+                return x.get("type") in (None, "text", "art", "divider") and x.get("y", 0) >= box[0] - 60
+            first = {i: x.get("size", 0) for i, x in enumerate(sc_try["slots"])}
 
-    # the quality pass: checks this card as it will look and corrects what it can (see quality_pass)
-    try:
-        pngs, dy, qa = quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, work, idx)
-    except Exception as e:
-        log("quality check skipped:", e)
-        qa = None
+            def floor(x):  # titles and names may become much smaller; the details keep most of their size
+                i = next((i for i, y in enumerate(sc_try["slots"]) if y is x), None)
+                s0 = first.get(i, x.get("size", 0)) if i is not None else x.get("size", 0)
+                t = x.get("text", "")
+                big = x.get("font") == "script" or "{title}" in t or "_short}" in t or "{couple_joiner}" in t
+                if "{title}" in t:  # the function's name always leads: well above every detail line
+                    return min(s0, max(42, int(s0 * 0.55), int(1.5 * detail_top)))
+                return min(s0, max(42, int(s0 * (0.55 if big else 0.92))))  # dates and addresses stay readable
+            detail_top = max([int(x.get("size", 0) * 0.92) for x in sc_try["slots"] if ok(x) and x.get("type") in (None, "text")
+                              and not any(k in x.get("text", "") for k in ("{title}", "_short}", "{couple_joiner}"))
+                              and x.get("font") != "script"] or [0])
+            ys0 = [x["y"] for x in sc_try["slots"] if ok(x)]
+            y_top = min(ys0) if ys0 else box[0]
+            steps = 0
+            while bot - top > box[1] - box[0] and steps < 14:
+                steps += 1
+                gap_k = 0.9 if steps <= 4 else 1.0           # spacing first (down to about two thirds)
+                size_k = 0.92 if steps > 2 else 1.0          # letters after the first two steps
+                if gap_k == 1.0 and not any(x.get("size", 0) > floor(x) + 2 for x in sc_try["slots"] if ok(x)):
+                    break  # every line is already as small as a phone can show clearly
+                sc_try = {**sc_try, "slots": [{**x, "y": int(y_top + (x["y"] - y_top) * gap_k),
+                                               **({"size": max(int(x["size"] * size_k), floor(x))}
+                                                  if x.get("size") else {})} if ok(x) else x
+                                              for x in sc_try["slots"]]}
+                pngs, dy = layout(sc_try, dy0)
+                pngs = _unstack(pngs, dy, gap=24)
+                top, bot = extent(pngs, dy)
+            if bot - top > box[1] - box[0]:
+                # still too much to fit at a readable size: start at the top of the space and run on below it;
+                # the quality pass puts a soft panel behind any line that lands on the busy part of the picture
+                box = [box[0], min(SAFE[3] - 20, box[0] + (bot - top))]
+                sc_try = {**sc_try, "fit_box": box, "_fit_overflow": True}
+            shift = (box[0] + box[1]) / 2 - (top + bot) / 2  # centred in the space
+            pngs = [(p, w, h, {**s, "y": s["y"] + shift}) if inside(s) else (p, w, h, s) for p, w, h, s in pngs]
+        return sc_try, pngs, dy
+
+    # fit, check and correct; when the check had to narrow lines on a fitted card (a line reaching the
+    # flowers), the card is fitted again with those narrower lines and checked again: correct, then verify
+    for attempt in (1, 2):
+        sc_try, pngs, dy = fit(sc_try, pngs, dy)
+        scene = sc_try
+        clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
+
+        # the quality pass: checks this card as it will look and corrects what it can (see quality_pass)
+        try:
+            pngs, dy, qa = quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, work, idx)
+        except Exception as e:
+            log("quality check skipped:", e)
+            qa = None
+        narrow = (qa or {}).get("narrow") or {}
+        if attempt == 1 and sc_base.get("fit_box") and narrow and (qa or {}).get("critical"):
+            sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                           if x.get("text") in narrow else x for x in sc_base["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            continue
+        break
     render_scene.last_qa = qa
 
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}",
@@ -2118,7 +2175,7 @@ def shop_end_card(ad, tpl, tname, last_clip, work, seconds=4.0):
     gold, ivory = (232, 196, 120, 255), (250, 242, 226, 255)
 
     def font(key, size):
-        return ImageFont.truetype(str(fonts.get(key) or fonts["serif"]), size)
+        return _font(fonts.get(key) or fonts["serif"], size)
 
     def line(text, key, size, colour, y, max_w=920):
         while size > 26 and font(key, size).getbbox(text)[2] - font(key, size).getbbox(text)[0] > max_w:

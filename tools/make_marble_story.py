@@ -11,9 +11,9 @@ from pathlib import Path
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else 'worker/templates')
 base = json.loads((ROOT / 'ivory_jharokha' / 'template.json').read_text(encoding='utf-8'))
 
-INK = {'script': [120, 32, 70], 'caps': [96, 74, 36], 'serif': [70, 56, 40], 'art': [150, 112, 48]}
-EMERALD = {'script': [22, 92, 70], 'caps': [96, 74, 36], 'serif': [52, 64, 52], 'art': [24, 108, 80]}
-DEEP = {'script': [104, 18, 50], 'caps': [112, 76, 32], 'serif': [74, 50, 34], 'art': [120, 84, 30]}  # on pink/cream pictures: maroon names, antique gold-brown capitals, soft ink details
+INK = {'script': [120, 32, 70], 'caps': [80, 52, 22], 'serif': [58, 42, 30], 'art': [150, 112, 48]}  # deep bronze capitals: fine Cormorant strokes stay clear on a phone
+EMERALD = {'script': [22, 92, 70], 'caps': [80, 52, 22], 'serif': [52, 64, 52], 'art': [24, 108, 80]}
+DEEP = {'script': [104, 18, 50], 'caps': [92, 60, 26], 'serif': [62, 42, 30], 'art': [120, 84, 30]}  # on pink/cream pictures: maroon names, antique gold-brown capitals, soft ink details
 NIGHT = {'script': [252, 230, 178], 'caps': [255, 248, 232], 'serif': [250, 242, 224], 'art': [240, 206, 128]}  # light ivory on the night sky
 
 
@@ -93,6 +93,7 @@ for sc in story['scenes']:
         sc['look'] = {**sc['look'], 'max_text_width': 620}
         sc['auto_place'] = False
         sc['sized_for_phone'] = True  # sizes set by the typography system: name leads, the parents calm
+        sc['fit_box'] = [800, 1370]  # the wide calm part of the rose frame: below it the roses close in
     if sc['id'] == 'couple':  # the names on the big plaque at the foot of the pool, the verse on the water above it
         pos = {'calligraphy/azwaja.png': (1170, None), '{couple_title}': (1236, 36), 'divider': (1280, None),
                '{groom_short}': (1405, 140), '{couple_joiner}': (1508, 64), '{bride_short}': (1605, 120)}
@@ -125,8 +126,9 @@ for sc in story['scenes']:
         sc['event_backgrounds'] = ev
         # every function picture keeps its top ~38% plain: the whole card goes there, set out compactly
         # (the one-line date pulls the lines above down and the lines below up by about 52 px: allowed for here)
-        lay = {'{title}': (190, 96), '{date}': (340, 54), '{time}': (340, 42), 'divider': (436, None),
-               '{venue}': (500, 50), '{address1}': (566, 33), '{address2}': (606, 33)}
+        # final phone sizes (the typography system): the function leads, the date and place read at a glance
+        lay = {'{title}': (190, 104), '{date}': (330, 62), '{time}': (330, 54), 'divider': (440, None),
+               '{venue}': (505, 62), '{address1}': (575, 46), '{address2}': (628, 46)}
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text')
             if k in lay:
@@ -134,12 +136,13 @@ for sc in story['scenes']:
                 if z:
                     x['size'] = z
             if k in ('{address1}', '{address2}'):  # the small lines: the text serif, in title case, not capitals
-                x.update(font='serif', case='title', size=33)
+                x.update(font='serif', case='title', size=46)
         sc['auto_place'] = False
+        sc['sized_for_phone'] = True
         for v in ev.values():
             v['look']['text_dy'] = 0
             # the plain top of each function's picture: the words are fitted into it, never onto the flowers
-            v['fit_box'] = [110, 600] if 'mi_walima_night' in v['background'] else [130, 560]
+            v['fit_box'] = [110, 640] if 'mi_walima_night' in v['background'] else [120, 660]
     if sc['id'] == 'closing':
         scenes.append(copy.deepcopy(DUA))
     scenes.append(sc)
