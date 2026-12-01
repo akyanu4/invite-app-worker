@@ -87,8 +87,8 @@ for sc in story['scenes']:
         sc['event_backgrounds'] = ev
         # every function picture keeps its top ~38% plain: the whole card goes there, set out compactly
         # (the one-line date pulls the lines above down and the lines below up by about 52 px: allowed for here)
-        lay = {'{title}': (205, 96), '{date}': (330, 54), '{time}': (330, 42), 'divider': (418, None),
-               '{venue}': (468, 50), '{address1}': (522, 33), '{address2}': (556, 33)}
+        lay = {'{title}': (190, 96), '{date}': (340, 54), '{time}': (340, 42), 'divider': (436, None),
+               '{venue}': (500, 50), '{address1}': (566, 33), '{address2}': (606, 33)}
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text')
             if k in lay:
