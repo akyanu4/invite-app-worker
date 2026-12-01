@@ -1226,7 +1226,7 @@ def tidy_fields(fields):
             f[f"{who}_name"] = ""
         short = str(f.get(f"{who}_short") or "").strip()
         if father and not str(f.get(f"{who}_name") or "").strip() and (not short or NOT_A_NAME.match(short)):
-            # the card names the bride by her parents: "Fardeen with Daughter of", her parents under it
+            # the card names the bride by her parents: "Ayaan with Daughter of", her parents under it
             f[f"{who}_short"] = "Daughter of" if who == "bride" else "Son of"
         elif NOT_A_NAME.match(short) and not father:
             f[f"{who}_short"] = ""  # "Daughter of" with no parents to name says nothing
