@@ -2591,7 +2591,7 @@ def render_version(name):
         vers = {}
     best, blen = vers.get("*", ""), 0
     for pat, v in vers.items():
-        if pat != "*" and fnmatch.fnmatch(name, pat) and len(pat) > blen:
+        if pat != "*" and not pat.startswith("_") and fnmatch.fnmatch(name, pat) and len(pat) > blen:
             best, blen = v, len(pat)
     return best
 
@@ -2832,6 +2832,18 @@ def make_sample(name):
             f.unlink(missing_ok=True)
 
 
+def on_hold(name):
+    """True for a design that keeps its current preview and sample video for now: render_versions.json's
+    "_only" lists the designs being redone (e.g. ["mi_story_marble"]) while the others wait for their review.
+    A design with no preview or sample yet still gets its first one."""
+    import fnmatch
+    try:
+        only = json.loads((ROOT / "render_versions.json").read_text(encoding="utf-8")).get("_only")
+    except Exception:
+        only = None
+    return bool(only) and not any(fnmatch.fnmatch(name, p) for p in only)
+
+
 def next_featured_work(skip=()):
     """("preview" | "sample", name) for the first featured design that still needs one, else None."""
     designs = dict(list_templates())
@@ -2841,9 +2853,10 @@ def next_featured_work(skip=()):
         tpl = designs.get(name)
         if tpl is None or name in skip:
             continue
-        if not preview_is_fresh(name, tpl) or f"{base}/templates/{name}" not in seen:
+        held = on_hold(name)
+        if f"{base}/templates/{name}" not in seen or (not held and not preview_is_fresh(name, tpl)):
             return "preview", name
-        if not sample_is_fresh(name, tpl):
+        if not sample_info(name).get("url") or (not held and not sample_is_fresh(name, tpl)):
             return "sample", name
     return None
 
@@ -2854,7 +2867,8 @@ def next_missing_sample(skip=()):
     # designs of their own before colour variations (mixes), then in the app's order
     todo = [(bool(sample_info(name).get("url")), not (TEMPLATES / name / "template.json").exists(),
              tpl.get("order", 100), name)
-            for name, tpl in list_templates() if name not in skip and not sample_is_fresh(name, tpl)]
+            for name, tpl in list_templates() if name not in skip and not sample_is_fresh(name, tpl)
+            and not (on_hold(name) and sample_info(name).get("url"))]
     return min(todo)[3] if todo else None
 
 
@@ -3062,6 +3076,8 @@ def next_stale_preview(skip=()):
         if name in skip:
             continue
         try:
+            if on_hold(name) and f"{base}/templates/{name}" in seen:
+                continue  # waits for its review: keeps the preview it has
             if preview_is_fresh(name, tpl):
                 if f"{base}/templates/{name}" in seen:
                     continue
