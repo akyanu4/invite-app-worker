@@ -3247,10 +3247,15 @@ def mode_api(interval):
                                                    public_id=f"{base}/previews/{jid}", overwrite=True)
             upf = cloudinary.uploader.upload_large(str(out), resource_type="video", overwrite=True,
                                                    public_id=f"{base}/final/{jid}-{secrets.token_hex(12)}")
-            api_post("/api/worker/complete", {"id": job["id"], "preview_url": upp["secure_url"],
-                                              "final_url": upf["secure_url"],
-                                              "extracted": job.get("extracted_from_card")})
-            log("ready", jid)
+            crit = (job.get("quality") or {}).get("critical") or []
+            done = {"id": job["id"], "preview_url": upp["secure_url"], "final_url": upf["secure_url"],
+                    "extracted": job.get("extracted_from_card")}
+            if crit and os.environ.get("INVITE_HOLD_ON_CRITICAL", "1") != "0":
+                # the quality check found something it could not fix: the video waits for a look in the
+                # admin's "Held videos" (release it, or make it again) instead of going to the customer
+                done.update(hold=True, review_note="Quality check: " + "; ".join(crit)[:480])
+            api_post("/api/worker/complete", done)
+            log("held for a quality look" if done.get("hold") else "ready", jid, *(["-", "; ".join(crit)] if crit else []))
             busy_until = time.time() + 300
         except Exception as e:
             traceback.print_exc()
@@ -3259,6 +3264,12 @@ def mode_api(interval):
             except Exception:
                 traceback.print_exc()
         finally:
+            if (job.get("quality") or {}).get("critical") and out.exists():
+                try:  # a held video stays on the PC (output/held) so it can be looked at frame by frame
+                    (OUTPUT / "held").mkdir(exist_ok=True)
+                    shutil.move(str(out), str(OUTPUT / "held" / out.name))
+                except Exception:
+                    pass
             for f in (out, prev):
                 f.unlink(missing_ok=True)
 

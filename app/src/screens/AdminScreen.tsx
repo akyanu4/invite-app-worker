@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminPayment, adminPromoActive, adminSavePromo, adminShop, adminSummary, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminPromoActive, adminSavePromo, adminShop, adminSummary, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
 import { C, F, s } from '../theme';
 import type { Order } from '../types';
 
-type Tab = 'payments' | 'shops' | 'promos' | 'orders';
+type Tab = 'held' | 'payments' | 'shops' | 'promos' | 'orders';
 
 const when = (d?: string | null) =>
   d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
@@ -23,7 +23,7 @@ function payTone(o: Order) {
 
 export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void }) {
   const [data, setData] = useState<AdminSummary | null>(null);
-  const [tab, setTab] = useState<Tab>('payments');
+  const [tab, setTab] = useState<Tab>('held');
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState('');
   const [code, setCode] = useState('');
@@ -66,6 +66,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   }
 
   const pendingShops = data?.shops.filter((u) => u.status === 'pending').length ?? 0;
+  const held = data?.held ?? [];
 
   return (
     <SafeAreaView style={s.screen}>
@@ -85,6 +86,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
       />
       <View style={[s.column, { paddingHorizontal: 20 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }}>
+          <Chip label={`Held videos${held.length ? ` (${held.length})` : ''}`} on={tab === 'held'} onPress={() => setTab('held')} />
           <Chip label={`Payments${data?.payments.length ? ` (${data.payments.length})` : ''}`} on={tab === 'payments'} onPress={() => setTab('payments')} />
           <Chip label={`Shops${pendingShops ? ` (${pendingShops})` : ''}`} on={tab === 'shops'} onPress={() => setTab('shops')} />
           <Chip label="Promo codes" on={tab === 'promos'} onPress={() => setTab('promos')} />
@@ -98,6 +100,61 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
       >
         {!data ? (
           <ActivityIndicator color={C.maroon} style={{ marginTop: 40 }} />
+        ) : tab === 'held' ? (
+          <>
+            <Text style={[s.small, { marginBottom: 10 }]}>
+              The quality check found something it could not fix in these videos. Watch each one: release it to the
+              customer if it looks right, or make it again (for example after a fix on the PC).
+            </Text>
+            <View style={[s.panel, { paddingVertical: 0 }]}>
+              {held.length === 0 && <Text style={[s.muted, { paddingVertical: 16 }]}>No videos waiting for a look.</Text>}
+              {held.map((o, i) => (
+                <Row key={o.id} first={i === 0}>
+                  <View style={[s.row, { justifyContent: 'space-between' }]}>
+                    <Text style={[s.body, { fontFamily: F.semi }]}>
+                      {o.category} · {o.template}
+                    </Text>
+                    <Text style={s.small}>{when(o.created_at)}</Text>
+                  </View>
+                  {!!o.error && <Text style={[s.body, { marginTop: 4, color: C.maroon }]}>{o.error}</Text>}
+                  <View style={[s.row, { marginTop: 4, gap: 16 }]}>
+                    {!!o.preview_url && (
+                      <Pressable onPress={() => Linking.openURL(o.preview_url!)} hitSlop={6}>
+                        <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Watch preview</Text>
+                      </Pressable>
+                    )}
+                    {!!o.final_url && (
+                      <Pressable onPress={() => Linking.openURL(o.final_url!)} hitSlop={6}>
+                        <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Watch full video</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                  <View style={[s.row, { marginTop: 10, gap: 10 }]}>
+                    <Button
+                      title="Release"
+                      icon="checkmark"
+                      busy={busy === `rel-${o.id}`}
+                      disabled={!!busy}
+                      onPress={() => act(`rel-${o.id}`, () => adminOrder(o.id, 'release'))}
+                      style={{ flex: 1, height: 44 }}
+                    />
+                    <Button
+                      title="Make again"
+                      icon="refresh"
+                      variant="secondary"
+                      disabled={!!busy}
+                      style={{ flex: 1, height: 44 }}
+                      busy={busy === `re-${o.id}`}
+                      onPress={async () => {
+                        if (await confirm('Make this video again?', 'It goes back in the queue and is made with the latest designs.'))
+                          act(`re-${o.id}`, () => adminOrder(o.id, 'remake'));
+                      }}
+                    />
+                  </View>
+                </Row>
+              ))}
+            </View>
+          </>
         ) : tab === 'payments' ? (
           <>
             <Text style={[s.small, { marginBottom: 10 }]}>

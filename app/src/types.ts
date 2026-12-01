@@ -72,7 +72,7 @@ export type Order = {
   id: string;
   category: string;
   template: string;
-  status: 'queued' | 'rendering' | 'ready' | 'failed';
+  status: 'queued' | 'rendering' | 'review' | 'ready' | 'failed';  // review: held for a quality look (admin only)
   error?: string | null;
   preview_url?: string | null;
   final_url?: string | null;

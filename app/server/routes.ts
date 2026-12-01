@@ -55,16 +55,18 @@ function cleanAd(x: any) {
 }
 
 /** What the app may see about an order. The clean video link appears only after payment. */
-function publicOrder(o: any) {
+function publicOrder(o: any, admin = false) {
   const paid = o.pay_status === 'paid';
+  // a video held for a quality look ('review') is still "being made" to the customer until it is released
+  const held = o.status === 'review' && !admin;
   return {
     id: o.id,
     category: o.category,
     template: o.template,
-    status: o.status,
-    error: o.error,
-    preview_url: o.preview_url,
-    final_url: paid ? o.final_url : null,
+    status: held ? 'rendering' : o.status,
+    error: held ? null : o.error,
+    preview_url: held ? null : o.preview_url,
+    final_url: held ? null : paid ? o.final_url : null,
     extracted: o.extracted,
     price: o.price,
     pay_status: o.pay_status,
@@ -294,14 +296,16 @@ async function route(req: Request): Promise<Response> {
   if (a === 'admin') {
     requireAdmin(req);
     if (m === 'GET' && b === 'summary') {
-      const [payments, shops, promos, orders] = await Promise.all([
+      const [held, payments, shops, promos, orders] = await Promise.all([
+        q("SELECT * FROM orders WHERE status = 'review' ORDER BY updated_at"),
         q("SELECT * FROM orders WHERE pay_status = 'submitted' ORDER BY updated_at"),
         q("SELECT * FROM users ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 200"),
         q('SELECT * FROM promo_codes ORDER BY created_at DESC LIMIT 200'),
         q('SELECT * FROM orders ORDER BY created_at DESC LIMIT 50'),
       ]);
-      const view = (o: any) => ({ ...publicOrder({ ...o, pay_status: 'paid' }), pay_status: o.pay_status, user_id: o.user_id });
+      const view = (o: any) => ({ ...publicOrder({ ...o, pay_status: 'paid' }, true), pay_status: o.pay_status, user_id: o.user_id });
       return json({
+        held: held.map(view),
         payments: payments.map(view),
         shops: shops.map(publicUser),
         promos,
@@ -316,6 +320,17 @@ async function route(req: Request): Promise<Response> {
           c,
           str(x.note, 200) || 'Payment not found. Check the transaction ID and try again.',
         ]);
+      return json({ ok: true });
+    }
+    if (m === 'POST' && b === 'orders' && c && (d === 'release' || d === 'remake')) {
+      // a held video: send it to the customer as it is, or make it again (e.g. after a fix on the PC)
+      if (d === 'release')
+        await q("UPDATE orders SET status = 'ready', error = NULL, updated_at = now() WHERE id = $1 AND status = 'review'", [c]);
+      else
+        await q(
+          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
+          [c]
+        );
       return json({ ok: true });
     }
     if (m === 'POST' && b === 'shops' && c) {
@@ -358,9 +373,18 @@ async function route(req: Request): Promise<Response> {
     }
     if (m === 'POST' && b === 'complete') {
       const x = await body(req);
+      // hold: the quality check found something it could not fix (words on flowers, overlapping lines...);
+      // the video waits in the admin's "Held videos" with the reasons until it is released or made again
       await q(
-        "UPDATE orders SET status = 'ready', preview_url = $2, final_url = $3, extracted = $4, error = NULL, updated_at = now() WHERE id = $1",
-        [str(x.id, 64), str(x.preview_url, 500), str(x.final_url, 500), x.extracted ? JSON.stringify(x.extracted) : null]
+        "UPDATE orders SET status = $5, preview_url = $2, final_url = $3, extracted = $4, error = $6, updated_at = now() WHERE id = $1",
+        [
+          str(x.id, 64),
+          str(x.preview_url, 500),
+          str(x.final_url, 500),
+          x.extracted ? JSON.stringify(x.extracted) : null,
+          x.hold ? 'review' : 'ready',
+          x.hold ? str(x.review_note, 500) || 'Held for a quality look' : null,
+        ]
       );
       return json({ ok: true });
     }
