@@ -1063,7 +1063,7 @@
       "background_override": "../mi_gazebo/background.mp4",
       "look": {
         "text_dy": 0,
-        "max_text_width": 470,
+        "max_text_width": 560,
         "ink_colors": {
           "script": [
             120,

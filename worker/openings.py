@@ -1406,8 +1406,8 @@ def haveli_opening(target, out_mp4, initials, script_font, fps, names=None):
 # --------------------------------------------------------------------------- marble panel (from a still picture)
 MARBLE = Path(__file__).resolve().parent / "art" / "openings" / "marble_panel.jpg"
 MARBLE_CLIP = Path(__file__).resolve().parent / "art" / "openings" / "marble_panel.mp4"
-MARBLE_PLAIN = (352, 360, 735, 1305)   # the panel's plain middle, in 1080x1920 pixels
-MARBLE_CROP = (247, 307, 838, 1358)    # where the camera ends: the first card's own background is this crop
+MARBLE_PLAIN = (322, 360, 765, 1305)   # the panel's plain middle, in 1080x1920 pixels
+MARBLE_CROP = (217, 254, 867, 1410)    # where the camera ends: the first card's own background is this crop
 
 
 def marble_opening(target, out_mp4, initials, script_font, fps, names=None):

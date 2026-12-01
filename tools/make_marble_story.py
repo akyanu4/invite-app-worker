@@ -75,7 +75,7 @@ for sc in story['scenes']:
     if sc['id'] == 'closing':  # the families on the gazebo's plaque
         for x in sc['slots']:
             x['y'] = int(1500 + (x['y'] - 960) * 0.55)
-        sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 470}
+        sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 560}
         sc['auto_place'] = False
     if sc.get('repeat') == 'events':
         sc['event_backgrounds'] = ev
