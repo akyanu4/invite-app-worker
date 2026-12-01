@@ -863,9 +863,9 @@
         {
           "type": "image",
           "src": "illustrations/baraat_dancers.png",
-          "size": 720,
+          "size": 864,
           "x": 540,
-          "y": 1560,
+          "y": 1488,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -873,7 +873,7 @@
       ],
       "background_override": "../il_baraat_fireworks/background.mp4",
       "look": {
-        "text_dy": -580,
+        "text_dy": -650,
         "max_text_width": 760,
         "ink_colors": null
       }

@@ -274,9 +274,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_couple_chairs.png",
-          "size": 700,
+          "size": 840,
           "x": 540,
-          "y": 1570,
+          "y": 1500,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -284,7 +284,7 @@
       ],
       "background_override": "../il_rose_courtyard/background.mp4",
       "look": {
-        "text_dy": -360,
+        "text_dy": -430,
         "max_text_width": 700,
         "ink_colors": {
           "script": [
@@ -388,9 +388,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_nikah_family.png",
-          "size": 620,
+          "size": 744,
           "x": 540,
-          "y": 1610,
+          "y": 1548,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -398,7 +398,7 @@
       ],
       "background_override": "../il_ivory_frame/background.mp4",
       "look": {
-        "text_dy": -380,
+        "text_dy": -450,
         "max_text_width": 640,
         "ink_colors": {
           "script": [
@@ -492,9 +492,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_dholak_women.png",
-          "size": 560,
+          "size": 672,
           "x": 540,
-          "y": 1640,
+          "y": 1584,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -502,7 +502,7 @@
       ],
       "background_override": "../il_blush_florals/background.mp4",
       "look": {
-        "text_dy": -380,
+        "text_dy": -450,
         "max_text_width": 620,
         "ink_colors": {
           "script": [
@@ -610,7 +610,7 @@
         "mehndi|mehendi|henna": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -380,
+            "text_dy": -450,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -640,9 +640,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_dholak_women.png",
-              "size": 560,
+              "size": 672,
               "x": 540,
-              "y": 1640,
+              "y": 1584,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -682,7 +682,7 @@
         "sangeet|sangit|dholki|dholak|geet": {
           "background": "../il_blush_florals/background.mp4",
           "look": {
-            "text_dy": -380,
+            "text_dy": -450,
             "max_text_width": 620,
             "ink_colors": {
               "script": [
@@ -711,9 +711,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_dholak_women.png",
-              "size": 560,
+              "size": 672,
               "x": 540,
-              "y": 1640,
+              "y": 1584,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -723,7 +723,7 @@
         "baraat|barat|shaadi|shadi|wedding": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -380,
+            "text_dy": -450,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -753,9 +753,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_baraat_dancers.png",
-              "size": 700,
+              "size": 840,
               "x": 540,
-              "y": 1570,
+              "y": 1500,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -794,7 +794,7 @@
         "reception": {
           "background": "../il_moonlit_arch/background.mp4",
           "look": {
-            "text_dy": -330,
+            "text_dy": -400,
             "max_text_width": 700,
             "ink_colors": {
               "script": [
@@ -824,9 +824,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_couple_suit.png",
-              "size": 760,
+              "size": 912,
               "x": 540,
-              "y": 1540,
+              "y": 1464,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -836,7 +836,7 @@
         "valima|walima|dawat": {
           "background": "../il_ivory_frame/background.mp4",
           "look": {
-            "text_dy": -330,
+            "text_dy": -400,
             "max_text_width": 640,
             "ink_colors": {
               "script": [
@@ -866,9 +866,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_valima_hugs.png",
-              "size": 760,
+              "size": 912,
               "x": 540,
-              "y": 1540,
+              "y": 1464,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -878,7 +878,7 @@
         "nikah|nikkah|nikha|nikaah": {
           "background": "../il_mughal_courtyard/background.mp4",
           "look": {
-            "text_dy": -380,
+            "text_dy": -450,
             "max_text_width": 700,
             "ink_colors": {
               "script": [
@@ -907,9 +907,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_nikah_family.png",
-              "size": 620,
+              "size": 744,
               "x": 540,
-              "y": 1610,
+              "y": 1548,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -975,9 +975,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_couple_suit.png",
-          "size": 760,
+          "size": 912,
           "x": 540,
-          "y": 1540,
+          "y": 1464,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -985,7 +985,7 @@
       ],
       "background_override": "../il_moonlit_arch/background.mp4",
       "look": {
-        "text_dy": -330,
+        "text_dy": -400,
         "max_text_width": 700,
         "ink_colors": {
           "script": [
@@ -1076,9 +1076,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_stage_family.png",
-          "size": 720,
+          "size": 864,
           "x": 540,
-          "y": 1560,
+          "y": 1488,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -1086,7 +1086,7 @@
       ],
       "background_override": "../il_blush_florals/background.mp4",
       "look": {
-        "text_dy": -330,
+        "text_dy": -400,
         "max_text_width": 620,
         "ink_colors": {
           "script": [

@@ -129,10 +129,14 @@ def walking_clip(height, at=30):  # the couple really walking towards us, in an 
             'y': 1930 - height // 2, 'in': at}
 
 
+PEOPLE_SCALE, PEOPLE_LIFT = 1.2, 70  # people at the foot of a card drawn a fifth bigger, the words lifted to match
+
+
 def card(n, bg_from=None, slots=None, dy=None):
     d = {'background': f'../{n}/background.mp4', 'look': look(n)}
     if dy is not None:  # text moved up to leave room for people standing at the bottom
-        d['look']['text_dy'] = dy
+        lift = PEOPLE_LIFT if any(s.get('type') == 'image' for s in slots or []) else 0
+        d['look']['text_dy'] = dy - lift
     if bg_from is not None:
         d['bg_from'] = bg_from
     if slots:
@@ -141,6 +145,7 @@ def card(n, bg_from=None, slots=None, dy=None):
 
 
 def standing(pic, height):  # a cut-out group standing at the bottom of the card
+    height = int(height * PEOPLE_SCALE)
     return {'type': 'image', 'src': f'illustrations/{pic}.png', 'size': height, 'x': 540,
             'y': 1920 - height // 2, 'in': 4, 'dur': 30, 'reveal': 'blur'}
 

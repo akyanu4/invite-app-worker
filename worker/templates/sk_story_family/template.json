@@ -274,9 +274,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_couple_chairs.png",
-          "size": 700,
+          "size": 840,
           "x": 540,
-          "y": 1570,
+          "y": 1500,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -284,7 +284,7 @@
       ],
       "background_override": "../sk_rose_courtyard/background.mp4",
       "look": {
-        "text_dy": -360,
+        "text_dy": -430,
         "max_text_width": 700,
         "ink_colors": {
           "script": [
@@ -388,9 +388,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_nikah_family.png",
-          "size": 620,
+          "size": 744,
           "x": 540,
-          "y": 1610,
+          "y": 1548,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -398,7 +398,7 @@
       ],
       "background_override": "../sk_ivory_frame/background.mp4",
       "look": {
-        "text_dy": -380,
+        "text_dy": -450,
         "max_text_width": 640,
         "ink_colors": {
           "script": [
@@ -600,7 +600,7 @@
         "nikah|nikkah|nikha|nikaah": {
           "background": "../sk_ivory_frame/background.mp4",
           "look": {
-            "text_dy": -380,
+            "text_dy": -450,
             "max_text_width": 640,
             "ink_colors": {
               "script": [
@@ -629,9 +629,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_nikah_family.png",
-              "size": 620,
+              "size": 744,
               "x": 540,
-              "y": 1610,
+              "y": 1548,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -699,7 +699,7 @@
         "valima|walima|dawat": {
           "background": "../sk_valima_hall/background.mp4",
           "look": {
-            "text_dy": -330,
+            "text_dy": -400,
             "max_text_width": 520,
             "ink_colors": {
               "script": [
@@ -728,9 +728,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_valima_hugs.png",
-              "size": 760,
+              "size": 912,
               "x": 540,
-              "y": 1540,
+              "y": 1464,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -740,7 +740,7 @@
         "baraat|barat|shaadi|shadi|wedding": {
           "background": "../sk_baraat_fireworks/background.mp4",
           "look": {
-            "text_dy": -580,
+            "text_dy": -650,
             "max_text_width": 760,
             "ink_colors": {
               "script": [
@@ -770,9 +770,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_baraat_dancers.png",
-              "size": 700,
+              "size": 840,
               "x": 540,
-              "y": 1570,
+              "y": 1500,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -1016,9 +1016,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_stage_family.png",
-          "size": 800,
+          "size": 960,
           "x": 540,
-          "y": 1520,
+          "y": 1440,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -1026,7 +1026,7 @@
       ],
       "background_override": "../sk_blush_florals/background.mp4",
       "look": {
-        "text_dy": -330,
+        "text_dy": -400,
         "max_text_width": 620,
         "ink_colors": {
           "script": [

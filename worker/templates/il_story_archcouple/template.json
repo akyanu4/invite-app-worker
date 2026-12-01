@@ -80,9 +80,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_valima.png",
-          "size": 540,
+          "size": 648,
           "x": 540,
-          "y": 1650,
+          "y": 1596,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -90,7 +90,7 @@
       ],
       "background_override": "../il_floral_arch/background.mp4",
       "look": {
-        "text_dy": -320,
+        "text_dy": -390,
         "max_text_width": 720,
         "ink_colors": {
           "script": [
@@ -284,9 +284,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_nikah.png",
-          "size": 600,
+          "size": 720,
           "x": 540,
-          "y": 1620,
+          "y": 1560,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -294,7 +294,7 @@
       ],
       "background_override": "../il_floral_arch/background.mp4",
       "look": {
-        "text_dy": -330,
+        "text_dy": -400,
         "max_text_width": 720,
         "ink_colors": {
           "script": [
@@ -398,9 +398,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_valima.png",
-          "size": 540,
+          "size": 648,
           "x": 540,
-          "y": 1650,
+          "y": 1596,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -408,7 +408,7 @@
       ],
       "background_override": "../il_floral_arch/background.mp4",
       "look": {
-        "text_dy": -320,
+        "text_dy": -390,
         "max_text_width": 720,
         "ink_colors": {
           "script": [
@@ -502,9 +502,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_red.png",
-          "size": 540,
+          "size": 648,
           "x": 540,
-          "y": 1650,
+          "y": 1596,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -512,7 +512,7 @@
       ],
       "background_override": "../il_floral_arch/background.mp4",
       "look": {
-        "text_dy": -320,
+        "text_dy": -390,
         "max_text_width": 720,
         "ink_colors": {
           "script": [
@@ -620,7 +620,7 @@
         "mehndi|mehendi|henna": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -650,9 +650,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_red.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -662,7 +662,7 @@
         "haldi|ubtan|manjha|manja": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -692,9 +692,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_nikah.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -704,7 +704,7 @@
         "sangeet|sangit|dholki|dholak|geet": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -734,9 +734,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_red.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -746,7 +746,7 @@
         "baraat|barat|shaadi|shadi|wedding": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -776,9 +776,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_valima.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -788,7 +788,7 @@
         "rukhsati|ruksati|rukhsat|vidaai|bidaai": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -818,9 +818,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_nikah.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -830,7 +830,7 @@
         "reception": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -860,9 +860,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_suit.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -872,7 +872,7 @@
         "valima|walima|dawat": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -320,
+            "text_dy": -390,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -902,9 +902,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_valima.png",
-              "size": 540,
+              "size": 648,
               "x": 540,
-              "y": 1650,
+              "y": 1596,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -914,7 +914,7 @@
         "nikah|nikkah|nikha|nikaah": {
           "background": "../il_floral_arch/background.mp4",
           "look": {
-            "text_dy": -300,
+            "text_dy": -370,
             "max_text_width": 720,
             "ink_colors": {
               "script": [
@@ -943,9 +943,9 @@
             {
               "type": "image",
               "src": "illustrations/couple_chairs.png",
-              "size": 470,
+              "size": 564,
               "x": 540,
-              "y": 1685,
+              "y": 1638,
               "in": 4,
               "dur": 30,
               "reveal": "blur"
@@ -1011,9 +1011,9 @@
         {
           "type": "image",
           "src": "illustrations/couple_suit.png",
-          "size": 540,
+          "size": 648,
           "x": 540,
-          "y": 1650,
+          "y": 1596,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -1021,7 +1021,7 @@
       ],
       "background_override": "../il_floral_arch/background.mp4",
       "look": {
-        "text_dy": -320,
+        "text_dy": -390,
         "max_text_width": 720,
         "ink_colors": {
           "script": [

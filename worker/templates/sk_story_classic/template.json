@@ -274,9 +274,9 @@
         {
           "type": "image",
           "src": "illustrations/sk_couple_nikah.png",
-          "size": 620,
+          "size": 744,
           "x": 540,
-          "y": 1610,
+          "y": 1548,
           "in": 4,
           "dur": 30,
           "reveal": "blur"
@@ -284,7 +284,7 @@
       ],
       "background_override": "../sk_mughal_courtyard/background.mp4",
       "look": {
-        "text_dy": -360,
+        "text_dy": -430,
         "max_text_width": 700,
         "ink_colors": {
           "script": [
@@ -677,7 +677,7 @@
         "baraat|barat|shaadi|shadi|wedding": {
           "background": "../sk_baraat_fireworks/background.mp4",
           "look": {
-            "text_dy": -580,
+            "text_dy": -650,
             "max_text_width": 760,
             "ink_colors": {
               "script": [
@@ -707,9 +707,9 @@
             {
               "type": "image",
               "src": "illustrations/sk_baraat_dancers.png",
-              "size": 700,
+              "size": 840,
               "x": 540,
-              "y": 1570,
+              "y": 1500,
               "in": 4,
               "dur": 30,
               "reveal": "blur"

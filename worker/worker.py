@@ -1070,12 +1070,17 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         pngs, dy = layout(sc_try, dy0)
         bad = _crowded(pngs, dy)
         on_picture = _place_in_calm.last_worst if scene.get("auto_place", tpl.get("auto_place", True)) else 0.0
-        tries.append((bad, on_picture > 0.6, on_picture, -blend, sc_try, pngs, dy))
+        tries.append((bad, on_picture, blend, sc_try, pngs, dy))
         if not bad and on_picture <= 0.6:
             break
-    # none is clear: the biggest size that keeps the lines apart and off the picture as well as possible
-    bad, _, _, _, sc_try, pngs, dy = min(tries, key=lambda t: t[:4])
-    if bad:
+    # the biggest size that keeps the lines apart and off the picture as well as smaller sizes would; a busy
+    # background (a lattice, an arch) that no size avoids is no reason to make the words smaller
+    clear = [t for t in tries if not t[0]]
+    if clear:
+        best = min(t[1] for t in clear)
+        bad, _, _, sc_try, pngs, dy = max((t for t in clear if t[1] <= max(0.6, best + 0.12)), key=lambda t: t[2])
+    else:
+        bad, _, _, sc_try, pngs, dy = tries[-1]
         pngs = _unstack(pngs, dy)  # still touching at the design's own sizes: open the gaps a little
     scene = sc_try
     clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
