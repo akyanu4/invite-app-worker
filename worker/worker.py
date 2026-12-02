@@ -3361,6 +3361,10 @@ def publish_catalog():
         if info.get("url"):  # an older sample stays on show until the new one is ready
             entry["sample_video_url"] = info["url"]
         catalog.append(entry)
+    import hashlib
+    digest = hashlib.sha1(json.dumps(catalog, sort_keys=True).encode()).hexdigest()
+    if digest == getattr(publish_catalog, "last", None):
+        return catalog  # nothing changed since the last time: nothing to send
     OUTPUT.mkdir(exist_ok=True)
     tmp = OUTPUT / "_catalog.json"
     tmp.write_text(json.dumps({"templates": catalog, "updated": time.strftime("%Y-%m-%dT%H:%M:%S")},
@@ -3375,6 +3379,7 @@ def publish_catalog():
             log("could not upload the music library:", e)
             music = []
         api_post("/api/worker/catalog", {"categories": cats, "templates": catalog, "music": music})
+    publish_catalog.last = digest
     log(f"published {len(catalog)} design(s)" + (f"; {waiting} more waiting for their preview" if waiting else ""))
     return catalog
 
@@ -3454,7 +3459,7 @@ def mode_api(interval):
     busy_until = time.time() + 300
     samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0" and not orders_only
     failed = set()
-    new_previews, last_publish = 0, time.time()
+    new_previews = 0
 
     code_files = [Path(__file__).resolve(), Path(__file__).resolve().parent / "openings.py"]
     code_stamp = [f.stat().st_mtime if f.exists() else 0 for f in code_files]
@@ -3476,11 +3481,23 @@ def mode_api(interval):
         subprocess.Popen([sys.executable] + sys.argv, cwd=str(ROOT))
         sys.exit(0)
 
-    def _publish_quietly():
+    pending = [False]
+
+    def _publish_quietly(now=False):
+        """Tell the site about new previews and samples: at most every 15 minutes while a batch of them is being
+        made (the list holds every design, so sending it after each one is wasteful), and once more when the
+        batch is done (now=True)."""
+        pending[0] = True
+        if not now and time.time() - last_sent[0] < 900:
+            return
         try:
             publish_catalog()
+            pending[0] = False
+            last_sent[0] = time.time()
         except Exception as e:
             log("could not publish the design list:", e)
+
+    last_sent = [time.time()]
 
     log(f"taking orders from {os.environ['INVITE_API_URL']} (every {interval}s when busy, "
         f"every {idle / 60:g} min when idle)" + (", orders only" if orders_only else ""))
@@ -3510,7 +3527,6 @@ def mode_api(interval):
                         else:
                             make_sample(fname)
                         _publish_quietly()
-                        last_publish = time.time()
                     except Exception as e:
                         log(f"could not make the {what} for", fname, ":", e)
                         failed.add(fname)
@@ -3530,13 +3546,8 @@ def mode_api(interval):
                     except Exception as e:
                         log("could not make the preview for", pname, ":", e)
                         failed.add(pname)
-                    if new_previews >= 5 or time.time() - last_publish > 180:
-                        _publish_quietly()
-                        new_previews, last_publish = 0, time.time()
-                    continue
-                if new_previews:
                     _publish_quietly()
-                    new_previews, last_publish = 0, time.time()
+                    continue
             if time.time() >= busy_until and samples_on:
                 try:
                     name = next_missing_sample(failed)
@@ -3550,6 +3561,8 @@ def mode_api(interval):
                         log("could not make the sample video for", name, ":", e)
                         failed.add(name)  # skip this design until the worker restarts; carry on with the rest
                     continue
+            if pending[0]:  # nothing more to make: send what the last batch added
+                _publish_quietly(now=True)
             wait = interval if time.time() < busy_until else idle
             time.sleep(wait)
             continue
