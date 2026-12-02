@@ -1421,7 +1421,11 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
         q = cv2.resize(f, (270, 480)).astype(np.float32)
         ref = np.median(q[max(0, int(ry0) // 4):max(1, int(ry1) // 4), 70:200].reshape(-1, 3), 0)
         d = np.linalg.norm(q - ref, axis=2)
-        deco.append(cv2.GaussianBlur((d > 48).astype(np.float32), (0, 0), 1.2))
+        # a colour change counts as decoration only where something is drawn (edges nearby): a soft glow or
+        # gradient across a plain background is not decoration, flowers and garlands are
+        drawn = cv2.dilate((cv2.GaussianBlur(_edge_map(q.astype(np.uint8)), (0, 0), 1.5) > 0.3).astype(np.uint8),
+                           np.ones((7, 7), np.uint8)) > 0
+        deco.append(cv2.GaussianBlur(((d > 48) & drawn).astype(np.float32), (0, 0), 1.2))
     busy = [np.maximum(bm, dm) for bm, dm in zip(busy, deco)]
     # lines whose ends run onto decoration at the sides (garlands, leaves, pillars) are drawn narrower, so they
     # stay in the calm space the picture leaves for them; a line with too little calm room keeps its size and is
@@ -1692,7 +1696,9 @@ def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
         # each row against its own paper colour (the middle of that row, smoothed down the card): a soft gradient
         # from the top to the bottom of a painting is not decoration, flowers and pillars are
         ref = cv2.GaussianBlur(np.median(q[:, 100:170], axis=1)[:, None, :], (1, 0), sigmaX=0, sigmaY=6)
-        deco = np.linalg.norm(q - ref, axis=2) > 48
+        drawn = cv2.dilate((cv2.GaussianBlur(_edge_map(q.astype(np.uint8)), (0, 0), 1.5) > 0.3).astype(np.uint8),
+                           np.ones((7, 7), np.uint8)) > 0
+        deco = (np.linalg.norm(q - ref, axis=2) > 48) & drawn  # drawn things, not a soft glow
         mask += (edge | deco).astype(np.float32) / len(frames)
     for p, w, h, s in pngs:  # pictures laid on the card count as taken: what is painted, with air above heads
         if s.get("type") == "image" and not s.get("wash"):
@@ -1934,7 +1940,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     def fit(sc_try, pngs, dy):
         box = sc_try.get("fit_box")  # [top, bottom]: the space the words must stay in (e.g. a plaque); fit them to it
         if box:
-            every = sc_try.get("_auto_box")  # a measured open band: every word of the card goes in it
+            # a measured open band, or a design whose whole card is its frame ("fit_all"): every word goes in it
+            every = sc_try.get("_auto_box") or sc_try.get("fit_all")
 
             def inside(s):  # only the lines placed in the space (a verse or rule above it stays where it is)
                 return s.get("type") not in ("image", "clip") and not s.get("wash") and (

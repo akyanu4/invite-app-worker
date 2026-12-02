@@ -77,7 +77,13 @@
           "in": 50,
           "dur": 24
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "invite",
@@ -138,7 +144,13 @@
           "in": 48,
           "dur": 24
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "couple",
@@ -217,7 +229,13 @@
           "in": 74,
           "dur": 24
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "groom",
@@ -293,7 +311,13 @@
           "in": 62,
           "dur": 28
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "bride",
@@ -359,7 +383,13 @@
           "in": 58,
           "dur": 28
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "event",
@@ -437,7 +467,13 @@
           "in": 70,
           "dur": 26
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "save",
@@ -493,7 +529,13 @@
           "in": 56,
           "dur": 26
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     },
     {
       "id": "closing",
@@ -556,7 +598,13 @@
           "dur": 26,
           "reveal": "blur"
         }
-      ]
+      ],
+      "auto_place": false,
+      "fit_box": [
+        540,
+        1540
+      ],
+      "fit_all": true
     }
   ],
   "defaults": {
@@ -575,5 +623,6 @@
     "Valima",
     "Dark"
   ],
-  "music_id": "guitar"
+  "music_id": "guitar",
+  "lettering": "mughal"
 }
