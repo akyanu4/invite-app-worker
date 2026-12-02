@@ -1989,7 +1989,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             steps = 0
             while bot - top > box[1] - box[0] and steps < 14:
                 steps += 1
-                gap_k = 0.9 if steps <= 4 else 1.0           # spacing first (down to about two thirds)
+                gap_k = 0.9 if steps <= 6 else 1.0           # spacing first (down to about half)
                 size_k = 0.92 if steps > 2 else 1.0          # letters after the first two steps
                 if gap_k == 1.0 and not any(x.get("size", 0) > floor(x) + 2 for x in sc_try["slots"] if ok(x)):
                     break  # every line is already as small as a phone can show clearly
