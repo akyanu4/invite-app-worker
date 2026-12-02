@@ -46,7 +46,10 @@
     "cradle_moonlight",
     "il_mughal_courtyard",
     "il_valima_hall",
-    "sk_story_colour"
+    "sk_story_colour",
+    "emerald_gold",
+    "valima_royal",
+    "haldi_glow"
   ],
   "il_story_sagearch": "2026-12-01c background-aware layout, reviewed",
   "il_story_archcouple": "2026-12-01c background-aware layout, reviewed",
@@ -91,5 +94,8 @@
   "cradle_moonlight": "2026-12-01d lettering by style, background-aware layout, reviewed",
   "il_mughal_courtyard": "2026-12-01e lettering by style, background-aware layout, reviewed",
   "il_valima_hall": "2026-12-01e lettering by style, background-aware layout, reviewed",
-  "sk_story_colour": "2026-12-01e lettering by style, background-aware layout, reviewed"
+  "sk_story_colour": "2026-12-01e lettering by style, background-aware layout, reviewed",
+  "emerald_gold": "2026-12-01f mughal lettering, centred in the frame, reviewed",
+  "valima_royal": "2026-12-01f mughal lettering, centred in the frame, reviewed",
+  "haldi_glow": "2026-12-01f mughal lettering, centred in the frame, reviewed"
 }
