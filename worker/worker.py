@@ -1697,23 +1697,26 @@ def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
     for p, w, h, s in pngs:  # pictures laid on the card count as taken: what is painted, with air above heads
         if s.get("type") == "image" and not s.get("wash"):
             try:
-                A = np.asarray(Image.open(p).getchannel("A").resize((max(1, int(w) // 4), max(1, int(h) // 4))))
-                A = (A > 160).astype(np.uint8)
+                A = np.asarray(Image.open(p).getchannel("A").resize((max(1, int(w) // 4), max(1, int(h) // 4)),
+                                                                    Image.BOX))
+                A = (A > 40).astype(np.uint8)  # a thin edge (a turban's top) still counts after shrinking
+                A = np.pad(A, ((16, 0), (0, 0)))  # room above the picture for the air above the heads
                 A = cv2.dilate(A, np.ones((17, 7), np.uint8), anchor=(3, 0)).astype(np.float32)  # grows ~64 px upward
             except Exception:
                 A = np.ones((max(1, int(h) // 4), max(1, int(w) // 4)), np.float32)
-            x0, y0 = int((s["x"] - w / 2) // 4), int((s["y"] - h / 2) // 4)
+            x0, y0 = int((s["x"] - w / 2) // 4), int((s["y"] - h / 2) // 4) - (A.shape[0] - max(1, int(h) // 4))
             ys, xs = max(0, -y0), max(0, -x0)
             y1, x1 = min(480, y0 + A.shape[0]), min(270, x0 + A.shape[1])
             if y1 > max(0, y0) and x1 > max(0, x0):
                 sub = A[ys:ys + y1 - max(0, y0), xs:xs + x1 - max(0, x0)]
-                mask[max(0, y0):y1, max(0, x0):x1] = np.maximum(mask[max(0, y0):y1, max(0, x0):x1], sub)
+                # people: any painted pixel takes the row (as strict as the check), marked with 2
+                mask[max(0, y0):y1, max(0, x0):x1] = np.maximum(mask[max(0, y0):y1, max(0, x0):x1], sub * 2)
     # as wide as the widest line of the card (a long title next to a moon needs its whole width open)
     widest = max([(_ink_box(p)[2] - _ink_box(p)[0]) for p, w, h, s in pngs
                   if "_text" in s and _ink_box(p)] or [0])
     min_w = int(min(980, max(min_w, widest + 40)))
     for X0, Y0, X1, Y1 in _clip_boxes(clip_slots):
-        mask[int(max(0, Y0) // 4):int(min(1919, Y1) // 4), int(max(0, X0) // 4):int(min(1079, X1) // 4)] = 1.0
+        mask[int(max(0, Y0) // 4):int(min(1919, Y1) // 4), int(max(0, X0) // 4):int(min(1079, X1) // 4)] = 2.0
     found = []
     for width in (min_w, min_w - 80, min_w - 140):  # a narrower band (an arch's top) is fine for short lines
         band = _tallest_run(mask, width)
@@ -1728,7 +1731,8 @@ def _tallest_run(mask, width):
     half = width // 8  # quarter-size columns either side of the centre
     ok = np.zeros(480, bool)
     for r in range(SAFE[1] // 4, SAFE[3] // 4):
-        ok[r] = float(mask[r, 135 - half:135 + half].mean()) <= 0.06
+        row = mask[r, max(0, 135 - half - 4):135 + half + 4]
+        ok[r] = float(np.minimum(row, 1).mean()) <= 0.06 and float(row.max()) < 2
     best, cur = None, None
     gap = 0
     for r in range(480):
