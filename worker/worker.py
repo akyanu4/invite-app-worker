@@ -2900,10 +2900,18 @@ def render_version(name):
     except Exception:
         vers = {}
     best, blen = vers.get("*", ""), 0
+    names = (name, _base_name(name))  # a colour version follows its base design
     for pat, v in vers.items():
-        if pat != "*" and not pat.startswith("_") and fnmatch.fnmatch(name, pat) and len(pat) > blen:
+        if pat != "*" and not pat.startswith("_") and any(fnmatch.fnmatch(n, pat) for n in names) and len(pat) > blen:
             best, blen = v, len(pat)
     return best
+
+
+def _base_name(name):
+    """The base design a colour version (mixes.json) is made from; a base design is its own base."""
+    if (TEMPLATES / name / "template.json").exists():
+        return name
+    return _mixes().get(name, {}).get("base", name)
 
 
 def _files_of(tpl, adir):
@@ -3153,7 +3161,8 @@ def on_hold(name):
         only = json.loads((ROOT / "render_versions.json").read_text(encoding="utf-8")).get("_only")
     except Exception:
         only = None
-    return bool(only) and not any(fnmatch.fnmatch(name, p) for p in only)
+    names = (name, _base_name(name))  # colour versions follow their base design's review
+    return bool(only) and not any(fnmatch.fnmatch(n, p) for n in names for p in only)
 
 
 def next_featured_work(skip=()):
