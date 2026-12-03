@@ -11,7 +11,8 @@
 /* Embeddable library of Quick Invitations designs.
    Partner sites load it through /embed.js (or an iframe of this page) with options in the query:
    wa=WhatsApp number (digits, with country code)  name=partner name used in the order message
-   cat=comma list of category ids  stories=0 hides story designs  only=comma list of QIN codes
+   cat=comma list of category ids  stories=0 hides story designs, stories=QIN271,QIN272 shows only those story designs
+   only=comma list of QIN codes (limits every design)
    accent=hex colour for buttons and selected filters (no #)
    A parent page can stop playback with postMessage({type:'qi-library-stop'}, origin).
    Videos stream from Quick Invitations storage; partners host nothing. */
@@ -56,7 +57,9 @@ const wa = (q.get('wa') || '').replace(/\D/g, '');
 const partner = (q.get('name') || '').trim().slice(0, 60);
 const cats = (q.get('cat') || '').split(',').map(s => s.trim()).filter(Boolean);
 const only = (q.get('only') || '').toUpperCase().split(',').map(s => s.trim()).filter(Boolean);
-const hideStories = q.get('stories') === '0';
+const storiesOpt = (q.get('stories') || '').toUpperCase().split(',').map(x => x.trim()).filter(Boolean);
+const hideStories = storiesOpt.length === 1 && storiesOpt[0] === '0';
+const pickStories = storiesOpt.filter(x => /^QIN\d+$/.test(x));
 const accent = (q.get('accent') || '').replace(/[^0-9a-fA-F]/g, '');
 if (accent.length === 3 || accent.length === 6) document.documentElement.style.setProperty('--accent', '#' + accent);
 
@@ -159,7 +162,7 @@ fetch('/api/catalog').then(r => { if (!r.ok) throw new Error(r.status); return r
   (d.categories || []).forEach(c => { if (c && c.id) catNames[c.id] = c.title || c.id; });
   all = (d.templates || []).filter(t => t && t.id && safeUrl(t.preview_url) && safeUrl(t.sample_video_url || t.preview_video_url))
     .filter(t => !cats.length || cats.includes(t.category || 'marriage'))
-    .filter(t => !hideStories || !isStory(t))
+    .filter(t => !isStory(t) || (!hideStories && (!pickStories.length || pickStories.includes(String(t.code || '').toUpperCase()))))
     .filter(t => !only.length || only.includes(String(t.code || '').toUpperCase()));
   buildChips(); render();
 }).catch(() => { state.hidden = false; state.textContent = 'Designs could not load right now. Please try again later.'; sendHeight(); });

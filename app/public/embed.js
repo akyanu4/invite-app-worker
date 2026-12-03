@@ -1,6 +1,7 @@
 /* Quick Invitations design library: put this where the designs should appear.
    <script src="https://quickinvitations.vercel.app/embed.js" data-wa="919876543210" data-name="Your Studio" async></script>
-   Optional: data-cat="marriage,birthday"  data-stories="0"  data-only="QIN003,QIN012"  data-accent="1f9d55" */
+   Optional: data-cat="marriage,birthday"  data-stories="0" (no story designs) or data-stories="QIN271,QIN274" (only those)
+   data-only="QIN003,QIN012"  data-accent="1f9d55" */
 (function () {
   var s = document.currentScript;
   if (!s) return;
