@@ -427,10 +427,10 @@
     {
      "text": "{title}",
      "font": "script",
-     "size": 130,
-     "max_width": 760,
+     "size": 240,
+     "max_width": 860,
      "x": 540,
-     "y": 600,
+     "y": 590,
      "in": 10,
      "dur": 26,
      "reveal": "blur"
@@ -578,7 +578,7 @@
    "background_override": "../bl_lily_save/background.mp4",
    "look": {
     "text_dy": 0,
-    "max_text_width": 780,
+    "max_text_width": 860,
     "ink_colors": {
      "script": [
       20,
@@ -624,7 +624,7 @@
     {
      "text": "{save_title}",
      "font": "script",
-     "size": 150,
+     "size": 220,
      "max_width": 900,
      "x": 540,
      "y": 800,
