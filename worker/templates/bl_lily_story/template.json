@@ -466,12 +466,14 @@
     {
      "text": "{venue}",
      "font": "script",
-     "size": 96,
+     "size": 120,
      "max_width": 860,
      "x": 540,
      "y": 950,
      "in": 40,
-     "dur": 26
+     "dur": 26,
+     "lines": 2,
+     "chars_per_line": 16
     },
     {
      "text": "{address1}",

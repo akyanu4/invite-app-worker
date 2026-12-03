@@ -1,0 +1,728 @@
+{
+ "name": "bl_lily_studio",
+ "title": "Blue Lily Studio",
+ "description": "Blue Lily Story in bold teal brush lettering: the functions, dates and venues in a brush script, the names in tall capitals.",
+ "order": -14.4,
+ "preview_scene": "event",
+ "preview_at": 0.8,
+ "width": 1080,
+ "height": 1920,
+ "fps": "30000/1001",
+ "background": "../bl_lily_nikah/background.mp4",
+ "fonts": {
+  "script": "GreatVibes-Regular.ttf",
+  "title": "GreatVibes-Regular.ttf",
+  "brush": "KaushanScript-Regular.ttf",
+  "caps": "Oswald-VF.ttf",
+  "serif": "LibreBaskerville-VF.ttf"
+ },
+ "text_fade_out_frames": 16,
+ "defaults": {
+  "invite_label": "Family Invitation",
+  "groom_relation": "S/O",
+  "bride_relation": "D/O",
+  "groom_parents_label": "Mr & Mrs.",
+  "bride_parents_label": "Mr & Mrs.",
+  "save_line1": "PLEASE",
+  "save_title": "Save the Date"
+ },
+ "category": "marriage",
+ "tags": [
+  "Light",
+  "Floral",
+  "Blue",
+  "Photo cards"
+ ],
+ "music_id": "guitar",
+ "ink_colors": {
+  "script": [
+   24,
+   100,
+   136
+  ],
+  "title": [
+   24,
+   100,
+   136
+  ],
+  "brush": [
+   18,
+   104,
+   146
+  ],
+  "caps": [
+   22,
+   84,
+   120
+  ],
+  "serif": [
+   26,
+   70,
+   104
+  ],
+  "art": [
+   24,
+   84,
+   120
+  ]
+ },
+ "max_text_width": 760,
+ "opening": "none",
+ "lettering": "own",
+ "preview_events": [
+  "Nikah",
+  "Valima"
+ ],
+ "scenes": [
+  {
+   "id": "bismillah",
+   "start_frame": 0,
+   "end_frame": 165,
+   "bg_from": 0,
+   "transition_in": "cut",
+   "background_override": "../bl_lily_bismillah/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 820,
+    "ink_colors": {
+     "script": [
+      20,
+      96,
+      128
+     ],
+     "caps": [
+      26,
+      62,
+      96
+     ],
+     "serif": [
+      30,
+      66,
+      100
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "pipe"
+   },
+   "auto_place": false,
+   "slots": []
+  },
+  {
+   "id": "invite",
+   "start_frame": 0,
+   "end_frame": 234,
+   "bg_from": 0,
+   "transition_in": "cut",
+   "background_override": "../bl_lily_mono/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 860,
+    "ink_colors": {
+     "script": [
+      24,
+      100,
+      136
+     ],
+     "title": [
+      24,
+      100,
+      136
+     ],
+     "brush": [
+      18,
+      104,
+      146
+     ],
+     "caps": [
+      22,
+      84,
+      120
+     ],
+     "serif": [
+      26,
+      70,
+      104
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "stack"
+   },
+   "auto_place": false,
+   "fit_box": [
+    1200,
+    1470
+   ],
+   "slots": [
+    {
+     "text": "{monogram}",
+     "font": "script",
+     "size": 280,
+     "max_width": 340,
+     "x": 505,
+     "y": 730,
+     "in": 6,
+     "dur": 34,
+     "reveal": "blur",
+     "gold": true
+    },
+    {
+     "text": "{invite_hosts}",
+     "font": "script",
+     "size": 120,
+     "max_width": 940,
+     "x": 540,
+     "y": 1300,
+     "in": 22,
+     "dur": 26,
+     "reveal": "blur",
+     "case": "title"
+    },
+    {
+     "text": "{invite_label}",
+     "font": "serif",
+     "size": 36,
+     "max_width": 760,
+     "x": 540,
+     "y": 1395,
+     "in": 34,
+     "dur": 26
+    }
+   ]
+  },
+  {
+   "id": "groom",
+   "start_frame": 0,
+   "end_frame": 240,
+   "bg_from": 0,
+   "transition_in": "fade",
+   "background_override": "../bl_lily_sehra/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 860,
+    "ink_colors": {
+     "script": [
+      24,
+      100,
+      136
+     ],
+     "title": [
+      24,
+      100,
+      136
+     ],
+     "brush": [
+      18,
+      104,
+      146
+     ],
+     "caps": [
+      22,
+      84,
+      120
+     ],
+     "serif": [
+      26,
+      70,
+      104
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "stack"
+   },
+   "auto_place": false,
+   "fit_all": true,
+   "sized_for_phone": true,
+   "fit_box": [
+    1200,
+    1640
+   ],
+   "slots": [
+    {
+     "text": "{groom_name}",
+     "font": "caps",
+     "size": 80,
+     "max_width": 880,
+     "x": 540,
+     "y": 1270,
+     "in": 14,
+     "dur": 26,
+     "reveal": "blur"
+    },
+    {
+     "text": "{groom_relation}",
+     "font": "caps",
+     "size": 56,
+     "max_width": 860,
+     "x": 540,
+     "y": 1360,
+     "in": 26,
+     "dur": 26
+    },
+    {
+     "text": "{groom_parents_label}",
+     "font": "serif",
+     "size": 48,
+     "max_width": 860,
+     "x": 540,
+     "y": 1430,
+     "in": 32,
+     "dur": 26
+    },
+    {
+     "text": "{groom_father}",
+     "font": "serif",
+     "size": 50,
+     "max_width": 880,
+     "x": 540,
+     "y": 1505,
+     "in": 38,
+     "dur": 26
+    }
+   ]
+  },
+  {
+   "id": "bride",
+   "start_frame": 0,
+   "end_frame": 240,
+   "bg_from": 0,
+   "transition_in": "fade",
+   "background_override": "../bl_lily_mehndi/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 860,
+    "ink_colors": {
+     "script": [
+      24,
+      100,
+      136
+     ],
+     "title": [
+      24,
+      100,
+      136
+     ],
+     "brush": [
+      18,
+      104,
+      146
+     ],
+     "caps": [
+      22,
+      84,
+      120
+     ],
+     "serif": [
+      26,
+      70,
+      104
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "stack"
+   },
+   "auto_place": false,
+   "fit_all": true,
+   "sized_for_phone": true,
+   "fit_box": [
+    1200,
+    1640
+   ],
+   "slots": [
+    {
+     "text": "{bride_name}",
+     "font": "caps",
+     "size": 80,
+     "max_width": 880,
+     "x": 540,
+     "y": 1270,
+     "in": 14,
+     "dur": 26,
+     "reveal": "blur"
+    },
+    {
+     "text": "{bride_relation}",
+     "font": "caps",
+     "size": 56,
+     "max_width": 860,
+     "x": 540,
+     "y": 1360,
+     "in": 26,
+     "dur": 26
+    },
+    {
+     "text": "{bride_parents_label}",
+     "font": "serif",
+     "size": 48,
+     "max_width": 860,
+     "x": 540,
+     "y": 1430,
+     "in": 32,
+     "dur": 26
+    },
+    {
+     "text": "{bride_father}",
+     "font": "serif",
+     "size": 50,
+     "max_width": 880,
+     "x": 540,
+     "y": 1505,
+     "in": 38,
+     "dur": 26
+    }
+   ]
+  },
+  {
+   "id": "event",
+   "repeat": "events",
+   "start_frame": 0,
+   "end_frame": 300,
+   "bg_from": 0,
+   "transition_in": "fade",
+   "transition_between": "fade",
+   "background_override": "../bl_lily_nikah/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 760,
+    "ink_colors": {
+     "script": [
+      24,
+      100,
+      136
+     ],
+     "title": [
+      24,
+      100,
+      136
+     ],
+     "brush": [
+      18,
+      104,
+      146
+     ],
+     "caps": [
+      22,
+      84,
+      120
+     ],
+     "serif": [
+      26,
+      70,
+      104
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "stack"
+   },
+   "auto_place": false,
+   "fit_all": true,
+   "sized_for_phone": true,
+   "fit_box": [
+    470,
+    1220
+   ],
+   "event_backgrounds": {
+    "valima|walima|reception|dawat": {
+     "background": "../bl_lily_valima/background.mp4",
+     "look": {
+      "text_dy": 0,
+      "max_text_width": 700,
+      "ink_colors": {
+       "script": [
+        24,
+        100,
+        136
+       ],
+       "title": [
+        24,
+        100,
+        136
+       ],
+       "brush": [
+        18,
+        104,
+        146
+       ],
+       "caps": [
+        22,
+        84,
+        120
+       ],
+       "serif": [
+        26,
+        70,
+        104
+       ],
+       "art": [
+        24,
+        84,
+        120
+       ]
+      },
+      "date_layout": "stack"
+     },
+     "fit_box": [
+      600,
+      1250
+     ]
+    }
+   },
+   "slots": [
+    {
+     "text": "{title}",
+     "font": "brush",
+     "size": 150,
+     "max_width": 820,
+     "x": 540,
+     "y": 600,
+     "in": 10,
+     "dur": 26,
+     "reveal": "blur"
+    },
+    {
+     "text": "{time}",
+     "font": "serif",
+     "size": 40,
+     "max_width": 860,
+     "x": 540,
+     "y": 690,
+     "in": 22,
+     "dur": 26,
+     "case": "title"
+    },
+    {
+     "text": "{date}",
+     "font": "brush",
+     "size": 96,
+     "max_width": 860,
+     "x": 540,
+     "y": 790,
+     "in": 28,
+     "dur": 26,
+     "case": "title"
+    },
+    {
+     "text": "{venue}",
+     "font": "brush",
+     "size": 120,
+     "max_width": 880,
+     "x": 540,
+     "y": 930,
+     "in": 40,
+     "dur": 26,
+     "case": "title",
+     "lines": 2,
+     "chars_per_line": 16
+    },
+    {
+     "text": "{address1}",
+     "font": "serif",
+     "size": 40,
+     "max_width": 860,
+     "x": 540,
+     "y": 1020,
+     "in": 48,
+     "dur": 26
+    },
+    {
+     "text": "{address2}",
+     "font": "serif",
+     "size": 40,
+     "max_width": 860,
+     "x": 540,
+     "y": 1075,
+     "in": 54,
+     "dur": 26
+    }
+   ]
+  },
+  {
+   "id": "welcome",
+   "start_frame": 0,
+   "end_frame": 258,
+   "bg_from": 0,
+   "transition_in": "fade",
+   "background_override": "../bl_lily_invited/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 820,
+    "ink_colors": {
+     "script": [
+      20,
+      96,
+      128
+     ],
+     "caps": [
+      26,
+      62,
+      96
+     ],
+     "serif": [
+      30,
+      66,
+      100
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "pipe"
+   },
+   "auto_place": false,
+   "slots": []
+  },
+  {
+   "id": "presence",
+   "start_frame": 0,
+   "end_frame": 240,
+   "bg_from": 0,
+   "transition_in": "cut",
+   "background_override": "../bl_lily_forward/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 820,
+    "ink_colors": {
+     "script": [
+      20,
+      96,
+      128
+     ],
+     "caps": [
+      26,
+      62,
+      96
+     ],
+     "serif": [
+      30,
+      66,
+      100
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "pipe"
+   },
+   "auto_place": false,
+   "slots": []
+  },
+  {
+   "id": "save",
+   "start_frame": 0,
+   "end_frame": 300,
+   "bg_from": 0,
+   "transition_in": "fade",
+   "background_override": "../bl_lily_save/background.mp4",
+   "look": {
+    "text_dy": 0,
+    "max_text_width": 880,
+    "ink_colors": {
+     "script": [
+      24,
+      100,
+      136
+     ],
+     "title": [
+      24,
+      100,
+      136
+     ],
+     "brush": [
+      18,
+      104,
+      146
+     ],
+     "caps": [
+      22,
+      84,
+      120
+     ],
+     "serif": [
+      26,
+      70,
+      104
+     ],
+     "art": [
+      24,
+      84,
+      120
+     ]
+    },
+    "date_layout": "stack"
+   },
+   "auto_place": false,
+   "fit_all": true,
+   "sized_for_phone": true,
+   "fit_box": [
+    600,
+    1220
+   ],
+   "slots": [
+    {
+     "text": "{save_line1}",
+     "font": "serif",
+     "size": 36,
+     "max_width": 700,
+     "x": 540,
+     "y": 680,
+     "in": 10,
+     "dur": 26
+    },
+    {
+     "text": "{save_title}",
+     "font": "brush",
+     "size": 170,
+     "max_width": 940,
+     "x": 540,
+     "y": 800,
+     "in": 18,
+     "dur": 26,
+     "reveal": "blur"
+    },
+    {
+     "text": "{save_days}",
+     "font": "serif",
+     "size": 56,
+     "max_width": 860,
+     "x": 540,
+     "y": 920,
+     "in": 36,
+     "dur": 26
+    },
+    {
+     "text": "{save_dates}",
+     "font": "serif",
+     "size": 50,
+     "max_width": 820,
+     "x": 540,
+     "y": 1000,
+     "in": 44,
+     "dur": 26
+    }
+   ]
+  }
+ ]
+}

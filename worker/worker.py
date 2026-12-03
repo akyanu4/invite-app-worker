@@ -259,7 +259,7 @@ def _balanced_lines(text, most, per_line):
     return "\n".join(lines + [" ".join(left)])
 
 
-SCRIPT_FONTS = ("GreatVibes", "Parisienne", "AlexBrush", "PinyonScript", "Allura", "RougeScript")
+SCRIPT_FONTS = ("KaushanScript", "GreatVibes", "Parisienne", "AlexBrush", "PinyonScript", "Allura", "RougeScript")
 
 
 def _is_script(font_path):
@@ -722,6 +722,9 @@ def font_set(name, tpl):
     lettering it had."""
     if on_hold(name):
         return _old_font_set(name, tpl)
+    if tpl.get("lettering") == "own" and not isinstance(tpl.get("_customer_font"), int):
+        # a design that keeps its own fonts (e.g. one made to match a studio's video), unless the customer picks
+        return {key: FONTS / v for key, v in tpl["fonts"].items()}
     k = LETTERING[lettering_style(name, tpl)]
     if isinstance(tpl.get("_customer_font"), int):
         k = tpl["_customer_font"]
@@ -1637,7 +1640,7 @@ def _title_case(text):
             out.append(w.lower())
         else:
             out.append(w[:1].upper() + w[1:].lower())
-    return re.sub(r"\b(am|pm)\b", lambda m: m.group(1).upper(), "".join(out))
+    return re.sub(r"\b(am|pm)\b", lambda m: m.group(1).upper(), "".join(out), flags=re.I)
 
 
 def _split_long_date(scene, fmt):
