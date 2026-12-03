@@ -49,7 +49,8 @@
     "sk_story_colour",
     "emerald_gold",
     "valima_royal",
-    "haldi_glow"
+    "haldi_glow",
+    "bl_lily_story"
   ],
   "il_story_sagearch": "2026-12-01c background-aware layout, reviewed",
   "il_story_archcouple": "2026-12-01c background-aware layout, reviewed",
@@ -97,5 +98,6 @@
   "sk_story_colour": "2026-12-01e lettering by style, background-aware layout, reviewed",
   "emerald_gold": "2026-12-01f mughal lettering, centred in the frame, reviewed",
   "valima_royal": "2026-12-01f mughal lettering, centred in the frame, reviewed",
-  "haldi_glow": "2026-12-01f mughal lettering, centred in the frame, reviewed"
+  "haldi_glow": "2026-12-01f mughal lettering, centred in the frame, reviewed",
+  "bl_lily_story": "2026-12-03 first version from the studio video, reviewed"
 }

@@ -647,7 +647,7 @@ FONT_SCALE = {"Parisienne-Regular.ttf": 0.9, "PinyonScript-Regular.ttf": 1.05, "
               "AlexBrush-Regular.ttf": 1.08}
 # slots in the "script" font that carry people's names keep the names font; others (headings) use the title font
 NAME_KEYS = ("{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}", "{compliments}", "{name}",
-             "{baby_name}", "{child_name}", "{groom_nickname}")
+             "{baby_name}", "{child_name}", "{groom_nickname}", "{monogram}")
 
 
 def slot_font(fonts, s):
@@ -1818,6 +1818,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     fo = tpl.get("text_fade_out_frames", 14) / fps
     fonts = font_set(name or tpl.get("name") or tdir.name, tpl)
     fmt = defaultdict(str, fields)
+    if not str(fmt.get("monogram") or "").strip():  # the couple's initials for a monogram: "AS"
+        fmt["monogram"] = _initials(fields, tpl.get("category", "marriage")).replace(" & ", "")
     scene = _add_parents_lines(scene, fmt)
     scene = _split_long_date(scene, fmt)
 
@@ -1827,6 +1829,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     dy = (look.get("text_dy") or 0) + tpl.get("_text_nudge", 0)
 
     def style_of(s):  # a slot's colour: its own, the look's colour for that font, its ink colour, else gold
+        if s.get("gold"):  # drawn in the gold bevel whatever the ink, e.g. a monogram in gold rings
+            return None
         c = s.get("color") or (look.get("ink_colors") or {}).get(s.get("font", "art")) or look.get("ink_color")
         return tuple(c) if c else None
 
