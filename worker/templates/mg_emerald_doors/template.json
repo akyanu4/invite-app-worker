@@ -1,7 +1,7 @@
 {
   "name": "mg_emerald_doors",
   "title": "Emerald Mughal Doors",
-  "description": "Carved palace doors open onto a lantern-lit hall; an emerald screen unfolds and a gilded arch frame glows among rose petals for the names and each function.",
+  "description": "A lantern-lit courtyard pool, then carved palace doors open onto a lantern-lit hall; an emerald screen unfolds and a gilded arch frame glows among rose petals for the names and each function.",
   "order": -14.3,
   "preview_scene": "event",
   "preview_at": 0.8,
@@ -62,11 +62,21 @@
   "animated": true,
   "scenes": [
     {
+      "id": "courtyard",
+      "start_frame": 0,
+      "end_frame": 100,
+      "bg_from": 0,
+      "transition_in": "cut",
+      "background_override": "../mg_courtyard_night/background.mp4",
+      "auto_place": false,
+      "slots": []
+    },
+    {
       "id": "doors",
       "start_frame": 0,
       "end_frame": 120,
       "bg_from": 0,
-      "transition_in": "cut",
+      "transition_in": "fade",
       "background_override": "../mg_doors_emerald/background.mp4",
       "auto_place": false,
       "slots": []
@@ -667,8 +677,8 @@
       ],
       "auto_place": false,
       "fit_box": [
-        810,
-        1570
+        720,
+        1430
       ],
       "fit_all": true,
       "start_frame": 0,

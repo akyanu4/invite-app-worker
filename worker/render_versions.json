@@ -60,7 +60,8 @@
     "il_story_moonlit",
     "fc_story_ivory",
     "mg_emerald_doors",
-    "iv_rose_courtyard"
+    "iv_rose_courtyard",
+    "il_baraat_dance"
   ],
   "il_story_sagearch": "2026-12-01c background-aware layout, reviewed",
   "il_story_archcouple": "2026-12-01c background-aware layout, reviewed",
@@ -80,7 +81,7 @@
   "il_rukhsati_doli": "2026-12-01d lettering by style, background-aware layout, reviewed",
   "bw_blue_arch": "2026-12-01d lettering by style, background-aware layout, reviewed",
   "bw_blue_jharokha": "2026-12-01d lettering by style, background-aware layout, reviewed",
-  "bw_blue_story": "2026-12-05 cards fitted to their open space, reviewed",
+  "bw_blue_story": "2026-12-06 reviewed",
   "ivory_jharokha": "2026-12-01d lettering by style, background-aware layout, reviewed",
   "golden_doors": "2026-12-01d lettering by style, background-aware layout, reviewed",
   "nikah_noor": "2026-12-01d lettering by style, background-aware layout, reviewed",
@@ -111,13 +112,14 @@
   "haldi_glow": "2026-12-01f mughal lettering, centred in the frame, reviewed",
   "bl_lily_story": "2026-12-03b bigger titles and hall names, reviewed",
   "bl_lily_studio": "2026-12-03 the studio video lettering (an exception asked for), reviewed",
-  "il_story_baraat": "2026-12-05 cards fitted to their open space, reviewed",
+  "il_story_baraat": "2026-12-06 reviewed",
   "il_story_family": "2026-12-05 cards fitted to their open space, reviewed",
   "il_couple_chairs": "2026-12-05 cards fitted to their open space, reviewed",
-  "bw_blue_roses": "2026-12-05 cards fitted to their open space, reviewed",
+  "bw_blue_roses": "2026-12-06 reviewed",
   "il_wedding_story": "2026-12-05 cards fitted to their open space, reviewed",
   "il_story_moonlit": "2026-12-05 cards fitted to their open space, reviewed",
   "fc_story_ivory": "2026-12-05 cards fitted to their open space, reviewed",
-  "mg_emerald_doors": "2026-12-05 first version, reviewed",
-  "iv_rose_courtyard": "2026-12-05 first version, reviewed"
+  "mg_emerald_doors": "2026-12-06 reviewed",
+  "iv_rose_courtyard": "2026-12-06 reviewed",
+  "il_baraat_dance": "2026-12-06 reviewed"
 }

@@ -305,7 +305,7 @@
         {
           "text": "{groom_name}",
           "font": "script",
-          "size": 130,
+          "size": 118,
           "max_width": 900,
           "x": 540,
           "y": 720,
@@ -369,8 +369,8 @@
       },
       "bg_from": 200,
       "fit_box": [
-        40,
-        820
+        90,
+        860
       ]
     },
     {

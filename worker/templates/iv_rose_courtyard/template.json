@@ -1,7 +1,7 @@
 {
   "name": "iv_rose_courtyard",
   "title": "Ivory Rose Courtyard",
-  "description": "Ivory doors open into a rose courtyard; a cream card unfolds among candles and a gilded ivory frame catches falling petals for the names and each function.",
+  "description": "A fountain courtyard among roses, then ivory doors open; a cream card unfolds among candles and a gilded ivory frame catches falling petals for the names and each function.",
   "order": -14.2,
   "preview_scene": "event",
   "preview_at": 0.8,
@@ -63,11 +63,21 @@
   "animated": true,
   "scenes": [
     {
+      "id": "courtyard",
+      "start_frame": 0,
+      "end_frame": 100,
+      "bg_from": 0,
+      "transition_in": "cut",
+      "background_override": "../iv_courtyard_fountain/background.mp4",
+      "auto_place": false,
+      "slots": []
+    },
+    {
       "id": "doors",
       "start_frame": 0,
       "end_frame": 120,
       "bg_from": 0,
-      "transition_in": "cut",
+      "transition_in": "fade",
       "background_override": "../iv_doors_rose/background.mp4",
       "auto_place": false,
       "slots": []

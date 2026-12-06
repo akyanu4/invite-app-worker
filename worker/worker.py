@@ -2152,6 +2152,23 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0) * kf)
                 if s.get("_min_px") and FONT_SCALE.get(fp.name, 1.0) * kf < 1.0 and not scene.get("_relax_min"):
                     size = max(size, int(s["_min_px"]))
+                if "{title}" in s["text"] and not scene.get("_relax_min") and not scene.get("_no_grow"):
+                    # the function's name leads the card: its capitals at least a fifth taller than the hall's
+                    ven = next((v for v in scene["slots"] if "{venue}" in str(v.get("text", "")) and v.get("size")), None)
+                    if ven:
+                        vfp, vkf = slot_font(fonts, ven)
+                        vsize = int(ven["size"] * FONT_SCALE.get(vfp.name, 1.0) * vkf)
+                        vsize = _min_readable(vfp, vsize, ven.get("font"), 1.35)
+                        if any(k in ven["text"] for k in EMPHASIS):  # the hall is drawn bigger still
+                            vsize = int(vsize * EMPHASIS_SCALE[ven.get("font") == "caps"])
+
+                        def cap(fpath, z):
+                            bb = _font(fpath, z).getbbox("H")
+                            return bb[3] - bb[1]
+                        need = 1.2 * cap(vfp, vsize)
+                        top = int(size * 1.6)
+                        while size < top and cap(fp, size) < need:
+                            size += 4
                 key_line = any(k in s["text"] for k in ("{invite_hosts}", "{venue}", "{date}"))
                 lead = any(k in s["text"] for k in ("_name}", "_short}", "{title}", "{invite_hosts}", "{venue}"))
                 if not scene.get("_relax_min") and not s.get("_keep_size") and (lead or not scene.get("_relax_details")):  # (a card or line that cannot fit them at phone size keeps its own sizes)
@@ -2168,7 +2185,9 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     w, h = text_png(text, fp, size, mw(s), p, style_of(s))
                     two = False
                     when = any(k in s.get("text", "") for k in ("{date}", "{time}", "_date_line}", "_time_line}"))
-                    if s["font"] != "script" and len(text.split()) >= 2 and len(text) > 16 and "\n" not in text and not when:
+                    title = "{title}" in s.get("text", "")  # "Valima Ceremony" may go on two lines to stay big
+                    if ((s["font"] != "script" and len(text) > 16) or (title and len(text) > 10)) \
+                            and len(text.split()) >= 2 and "\n" not in text and not when:
                         # a long line (a parent's full name, "the Most Beneficent...") goes on two lines
                         # rather than being shrunk too small to read
                         w2, h2 = text_png(text, fp, size, mw(s), p, style_of(s), wrap=True)

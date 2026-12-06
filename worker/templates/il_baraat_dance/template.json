@@ -31,7 +31,7 @@
           "type": "art",
           "src": "calligraphy/allah_medallion.png",
           "size": 290,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 640,
           "in": 6,
@@ -61,7 +61,7 @@
           "text": "{bismillah_line1}",
           "font": "serif",
           "size": 52,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 1065,
           "in": 44,
@@ -71,7 +71,7 @@
           "text": "{bismillah_line2}",
           "font": "serif",
           "size": 52,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 1135,
           "in": 50,
@@ -287,12 +287,20 @@
           "text": "{groom_father}",
           "font": "caps",
           "size": 80,
-          "max_width": 880,
+          "max_width": 470,
           "x": 540,
           "y": 1290,
           "in": 62,
           "dur": 28
         }
+      ],
+      "look": {
+        "text_dy": -470,
+        "max_text_width": 600
+      },
+      "fit_box": [
+        80,
+        800
       ]
     },
     {
@@ -353,13 +361,17 @@
           "text": "{bride_father}",
           "font": "caps",
           "size": 80,
-          "max_width": 880,
           "x": 540,
           "y": 1190,
           "in": 58,
-          "dur": 28
+          "dur": 28,
+          "max_width": 880
         }
-      ]
+      ],
+      "look": {
+        "text_dy": -470,
+        "max_text_width": 600
+      }
     },
     {
       "id": "event",
@@ -373,7 +385,7 @@
           "text": "{title}",
           "font": "script",
           "size": 130,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 610,
           "in": 18,
@@ -383,7 +395,7 @@
           "text": "{date}",
           "font": "caps",
           "size": 76,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 770,
           "in": 32,
@@ -421,7 +433,7 @@
           "text": "{address1}",
           "font": "caps",
           "size": 50,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 1165,
           "in": 64,
@@ -431,7 +443,7 @@
           "text": "{address2}",
           "font": "caps",
           "size": 50,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 1250,
           "in": 70,
@@ -459,7 +471,7 @@
           "text": "{save_title}",
           "font": "script",
           "size": 150,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 845,
           "in": 26,
@@ -510,7 +522,7 @@
           "type": "art",
           "src": "calligraphy/barakallah.png",
           "size": 130,
-          "max_width": 860,
+          "max_width": 880,
           "x": 540,
           "y": 650,
           "in": 10,

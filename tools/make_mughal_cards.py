@@ -32,6 +32,8 @@ def card(sid, folder, ink):
     sc.update(start_frame=0, end_frame=300, bg_from=0, background_override=f'../{folder}/background.mp4',
               fit_box=box, fit_all=True, auto_place=False, sized_for_phone=True,
               look={'text_dy': 0, 'max_text_width': width, 'ink_colors': ink})
+    if sid == 'event' and folder == 'mg_frame_emerald':  # a long address: up into the arch, clear of the foot
+        sc['fit_box'] = [720, 1430]
     if sid == 'couple' and folder == 'mg_frame_emerald':  # above the petals that drift across the frame's foot
         sc['fit_box'] = [760, 1420]
     for x in sc['slots']:  # the words wait for the card to open
@@ -46,12 +48,13 @@ def intro(sid, folder, frames=120):  # the doors open: no words
             'background_override': f'../{folder}/background.mp4', 'auto_place': False, 'slots': []}
 
 
-def design(name, title, about, order, doors, leaf, frame, ink, lettering, tags):
-    scenes = [intro('doors', doors),
+def design(name, title, about, order, court, doors, leaf, frame, ink, lettering, tags):
+    scenes = [intro('courtyard', court, 100), intro('doors', doors),
               card('bismillah', leaf, ink), card('invite', frame, ink), card('couple', frame, ink),
               card('groom', frame, ink), card('bride', frame, ink), card('event', frame, ink),
               card('save', frame, ink), card('closing', leaf, ink)]
-    scenes[1]['transition_in'] = 'fade'
+    scenes[1]['transition_in'] = 'fade'  # the courtyard, then the doors
+    scenes[2]['transition_in'] = 'fade'
     t = {k: v for k, v in base.items() if k not in ('scenes', 'music', 'music_align')}
     t.update(name=name, title=title, description=about, order=order, background=f'../{frame}/background.mp4',
              preview_scene='event', preview_at=0.8, opening='none', lettering=lettering, ink_colors=ink,
@@ -61,13 +64,13 @@ def design(name, title, about, order, doors, leaf, frame, ink, lettering, tags):
 
 
 design('mg_emerald_doors', 'Emerald Mughal Doors',
-       'Carved palace doors open onto a lantern-lit hall; an emerald screen unfolds and a gilded arch frame '
+       'A lantern-lit courtyard pool, then carved palace doors open onto a lantern-lit hall; an emerald screen unfolds and a gilded arch frame '
        'glows among rose petals for the names and each function.',
-       -14.3, 'mg_doors_emerald', 'mg_card_emerald', 'mg_frame_emerald', GOLD, 'royal',
+       -14.3, 'mg_courtyard_night', 'mg_doors_emerald', 'mg_card_emerald', 'mg_frame_emerald', GOLD, 'royal',
        ['Dark', 'Emerald', 'Mughal', 'Animated', 'Story'])
 design('iv_rose_courtyard', 'Ivory Rose Courtyard',
-       'Ivory doors open into a rose courtyard; a cream card unfolds among candles and a gilded ivory frame '
+       'A fountain courtyard among roses, then ivory doors open; a cream card unfolds among candles and a gilded ivory frame '
        'catches falling petals for the names and each function.',
-       -14.2, 'iv_doors_rose', 'iv_card_unfold', 'iv_frame_petals', PLUM, 'champagne',
+       -14.2, 'iv_courtyard_fountain', 'iv_doors_rose', 'iv_card_unfold', 'iv_frame_petals', PLUM, 'champagne',
        ['Light', 'Ivory', 'Floral', 'Mughal', 'Animated', 'Story'])
 print('wrote 2 designs')

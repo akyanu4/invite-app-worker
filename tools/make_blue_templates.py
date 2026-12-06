@@ -39,10 +39,14 @@ for i, (name, (title, base, dy, mw, about)) in enumerate(D.items()):
         if name == 'bw_blue_roses':
             sc['slots'] = POPS + sc['slots']
             # the words keep to the calm middle between the two rose corners
-            box = {'groom': [480, 1110], 'bride': [480, 1110], 'couple': [520, 1200]}.get(sc['id'], [610, 1120])
+            box = {'groom': [480, 1110], 'bride': [480, 1110], 'couple': [520, 1200],
+                   'bismillah': [520, 1200], 'closing': [520, 1160]}.get(sc['id'], [610, 1120])
             sc.update(fit_box=box, fit_all=True, auto_place=False)
             for x in sc['slots']:  # long lines wrap rather than reach the roses at the sides
                 if x.get('text') in ('{bismillah_line2}', '{closing_line}'):
+                    x['max_width'] = 520
+                    x['size'] = max(x.get('size', 0), 58)
+                if x.get('text') == '{compliments}':
                     x['max_width'] = 560
         if sc['id'] in PICS:  # the groom's sehra and the bride's mehndi hands, painted in watercolour
             sc['slots'] = sc['slots'] + [PICS[sc['id']]]

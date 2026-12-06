@@ -98,8 +98,8 @@
         {
           "text": "{bismillah_line2}",
           "font": "serif",
-          "size": 52,
-          "max_width": 560,
+          "size": 58,
+          "max_width": 520,
           "x": 540,
           "y": 1135,
           "in": 50,
@@ -107,8 +107,8 @@
         }
       ],
       "fit_box": [
-        610,
-        1120
+        520,
+        1200
       ],
       "fit_all": true,
       "auto_place": false
@@ -806,8 +806,8 @@
         {
           "text": "{closing_line}",
           "font": "serif",
-          "size": 52,
-          "max_width": 560,
+          "size": 58,
+          "max_width": 520,
           "x": 540,
           "y": 800,
           "in": 30,
@@ -835,7 +835,7 @@
           "text": "{compliments}",
           "font": "script",
           "size": 116,
-          "max_width": 900,
+          "max_width": 560,
           "x": 540,
           "y": 1085,
           "in": 58,
@@ -844,8 +844,8 @@
         }
       ],
       "fit_box": [
-        610,
-        1120
+        520,
+        1160
       ],
       "fit_all": true,
       "auto_place": false
