@@ -38,6 +38,12 @@ for i, (name, (title, base, dy, mw, about)) in enumerate(D.items()):
         sc.pop('event_backgrounds', None)
         if name == 'bw_blue_roses':
             sc['slots'] = POPS + sc['slots']
+            # the words keep to the calm middle between the two rose corners
+            box = {'groom': [480, 1110], 'bride': [480, 1110], 'couple': [520, 1200]}.get(sc['id'], [610, 1120])
+            sc.update(fit_box=box, fit_all=True, auto_place=False)
+            for x in sc['slots']:  # long lines wrap rather than reach the roses at the sides
+                if x.get('text') in ('{bismillah_line2}', '{closing_line}'):
+                    x['max_width'] = 560
         if sc['id'] in PICS:  # the groom's sehra and the bride's mehndi hands, painted in watercolour
             sc['slots'] = sc['slots'] + [PICS[sc['id']]]
     (ROOT / name).mkdir(exist_ok=True)
@@ -55,6 +61,8 @@ per = {'bismillah': 'bw_blue_arch', 'groom': 'bw_blue_jharokha', 'bride': 'bw_bl
 for sc in t['scenes']:
     if sc['id'] in per:
         sc['slots'] = [x for x in sc['slots'] if not x.get('pop')]  # the arch and jharokha keep their flowers
+        for k in ('fit_box', 'fit_all', 'auto_place'):  # their own frames place the words
+            sc.pop(k, None)
         n = per[sc['id']]
         sc['background_override'] = f'../{n}/background.mp4'
         sc['look'] = look[n]

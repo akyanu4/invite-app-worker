@@ -930,6 +930,9 @@ def _venue_heading(scene):
     if titles:
         want = max(want, int(0.7 * max(titles)))
     want = min(want, int(1.45 * max(x["size"] for x in ven)))  # grows, but within reason
+    if titles:  # and stays below the function's name (a script title's letters are smaller for its size)
+        tmax = max((x["size"], x.get("font")) for x in slots if "{title}" in str(x.get("text", "")) and x.get("size"))
+        want = min(want, int((0.62 if tmax[1] == "script" else 0.75) * tmax[0]))
     new = []
     for x in slots:
         if x in ven and x["size"] < want:
@@ -2322,6 +2325,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                 top, bot = extent(pngs, dy)
             H = box[1] - box[0]
             if (steps == 0 and bot - top < 0.8 * H and not sc_try.get("_relax_min") and not sc_try.get("_relax_lines")
+                    and not sc_try.get("_no_grow")
                     and tpl.get("grow", True) and sc_try.get("grow", True)):
                 # room to spare: the words grow to fill about 80% of the space, up to 1.45 times their size,
                 # gaps and letters together (a line never grows wider than its own width allows)
@@ -2348,7 +2352,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
 
     # fit, check and correct; when the check had to narrow lines on a fitted card (a line reaching the
     # flowers), the card is fitted again with those narrower lines and checked again: correct, then verify
-    for attempt in (1, 2, 3, 4, 5, 6, 7, 8):
+    for attempt in (1, 2, 3, 4, 5, 6, 7, 8, 9):
         sc_try, pngs, dy = fit(sc_try, pngs, dy)
         scene = sc_try
         clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
@@ -2404,7 +2408,14 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                                                if x.get("text") in narrow else x for x in sc_base["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
                 continue
-        if crit and any("_venue_s0" in x for x in sc_base["slots"]) and attempt < 8:
+        if crit and not sc_base.get("_no_grow") and attempt < 8:
+            # a problem after the words grew to fill the space: first they keep their own sizes
+            sc_base = {**sc_base, "_no_grow": True}
+            sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                           if x.get("text") in narrow else x for x in sc_base["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            continue
+        if crit and any("_venue_s0" in x for x in sc_base["slots"]) and attempt < 9:
             # a problem on a card whose hall name was made bigger: first the hall's name goes back to its size
             sc_base = _undo_venue(sc_base)
             sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
@@ -2574,6 +2585,8 @@ def event_scene(scene, title):
                 out = {**scene, "background_override": bg["background"], "look": bg.get("look")}
                 if bg.get("no_pop"):  # a page with its own painted flowers: no popping flowers on top
                     out["slots"] = [x for x in scene["slots"] if not x.get("pop")]
+                    for k in ("fit_box", "fit_all", "auto_place"):  # nor the rose page's place for the words
+                        out.pop(k, None)
                 if bg.get("slots"):  # a colour wash goes under the words, people and flowers on top
                     out["slots"] = ([x for x in bg["slots"] if x.get("wash")] + out.get("slots", scene["slots"]) +
                                     [x for x in bg["slots"] if not x.get("wash")])

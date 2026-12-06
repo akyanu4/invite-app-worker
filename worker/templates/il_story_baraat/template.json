@@ -315,7 +315,7 @@
         {
           "text": "{groom_nickname}",
           "font": "script",
-          "size": 100,
+          "size": 76,
           "max_width": 800,
           "x": 540,
           "y": 860,
@@ -333,7 +333,7 @@
         {
           "text": "{groom_relation}",
           "font": "caps",
-          "size": 72,
+          "size": 56,
           "max_width": 800,
           "x": 540,
           "y": 1060,
@@ -343,7 +343,7 @@
         {
           "text": "{groom_parents_label}",
           "font": "caps",
-          "size": 70,
+          "size": 56,
           "max_width": 880,
           "x": 540,
           "y": 1170,
@@ -353,8 +353,8 @@
         {
           "text": "{groom_father}",
           "font": "caps",
-          "size": 80,
-          "max_width": 880,
+          "size": 66,
+          "max_width": 470,
           "x": 540,
           "y": 1290,
           "in": 62,
@@ -364,10 +364,14 @@
       "background_override": "../il_baraat_dance/background.mp4",
       "look": {
         "text_dy": -470,
-        "max_text_width": 760,
+        "max_text_width": 600,
         "ink_colors": null
       },
-      "bg_from": 200
+      "bg_from": 200,
+      "fit_box": [
+        40,
+        820
+      ]
     },
     {
       "id": "bride",

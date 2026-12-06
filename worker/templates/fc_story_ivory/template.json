@@ -651,6 +651,10 @@
               "reveal": "blur",
               "wash": true
             }
+          ],
+          "fit_box": [
+            190,
+            760
           ]
         },
         "sangeet|sangit|dholki|dholak|geet": {

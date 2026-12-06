@@ -99,13 +99,19 @@
           "text": "{bismillah_line2}",
           "font": "serif",
           "size": 52,
-          "max_width": 860,
+          "max_width": 560,
           "x": 540,
           "y": 1135,
           "in": 50,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "invite",
@@ -194,7 +200,13 @@
           "in": 48,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "couple",
@@ -301,7 +313,13 @@
           "in": 74,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        520,
+        1200
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "groom",
@@ -415,7 +433,13 @@
           "dur": 30,
           "reveal": "ink"
         }
-      ]
+      ],
+      "fit_box": [
+        480,
+        1110
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "bride",
@@ -519,7 +543,13 @@
           "dur": 30,
           "reveal": "ink"
         }
-      ]
+      ],
+      "fit_box": [
+        480,
+        1110
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "event",
@@ -625,7 +655,13 @@
           "in": 70,
           "dur": 26
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "save",
@@ -709,7 +745,13 @@
           "in": 56,
           "dur": 26
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "closing",
@@ -765,7 +807,7 @@
           "text": "{closing_line}",
           "font": "serif",
           "size": 52,
-          "max_width": 900,
+          "max_width": 560,
           "x": 540,
           "y": 800,
           "in": 30,
@@ -800,7 +842,13 @@
           "dur": 26,
           "reveal": "blur"
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     }
   ],
   "defaults": {

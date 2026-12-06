@@ -71,7 +71,7 @@
           "text": "{bismillah_line2}",
           "font": "serif",
           "size": 52,
-          "max_width": 860,
+          "max_width": 560,
           "x": 540,
           "y": 1135,
           "in": 50,
@@ -193,7 +193,13 @@
           "in": 48,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "couple",
@@ -300,7 +306,13 @@
           "in": 74,
           "dur": 24
         }
-      ]
+      ],
+      "fit_box": [
+        520,
+        1200
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "groom",
@@ -623,6 +635,12 @@
           "dur": 26
         }
       ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false,
       "event_backgrounds": {
         "nikah|nikkah|nikha|nikaah": {
           "background": "../bw_blue_arch/background.mp4",
@@ -768,7 +786,13 @@
           "in": 56,
           "dur": 26
         }
-      ]
+      ],
+      "fit_box": [
+        610,
+        1120
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "closing",
@@ -796,7 +820,7 @@
           "text": "{closing_line}",
           "font": "serif",
           "size": 52,
-          "max_width": 900,
+          "max_width": 560,
           "x": 540,
           "y": 800,
           "in": 30,

@@ -77,7 +77,10 @@
           "in": 50,
           "dur": 24
         }
-      ]
+      ],
+      "look": {
+        "max_text_width": 460
+      }
     },
     {
       "id": "invite",
@@ -138,7 +141,10 @@
           "in": 48,
           "dur": 24
         }
-      ]
+      ],
+      "look": {
+        "max_text_width": 460
+      }
     },
     {
       "id": "couple",

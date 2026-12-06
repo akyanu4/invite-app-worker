@@ -30,7 +30,7 @@
         {
           "type": "art",
           "src": "calligraphy/allah_medallion.png",
-          "size": 290,
+          "size": 220,
           "max_width": 860,
           "x": 540,
           "y": 640,
@@ -71,13 +71,22 @@
           "text": "{bismillah_line2}",
           "font": "serif",
           "size": 52,
-          "max_width": 860,
+          "max_width": 560,
           "x": 540,
           "y": 1135,
           "in": 50,
           "dur": 24
         }
-      ]
+      ],
+      "look": {
+        "max_text_width": 600
+      },
+      "fit_box": [
+        90,
+        900
+      ],
+      "fit_all": true,
+      "auto_place": false
     },
     {
       "id": "invite",
@@ -437,6 +446,10 @@
           "in": 70,
           "dur": 26
         }
+      ],
+      "fit_box": [
+        80,
+        820
       ]
     },
     {
