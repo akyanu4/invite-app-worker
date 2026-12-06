@@ -113,7 +113,7 @@ for sc in story['scenes']:
         sc['fit_box'] = [1350, 1695]  # the plaque: long names, 'Daughter of' and the parents' line are fitted to it
     if sc['id'] == 'closing':  # the blessing and the families on the marble panel, as the film began
         pos = {'calligraphy/barakallah.png': (660, 120), '{closing_line}': (830, 50), 'divider': (905, None),
-               '{compliments_label}': (985, 36), '{compliments}': (1150, 110)}
+               '{compliments_label}': (985, 36), '{compliments}': (1150, 96)}
         for x in sc['slots']:
             k = 'divider' if x.get('type') == 'divider' else x.get('text', x.get('src', ''))
             if k in pos:
@@ -122,7 +122,7 @@ for sc in story['scenes']:
                     x['size'] = z
         sc['look'] = {**sc['look'], 'text_dy': 0, 'max_text_width': 600}
         sc['auto_place'] = False
-        sc['fit_box'] = [560, 1480]  # the calm marble inside the inlaid frame, below the doves
+        sc['fit_box'] = [700, 1500]  # the calm marble inside the inlaid frame, clear of the doves' tails
         sc['sized_for_phone'] = True
     if sc.get('repeat') == 'events':
         sc['event_backgrounds'] = ev

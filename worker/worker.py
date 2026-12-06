@@ -58,6 +58,23 @@ FONT_TRACKING = {"LibreBaskerville-VF.ttf": 0.06, "Lato-Regular.ttf": 0.08, "Lat
 _font_cache = {}
 
 
+MIN_CAP_PX = int(os.environ.get("INVITE_MIN_CAP", "36"))  # capitals at least this tall on the 1080x1920 card
+
+
+def _min_readable(fp, size, kind, more=1.0):
+    """Guests read the cards on a phone: a line whose capital letters would be shorter than MIN_CAP_PX (a script's
+    a quarter taller) is drawn bigger, up to 1.6 times its design size."""
+    try:
+        bb = _font(fp, size).getbbox("H")
+        cap = bb[3] - bb[1]
+    except Exception:
+        return size
+    need = MIN_CAP_PX * (1.25 if kind == "script" else 1.0) * more  # the hosts, hall and date: bigger still
+    if 0 < cap < need:
+        return min(int(size * 1.6), int(math.ceil(size * need / cap)))
+    return size
+
+
 def _font(path, size):
     key = (str(path), size)
     f = _font_cache.get(key)
@@ -329,11 +346,12 @@ def text_png(text, font_path, size, max_w, path, style=None, bold=False, wrap=Fa
         t2 = split(2)
         s2, f2, b2 = fit_size(t2, want)
         text, size, f, bb = t2, s2, f2, b2
-        if size < want * 0.8 and len(words) > 2:
-            t3 = split(3)
-            s3, f3, b3 = fit_size(t3, want)
-            if s3 > size:
-                text, size, f, bb = t3, s3, f3, b3
+        for n in ((3,) if fine or len(words) < 5 else (3, 4)):  # a narrow arch: three or four short lines read better than one tiny
+            if size < want * 0.8 and len(words) >= n and not (fine and n > 2 and len(words) <= 3):
+                tn = split(n)
+                sn, fn, bn = fit_size(tn, want)
+                if sn > size:
+                    text, size, f, bb = tn, sn, fn, bn
     bb = [int(round(v)) for v in bb]
     pad = 40
     im = Image.new("L", (max(1, bb[2] - bb[0]) + 2 * pad, max(1, bb[3] - bb[1]) + 2 * pad), 0)
@@ -418,6 +436,10 @@ def card_prompt(cat):
             "fields:\n" + "\n".join(lines) + "\n"
             f"events (one entry per event, in date order): {ev}\n"
             "Keep each line short (under ~35 characters). Use an empty string for anything not on the card. "
+            "invite_hosts is only the inviting side's PARENTS (e.g. 'MRS & MR. <father's name>'). Never put there, "
+            "or in any other field, the names printed under 'Under the guardianship of', 'With the blessings of', "
+            "'Under the patronage of', 'In the presence of' or similar (grandparents, elders, other relatives); "
+            "leave those names out entirely. "
             "If a person's name isn't printed (often the bride's), leave that name and its short form empty: "
             "never put words such as 'Daughter of' or 'D/O' in a name field.\n"
             "If one function is held in two DIFFERENT places (for example the Nikah at a masjid and the dinner or "
@@ -561,6 +583,7 @@ def run(cmd):
         raise RuntimeError("ffmpeg failed:\n" + p.stderr[-3000:])
 
 
+CARD_SECONDS = float(os.environ.get("INVITE_CARD_SECONDS", "7.5"))  # how long every card's words stay up
 def probe_duration(path):
     p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                        capture_output=True, text=True)
@@ -771,6 +794,187 @@ def apply_text_style(tpl, style):
 EMPHASIS = ("{venue}", "{groom_short}", "{bride_short}", "{groom_name}", "{bride_name}", "{invite_hosts}",
             "{compliments}")
 EMPHASIS_SCALE = {False: 1.1, True: 1.3}  # script names grow a little, small capitals (the hall) more
+
+
+def _move_y(s, d):
+    """Moves a line; its design height (_y0, used when a crowded card steps back to its own sizes) moves too."""
+    s["y"] = int(s["y"] + d)
+    if "_y0" in s:
+        s["_y0"] = int(s["_y0"] + d)
+
+
+def _close_empty(scene, fmt):
+    """A line with nothing to say (no bride's name on the card, no nickname) leaves no hole: the lines below it
+    move up by the space it took, so the card reads as one block."""
+    slots = scene.get("slots") or []
+
+    def movable(s):
+        return s.get("type") in (None, "text", "divider", "art") and "y" in s
+
+    def gone(s):
+        if s.get("type") == "art":
+            return bool(s.get("if")) and not str(fmt[s["if"]]).strip()
+        if s.get("type") not in (None, "text") or "text" not in s:
+            return False
+        if "{" not in s["text"] or "{couple_title}" in s["text"]:  # a design's own spacer, or never drawn
+            return False
+        return not s["text"].format_map(fmt).strip()
+
+    empties = sorted({s["y"] for s in slots if movable(s) and gone(s)}, reverse=True)
+    if not empties:
+        return scene
+    new = [dict(s) for s in slots]
+    for ye in empties:  # from the bottom up, so each shift is measured on lines that have not moved yet
+        kept = [s["y"] for s in new if movable(s) and not gone(s)]
+        if ye in kept:  # another line shares that height (side by side): nothing to close
+            continue
+        above, below = [y for y in kept if y < ye], [y for y in kept if y > ye]
+        if not below:
+            continue
+        shift = (min(below) - ye) if not above else min(ye - max(above), min(below) - ye)
+        for s in new:
+            if movable(s) and s["y"] > ye:
+                _move_y(s, -shift)
+    return {**scene, "slots": new}
+
+
+def _divider_under_label(scene, fmt):
+    """On the groom's and bride's cards the ornament sits right under "THE GROOM" / "THE BRIDE", above the name,
+    instead of under the name; the lines keep their own spacing."""
+    if scene.get("id") not in ("groom", "bride"):
+        return scene
+    slots = [dict(s) for s in scene.get("slots") or []]
+    def ys():
+        return sorted((s for s in slots if s.get("type") in (None, "text", "divider", "art") and "y" in s),
+                      key=lambda s: s["y"])
+    order = [s for s in ys() if s.get("type") != "text" and s.get("type") is not None
+             or str(s.get("text", "")).format_map(fmt).strip()]  # the lines that are drawn
+    div = next((s for s in order if s.get("type") == "divider"), None)
+    lab = next((s for s in order if "_label}" in str(s.get("text", "")) and "parents" not in s["text"]), None)
+    if not div or not lab or div["y"] < lab["y"]:
+        return scene
+    k_lab, k_div = order.index(lab), order.index(div)
+    if k_div == k_lab + 1 or k_div == len(order) - 1:
+        return scene
+    # the ornament sits just under the label and the name just under the ornament, with little room between;
+    # the lines under the name keep their spacing and give back most of the ornament's old room
+    lsize = lab.get("size", 40)
+    new_div = lab["y"] + int(lsize * 0.75) + 14
+    name = order[k_lab + 1]
+    new_name = new_div + 16 + int(name.get("size", 90) * 0.5) if name.get("type") in (None, "text") else new_div + 50
+    shift_mid = new_name - name["y"]
+    prev_old, next_old = order[k_div - 1]["y"], order[k_div + 1]["y"]
+    g = next_old - div["y"]
+    for s in order[k_lab + 1:k_div]:
+        _move_y(s, shift_mid)
+    shift_after = (prev_old + shift_mid) + g - next_old
+    for s in order[k_div + 1:]:
+        _move_y(s, shift_after)
+    _move_y(div, new_div - div["y"])
+    if div.get("in", 0) > lab.get("in", 0):  # it comes in with the label, before the name
+        div["in"] = lab.get("in", 0) + 4
+    return {**scene, "slots": slots}
+
+
+def _snug_divider(pngs, scene_id):
+    """After drawing (real heights known): on the groom's and bride's cards the ornament sits a small gap under
+    "THE GROOM" / "THE BRIDE" and the name a small gap under the ornament; the lines below the name follow it
+    and never touch it."""
+    if scene_id not in ("groom", "bride"):
+        return pngs
+    rows = sorted([k for k, (p, w, h, s) in enumerate(pngs) if s.get("type") in (None, "text", "divider", "art")
+                   and not s.get("wash")], key=lambda k: pngs[k][3]["y"])
+    def text_of(k):
+        return str(pngs[k][3].get("text", ""))
+    lab = next((k for k in rows if "_label}" in text_of(k) and "parents" not in text_of(k)), None)
+    div = next((k for k in rows if pngs[k][3].get("type") == "divider"), None)
+    if lab is None or div is None or rows.index(div) != rows.index(lab) + 1 or rows.index(div) + 1 >= len(rows):
+        return pngs
+    out = [list(x) for x in pngs]
+
+    def box(k):  # top and bottom of what is really drawn
+        p, w, h, s = out[k]
+        ink = _ink_box(p) if "_text" in s else None
+        if ink:
+            return s["y"] - h / 2 + ink[1], s["y"] - h / 2 + ink[3]
+        return s["y"] - h / 2, s["y"] + h / 2
+
+    def move(k, d):
+        out[k][3] = {**out[k][3], "y": out[k][3]["y"] + d}
+
+    gap = 18
+    move(div, box(lab)[1] + gap - box(div)[0])
+    after = rows[rows.index(div) + 1:]
+    d = box(div)[1] + gap - box(after[0])[0]  # the name right under the ornament; the rest follows it
+    for k in after:
+        move(k, d)
+    for a, b in zip(after, after[1:]):  # a long name on two lines pushes the lines below it down
+        room = box(b)[0] - box(a)[1]
+        if room < 34:
+            for k in after[after.index(b):]:
+                move(k, 34 - room)
+    return [tuple(x) for x in out]
+
+
+def _venue_heading(scene):
+    """The hall's name reads as a heading on each function's card: at least a third bigger than the other
+    detail lines (date, time, address) and close to the function's title."""
+    slots = scene.get("slots") or []
+    ven = [x for x in slots if "{venue}" in str(x.get("text", "")) and x.get("size")]
+    if not ven:
+        return scene
+    details = [x["size"] for x in slots if x.get("type") in (None, "text") and x.get("size")
+               and any(k in str(x.get("text", "")) for k in ("{date}", "{time}", "{address1}", "{address2}"))]
+    titles = [x["size"] for x in slots if "{title}" in str(x.get("text", "")) and x.get("size")]
+    want = max([int(1.3 * max(details))] if details else [0])
+    if titles:
+        want = max(want, int(0.7 * max(titles)))
+    want = min(want, int(1.45 * max(x["size"] for x in ven)))  # grows, but within reason
+    new = []
+    for x in slots:
+        if x in ven and x["size"] < want:
+            grow = want - x["size"]
+            x = {**x, "size": want, "_venue_grow": grow, "_venue_s0": x["size"]}  # lines under it move down
+        new.append(x)
+    # the function's name still leads: never smaller than the hall's name (a script title has smaller letters)
+    for k, x in enumerate(new):
+        if "{title}" in str(x.get("text", "")) and x.get("size"):
+            # (the lettering style may draw a "script" title in a serif at a smaller size: _min_px holds it up)
+            new[k] = {**new[k], "_min_px": int(want * 1.05)}
+    g = next((x.get("_venue_grow", 0) for x in new if "_venue_grow" in x), 0)
+    if g:
+        vy = next(x["y"] for x in new if "_venue_grow" in x)
+        new = [{**x, "y": int(x["y"] + g * 0.6)} if x.get("y", 0) > vy and "_venue_grow" not in x
+               else ({**x, "y": int(x["y"] + g * 0.3)} if "_venue_grow" in x else x) for x in new]
+    return {**scene, "slots": new}
+
+
+def _undo_venue(scene):
+    """The hall's name back to the design's own size, for a card where the bigger heading does not fit."""
+    if not any("_venue_s0" in x for x in scene.get("slots") or []):
+        return scene
+    return {**scene, "slots": [{k: v for k, v in {**x, "size": x["_venue_s0"]}.items()
+                                if k not in ("_venue_s0", "_venue_grow")} if "_venue_s0" in x else x
+                               for x in scene["slots"]]}
+
+
+def _brisk_timing(scene):
+    """The words come in soon after the card does and all within about a second, each line taking at most two
+    thirds of a second to appear, so people have the whole card to read. A card that waits on purpose for its
+    picture (doors opening before the first line, two seconds or more) keeps its wait."""
+    slots = scene.get("slots") or []
+    words = [s for s in slots if s.get("type") in (None, "text", "divider", "art")]
+    if not words:
+        return scene
+    lo, hi = min(s.get("in", 0) for s in words), max(s.get("in", 0) for s in words)
+    first = lo if lo > 60 else min(lo, 15)
+    k = min(1.0, 30 / (hi - lo)) if hi > lo else 1.0
+    new = []
+    for s in slots:
+        if s in words:
+            s = {**s, "in": int(round(first + (s.get("in", 0) - lo) * k)), "dur": min(s.get("dur", 22), 20)}
+        new.append(s)
+    return {**scene, "slots": new}
 
 
 def _reflow(pngs):
@@ -1219,17 +1423,21 @@ def _crowded(pngs, dy, clips=()):
             continue
         elif "_text" in s or s.get("type") == "art":
             cy = s["y"] + dy
-            ink = _ink_box(p) if "_text" in s else None
-            if ink:  # the letters themselves, not the soft panel or shadow around them
-                words.append((s["x"] - w / 2 + ink[0], cy - h / 2 + ink[1], s["x"] - w / 2 + ink[2], cy - h / 2 + ink[3]))
+            ink = _ink_box(p)  # the letters (or the calligraphy) themselves, not the panel or shadow around them
+            if ink:
+                words.append((s["x"] - w / 2 + ink[0], cy - h / 2 + ink[1], s["x"] - w / 2 + ink[2],
+                              cy - h / 2 + ink[3], s.get("type") == "art"))
                 continue
             pad = 40 if "_text" in s else 8
-            words.append((s["x"] - w / 2 + pad, cy - h / 2 + pad, s["x"] + w / 2 - pad, cy + h / 2 - pad))
+            words.append((s["x"] - w / 2 + pad, cy - h / 2 + pad, s["x"] + w / 2 - pad, cy + h / 2 - pad,
+                          s.get("type") == "art"))
     for k, a in enumerate(words):
         if a[1] < 10 or a[3] > 1910:
             return True
         for b in words[k + 1:]:
-            if min(a[2], b[2]) - max(a[0], b[0]) > 10 and min(a[3], b[3]) - max(a[1], b[1]) > 6:
+            # words keep clear of each other; and of calligraphy by at least 14 px (touching it counts)
+            need = -14 if (a[4] != b[4]) else 6
+            if min(a[2], b[2]) - max(a[0], b[0]) > 10 and min(a[3], b[3]) - max(a[1], b[1]) > need:
                 return True
         for b in pics:
             if isinstance(b[0], (str, Path)) or hasattr(b[0], "suffix"):
@@ -1534,8 +1742,8 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     # 3a. no line sits on decoration (flowers, leaves, a frame): the colour map, around the letters themselves
     on_deco = []
     for k, b, s in boxes(pngs, dy):
-        if "_text" not in s:
-            continue
+        if "_text" not in s and not (s.get("type") == "art" and not s.get("wash")):
+            continue  # (calligraphy counts too: a dove or a flower across "Barakallah" is as bad as across a name)
         # the ends of a line are where flowers creep in: each end (its last ~12%, plus a little air) is measured
         # on its own, as well as the whole line
         y0, y1 = int(max(0, b[1] - 6)) // 4, int(min(1919, b[3] + 6)) // 4 + 1
@@ -1547,7 +1755,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
             if x1 > x0 and y1 > y0:
                 share = max(share, max(float((dm[y0:y1, x0:x1] > 0.5).mean()) for dm in deco) / lim * 0.12)
         if share > 0.12:
-            on_deco.append(s["_text"].split("\n")[0][:18])
+            on_deco.append(s["_text"].split("\n")[0][:18] if "_text" in s else "calligraphy")
     if on_deco:
         score["background"] -= 10
         critical.append("on decoration: " + ", ".join(f"'{t}'" for t in on_deco))
@@ -1602,7 +1810,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     for k, b, s in boxes(pngs, dy):
         if "_text" in s:
             lines = s["_text"].count("\n") + 1
-            if (b[3] - b[1]) / lines < 26:
+            if (b[3] - b[1]) / lines < 30:
                 small += 1
     if small:
         score["readability"] -= min(9, 3 * small)
@@ -1685,7 +1893,45 @@ def _split_long_date(scene, fmt):
     return {**scene, "slots": out}
 
 
-def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
+OPEN_SPACE = os.environ.get("INVITE_OPEN_SPACE", "1") != "0"
+
+
+def _known_open_space(tpl, tdir, scene, start, dur, pngs, work, idx, name):
+    """Each card's open space (sky, plaster, the inside of an arch: where the picture, its flowers, people and
+    lights leave room), measured once per design and background moment and kept in the design's
+    open_space.json; None when the card has none worth using."""
+    bg = scene.get("background_override") or tpl["background"]
+    pics = sorted(f"{x.get('src', '')}@{x.get('x')},{x.get('y')},{x.get('size')}" for x in scene.get("slots", [])
+                  if x.get("type") in ("image", "clip") and not x.get("wash"))
+    key = f"v2|{scene.get('id')}|{bg}|{float(start):.2f}|{'+'.join(pics)}"
+    path = tdir / "open_space.json"
+    try:
+        known = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except Exception:
+        known = {}
+    if key in known:
+        band = known[key]
+    else:
+        try:
+            # measured for the space itself, not today's longest line (lines then wrap to its width)
+            band = _open_band(tdir / bg, start, dur, pngs, work, idx, clip_slots=scene.get("slots"), cap_w=600)
+        except Exception as e:
+            log("could not measure the open space:", e)
+            return None
+        band = [int(v) for v in band] if band else None
+        if band and band[1] - band[0] < 260:
+            band = None  # a thin strip is no place for a card's words
+        known[key] = band
+        try:
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(known, indent=1), encoding="utf-8")
+            os.replace(tmp, path)
+        except Exception:
+            pass
+    return band
+
+
+def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=(), cap_w=980):
     """[top, bottom] of the tallest calm band across the middle of the card: where the picture (both moments
     the check looks at), its decoration and any picture laid on the card (the couple) leave at least min_w px
     of open space around the centre. Used to fit words that a design placed on flowers or on the couple."""
@@ -1723,7 +1969,7 @@ def _open_band(bg_path, start, dur, pngs, work, idx, min_w=520, clip_slots=()):
     # as wide as the widest line of the card (a long title next to a moon needs its whole width open)
     widest = max([(_ink_box(p)[2] - _ink_box(p)[0]) for p, w, h, s in pngs
                   if "_text" in s and _ink_box(p)] or [0])
-    min_w = int(min(980, max(min_w, widest + 40)))
+    min_w = int(min(cap_w, max(min_w, widest + 40)))
     for X0, Y0, X1, Y1 in _clip_boxes(clip_slots):
         mask[int(max(0, Y0) // 4):int(min(1919, Y1) // 4), int(max(0, X0) // 4):int(min(1079, X1) // 4)] = 2.0
     found = []
@@ -1818,13 +2064,23 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
     # "bg_from": take this scene's background from another stretch of the video (added scenes reuse calm parts)
     start = scene.get("bg_from", scene["start_frame"]) / fps
     dur = nframes / fps
-    fo = tpl.get("text_fade_out_frames", 14) / fps
+    # the words stay until the card changes (the change itself fades them); they used to fade half a second early
+    fo = min(tpl.get("text_fade_out_frames", 14), 6) / fps
     fonts = font_set(name or tpl.get("name") or tdir.name, tpl)
     fmt = defaultdict(str, fields)
     if not str(fmt.get("monogram") or "").strip():  # the couple's initials for a monogram: "AS"
         fmt["monogram"] = _initials(fields, tpl.get("category", "marriage")).replace(" & ", "")
     scene = _add_parents_lines(scene, fmt)
     scene = _split_long_date(scene, fmt)
+    scene = _close_empty(scene, fmt)
+    scene = _divider_under_label(scene, fmt)
+    scene = _venue_heading(scene)
+    scene = _brisk_timing(scene)
+    if any(x.get("type") in (None, "text") and "{" in str(x.get("text", "")) for x in scene["slots"]):
+        # every card with words is on screen for the same time: its words come in, then stay CARD_SECONDS
+        # (a card that waits for its picture, such as doors opening, adds that wait)
+        first_in = min(x.get("in", 0) for x in scene["slots"] if x.get("type") in (None, "text", "divider", "art"))
+        dur = Fraction(round((first_in / float(fps) + CARD_SECONDS) * float(fps))) / fps
 
     # the "look": text colours, position and width; a scene (e.g. one event's background) can override it
     look = {k: tpl.get(k) for k in ("ink_colors", "ink_color", "max_text_width", "text_dy")}
@@ -1891,6 +2147,12 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     text = _balanced_lines(text, s["lines"], s.get("chars_per_line", 30))
                 fp, kf = slot_font(fonts, s)
                 size = int(s["size"] * FONT_SCALE.get(fp.name, 1.0) * kf)
+                if s.get("_min_px") and FONT_SCALE.get(fp.name, 1.0) * kf < 1.0 and not scene.get("_relax_min"):
+                    size = max(size, int(s["_min_px"]))
+                key_line = any(k in s["text"] for k in ("{invite_hosts}", "{venue}", "{date}"))
+                lead = any(k in s["text"] for k in ("_name}", "_short}", "{title}", "{invite_hosts}", "{venue}"))
+                if not scene.get("_relax_min") and not s.get("_keep_size") and (lead or not scene.get("_relax_details")):  # (a card or line that cannot fit them at phone size keeps its own sizes)
+                    size = _min_readable(fp, size, s.get("font"), 1.35 if key_line else 1.0)
                 if any(k in s["text"] for k in EMPHASIS):  # couple names and the hall: bigger and bold
                     _, h0 = text_png(text, fp, size, mw(s), p, style_of(s))
                     big = int(size * EMPHASIS_SCALE[s["font"] == "caps"])
@@ -1903,7 +2165,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     w, h = text_png(text, fp, size, mw(s), p, style_of(s))
                     two = False
                     when = any(k in s.get("text", "") for k in ("{date}", "{time}", "_date_line}", "_time_line}"))
-                    if s["font"] != "script" and len(text.split()) >= 3 and "\n" not in text and not when:
+                    if s["font"] != "script" and len(text.split()) >= 2 and len(text) > 16 and "\n" not in text and not when:
                         # a long line (a parent's full name, "the Most Beneficent...") goes on two lines
                         # rather than being shrunk too small to read
                         w2, h2 = text_png(text, fp, size, mw(s), p, style_of(s), wrap=True)
@@ -1912,6 +2174,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     s = {**s, "_text": text, "_size": size, "_two": two, **({"_grow": h - h0} if two else {})}
             pngs.append((p, w, h, s))
         pngs = _reflow(pngs)
+        pngs = _snug_divider(pngs, scene.get("id"))
         if scene.get("auto_place", tpl.get("auto_place", True)):
             bg_path = tdir / (scene.get("background_override") or tpl["background"])
             dy = _place_in_calm(bg_path, float(start), pngs, dy, work, idx, fonts, mw, style_of,
@@ -1932,6 +2195,31 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         tries.append((bad, on_picture, blend, sc_try, pngs, dy))
         if not bad and on_picture <= 0.6:
             break
+    if all(t[0] for t in tries) and any("_venue_s0" in x for x in scene["slots"]):
+        scene = _undo_venue(scene)  # first the hall's name goes back to its own size
+        for blend in (1.0, 0.5, 0.0) if any("_s0" in x for x in scene["slots"]) else (1.0,):
+            sc_try = scene if blend == 1.0 else _blend_sizes(scene, blend)
+            _place_in_calm.last_worst = 0.0
+            pngs, dy = layout(sc_try, dy0)
+            bad = _crowded(pngs, dy, sc_try.get("slots"))
+            on_picture = _place_in_calm.last_worst if scene.get("auto_place", tpl.get("auto_place", True)) else 0.0
+            on_picture = 0.0 if on_picture != on_picture else float(on_picture)
+            tries.append((bad, on_picture, blend, sc_try, pngs, dy))
+            if not bad and on_picture <= 0.6:
+                break
+    if all(t[0] for t in tries):
+        # the phone-size lines run into each other or onto the card's picture at every size: this card keeps
+        # its design's own sizes instead (they were made to fit it)
+        for blend in (1.0, 0.5, 0.0) if any("_s0" in x for x in scene["slots"]) else (1.0,):
+            sc_try = {**(scene if blend == 1.0 else _blend_sizes(scene, blend)), "_relax_min": True}
+            _place_in_calm.last_worst = 0.0
+            pngs, dy = layout(sc_try, dy0)
+            bad = _crowded(pngs, dy, sc_try.get("slots"))
+            on_picture = _place_in_calm.last_worst if scene.get("auto_place", tpl.get("auto_place", True)) else 0.0
+            on_picture = 0.0 if on_picture != on_picture else float(on_picture)
+            tries.append((bad, on_picture, blend, sc_try, pngs, dy))
+            if not bad and on_picture <= 0.6:
+                break
     # the biggest size that keeps the lines apart and off the picture as well as smaller sizes would; a busy
     # background (a lattice, an arch) that no size avoids is no reason to make the words smaller
     clear = [t for t in tries if not t[0]]
@@ -1943,6 +2231,23 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         bad, _, _, sc_try, pngs, dy = tries[-1]
         pngs = _unstack(pngs, dy)  # still touching at the design's own sizes: open the gaps a little
     sc_base, dy_base = sc_try, dy
+    if (OPEN_SPACE and not sc_base.get("fit_box") and sc_base.get("auto_place", tpl.get("auto_place", True))
+            and any(x.get("type") in (None, "text") and "{" in str(x.get("text", "")) for x in sc_base["slots"])):
+        band = _known_open_space(tpl, tdir, scene, start, dur, pngs, work, idx, name or tdir.name)
+        words = [(s["y"] + dy - h / 2, s["y"] + dy + h / 2) for p, w, h, s in pngs
+                 if "_text" in s and not s.get("wash")]
+        if band and words:
+            bt, bb = min(a for a, _ in words), max(b for _, b in words)
+            shared = min(bb, band[1]) - max(bt, band[0])
+            # the words move into the measured space when it is clearly roomier than what the design gave them
+            # and covers most of where the design put them (so a card never jumps to an unrelated corner)
+            if band[1] - band[0] >= 1.15 * (bb - bt) and shared >= 0.5 * (bb - bt):
+                bw = band[2] if len(band) > 2 else 980
+                sc_base = {**sc_base, "fit_box": band[:2], "auto_place": False, "_auto_box": True,
+                           "slots": [{**x, "max_width": min(x.get("max_width") or 9999, bw - 30)}
+                                     if x.get("type") in (None, "text") else x for x in sc_base["slots"]]}
+                sc_try = sc_base
+                pngs, dy = layout(sc_try, dy0)
 
     def fit(sc_try, pngs, dy):
         box = sc_try.get("fit_box")  # [top, bottom]: the space the words must stay in (e.g. a plaque); fit them to it
@@ -1973,23 +2278,29 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             def ok(x):  # the words and their divider move together, so the order never changes
                 return x.get("type") in (None, "text", "art", "divider") and (every or x.get("y", 0) >= box[0] - 60)
             first = {i: x.get("size", 0) for i, x in enumerate(sc_try["slots"])}
+            # names and titles keep most of their size; a card that cannot fit at phone size lets them go smaller
+            name_keep = 0.55 if sc_try.get("_relax_min") else 0.8
 
             def floor(x):  # titles and names may become much smaller; the details keep most of their size
                 i = next((i for i, y in enumerate(sc_try["slots"]) if y is x), None)
                 s0 = first.get(i, x.get("size", 0)) if i is not None else x.get("size", 0)
                 t = x.get("text", "")
                 big = x.get("font") == "script" or "{title}" in t or "_short}" in t or "{couple_joiner}" in t
-                if "{title}" in t:  # the function's name always leads: well above every detail line
-                    return min(s0, max(42, int(s0 * 0.55), int(1.5 * detail_top)))
+                if "{venue}" in t:  # the hall's name stays a heading: above the date and address lines
+                    return min(s0, max(42, int(s0 * name_keep),
+                                       0 if sc_try.get("_relax_min") else int(1.3 * detail_top)))
+                if "{title}" in t:  # the function's name always leads: well above every detail line and the hall
+                    ven = max([y.get("size", 0) for y in sc_try["slots"] if "{venue}" in str(y.get("text", ""))] or [0])
+                    return min(s0, max(42, int(s0 * (0.55 if sc_try.get("_relax_min") else 0.72)), int(1.5 * detail_top), int(1.1 * ven)))
                 if "_name}" in t or "_short}" in t:  # the bride's and groom's names lead their cards too
                     # (a script's small letters look much smaller than capitals of the same size)
-                    return min(s0, max(42, int(s0 * 0.55), int((1.6 if x.get("font") == "script" else 1.3) * detail_top)))
+                    return min(s0, max(42, int(s0 * name_keep), int((1.6 if x.get("font") == "script" else 1.3) * detail_top)))
                 # dates and addresses stay readable: a card sized for a phone keeps 92%; one the general rule made
                 # bigger (_readable, about +30%) may come back to about its own size
                 keep = 0.92 if sc_try.get("sized_for_phone") else 0.65
                 return min(s0, max(42, int(s0 * (0.55 if big else keep))))
             detail_top = max([int(x.get("size", 0) * (0.92 if sc_try.get("sized_for_phone") else 0.65)) for x in sc_try["slots"] if ok(x) and x.get("type") in (None, "text")
-                              and not any(k in x.get("text", "") for k in ("{title}", "_short}", "{couple_joiner}"))
+                              and not any(k in x.get("text", "") for k in ("{title}", "_short}", "{couple_joiner}", "{venue}"))
                               and x.get("font") != "script"] or [0])
             ys0 = [x["y"] for x in sc_try["slots"] if ok(x)]
             y_top = min(ys0) if ys0 else box[0]
@@ -2002,11 +2313,30 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                     break  # every line is already as small as a phone can show clearly
                 sc_try = {**sc_try, "slots": [{**x, "y": int(y_top + (x["y"] - y_top) * gap_k),
                                                **({"size": max(int(x["size"] * size_k), floor(x))}
-                                                  if x.get("size") else {})} if ok(x) else x
+                                                  if x.get("size") else {}),
+                                               **({"_min_px": int(x["_min_px"] * size_k)} if x.get("_min_px") else {})}
+                                              if ok(x) else x
                                               for x in sc_try["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
                 pngs = _unstack(pngs, dy, gap=24)
                 top, bot = extent(pngs, dy)
+            H = box[1] - box[0]
+            if (steps == 0 and bot - top < 0.8 * H and not sc_try.get("_relax_min") and not sc_try.get("_relax_lines")
+                    and tpl.get("grow", True) and sc_try.get("grow", True)):
+                # room to spare: the words grow to fill about 80% of the space, up to 1.45 times their size,
+                # gaps and letters together (a line never grows wider than its own width allows)
+                k = min(1.45, 0.8 * H / max(1.0, bot - top))
+                while k >= 1.05:
+                    cand = {**sc_try, "slots": [{**x, "y": int(y_top + (x["y"] - y_top) * k),
+                                                 **({"size": int(x["size"] * k)} if x.get("size") else {})}
+                                                if ok(x) else x for x in sc_try["slots"]]}
+                    p2, d2 = layout(cand, dy0)
+                    p2 = _unstack(p2, d2, gap=24)
+                    t2, b2 = extent(p2, d2)
+                    if b2 - t2 <= 0.85 * H and not _crowded(p2, d2, cand.get("slots")):
+                        sc_try, pngs, dy, top, bot = cand, p2, d2, t2, b2
+                        break
+                    k -= 0.1
             if bot - top > box[1] - box[0]:
                 # still too much to fit at a readable size: start at the top of the space and run on below it;
                 # the quality pass puts a soft panel behind any line that lands on the busy part of the picture
@@ -2018,7 +2348,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
 
     # fit, check and correct; when the check had to narrow lines on a fitted card (a line reaching the
     # flowers), the card is fitted again with those narrower lines and checked again: correct, then verify
-    for attempt in (1, 2, 3, 4):
+    for attempt in (1, 2, 3, 4, 5, 6, 7, 8):
         sc_try, pngs, dy = fit(sc_try, pngs, dy)
         scene = sc_try
         clips = [s for s in scene["slots"] if s.get("type") == "clip"]  # moving pictures, e.g. the couple walking
@@ -2074,6 +2404,42 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
                                                if x.get("text") in narrow else x for x in sc_base["slots"]]}
                 pngs, dy = layout(sc_try, dy0)
                 continue
+        if crit and any("_venue_s0" in x for x in sc_base["slots"]) and attempt < 8:
+            # a problem on a card whose hall name was made bigger: first the hall's name goes back to its size
+            sc_base = _undo_venue(sc_base)
+            sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                           if x.get("text") in narrow else x for x in sc_base["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            continue
+        named = [m.group(1).strip().lower() for c in crit if ("decoration" in c or "outside" in c)
+                 for m in [re.search(r"'(.+)'", c)] if m]
+        if named and not sc_base.get("_relax_lines") and not sc_base.get("_relax_min") and attempt < 5:
+            # first only the lines that reach the decoration go back to their design size; the rest stay big
+            def hit(x):
+                t = str(x.get("text", "")).format_map(fmt).strip().lower()
+                return bool(t) and any(t.startswith(n) or n.startswith(t[:18]) for n in named)
+            sc_base = _undo_venue(sc_base)
+            sc_base = {**sc_base, "_relax_lines": True,
+                       "slots": [{**x, "_keep_size": True} if x.get("text") and hit(x) else x for x in sc_base["slots"]]}
+            sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                           if x.get("text") in narrow else x for x in sc_base["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            continue
+        if crit and not sc_base.get("_relax_details") and not sc_base.get("_relax_min") and attempt < 6:
+            # then the hall's name and the detail lines go back to their design sizes; names and title stay big
+            sc_base = {**_undo_venue(sc_base), "_relax_details": True}
+            sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                           if x.get("text") in narrow else x for x in sc_base["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            continue
+        if crit and not sc_base.get("_relax_min") and attempt < 7:
+            sc_base = _undo_venue(sc_base)
+            # the phone-size floor pushed the words onto the decoration: this card keeps its design's own sizes
+            sc_base = {**sc_base, "_relax_min": True}
+            sc_try = {**sc_base, "slots": [{**x, "max_width": min(x.get("max_width") or 9999, narrow[x["text"]])}
+                                           if x.get("text") in narrow else x for x in sc_base["slots"]]}
+            pngs, dy = layout(sc_try, dy0)
+            continue
         break
     if any("decoration" in c for c in ((qa or {}).get("critical") or [])):
         # last resort, after every fitting step: the words cannot avoid the decoration at a readable size, so a
@@ -2110,7 +2476,9 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             cmd += ["-loop", "1", "-framerate", tpl["fps"], "-t", f"{float(dur):.6f}", "-i", str(bp)]
     for s in clips:  # VP9 with transparency needs its own decoder named
         cmd += ["-c:v", "libvpx-vp9", "-i", str(ROOT / "art" / s["src"])]
-    fc = [f"[0:v]fps={tpl['fps']},setpts=PTS-STARTPTS,format=yuv420p[b0]"]
+    # a background shorter than the card holds its last picture to the end
+    fc = [f"[0:v]fps={tpl['fps']},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={float(dur):.3f},"
+          f"trim=duration={float(dur):.3f},format=yuv420p[b0]"]
     n, i = 0, 1
     for p, w, h, s in pngs:
         tin = float(s["in"] / fps)
@@ -2162,7 +2530,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             if eff(s) == "swoosh":  # glides in from the left and slows down as it lands
                 u = f"min(1,max(0,(t-{tin:.3f})/{d2:.3f}))"
                 side = -1 if (i // 2) % 2 == 0 else 1  # lines alternate: from the left, from the right
-                xs = f"'{x}+({side * 120})*pow(1-{u},3)'"
+                xs = f"'{x}+({side * 40})*pow(1-{u},3)'"  # a short glide: a long one reads as drifting
             ev = ":eval=frame" if xs != str(x) else ""
             fc.append(f"[{i + 1}:v]format=rgba,fade=t=in:st={tin:.3f}:d={d2 * 0.45:.3f}:alpha=1,"
                       f"fade=t=out:st={tin + d2 * 0.45:.3f}:d={d2 * 0.55:.3f}:alpha=1[u{i}]")
@@ -2239,14 +2607,24 @@ def tidy_fields(fields):
             f[f"{who}_short"] = ""  # "Daughter of" with no parents to name says nothing
     if not str(f.get("bride_short") or "").strip() or not str(f.get("groom_short") or "").strip():
         f["couple_joiner"] = ""
-    # "Under the guardianship of", "With the blessings of" ...: the card says it its own way; ours says "INVITED BY"
-    if re.search(r"guardian|blessing|patronage|auspices|under the", str(f.get("invite_label") or ""), re.I):
+    # "Under the guardianship of", "With the blessings of" ...: the names under such a heading are elders, not
+    # the hosts; ours says "INVITED BY" and names the parents
+    guardians = bool(re.search(r"guardian|blessing|patronage|auspices|under the|presence of|grace of",
+                               str(f.get("invite_label") or ""), re.I))
+    if guardians:
         f["invite_label"] = "INVITED BY"
     f["host_side"] = host_side(f)
-    # the hosts are the sending side's parents: when that side's father isn't named, take him from the hosts
+    # the hosts are always the sending side's parents, never grandparents or elders: with the father named, the
+    # card says "MRS & MR. <father>"; when he isn't, the hosts give him (unless they were the elders' names)
     who = f["host_side"]
-    hosts = str(f.get("invite_hosts") or "").strip()
-    if hosts and not str(f.get(f"{who}_father") or "").strip():
+    hosts = "" if guardians else str(f.get("invite_hosts") or "").strip()
+    father = str(f.get(f"{who}_father") or "").strip()
+    if father:
+        label = str(f.get(f"{who}_parents_label") or "").strip() or "MRS & MR."
+        f["invite_hosts"] = f"{label} {father}"
+    else:
+        f["invite_hosts"] = hosts
+    if hosts and not father:
         m = re.match(r"^\s*((?:MRS?\.?|MS\.?|DR\.?|ALHAJ|HAJI|JANAB)\s*(?:&|AND)\s*(?:MRS?\.?|DR\.?)\s*)(.+)$", hosts, re.I)
         if m:
             f[f"{who}_father"] = m.group(2).strip()
@@ -2484,36 +2862,34 @@ def save_the_date_from_events(fields, events):
     return f
 
 
-def shop_end_card(ad, tpl, tname, last_clip, work, seconds=4.0):
+def shop_end_card(ad, tpl, tname, last, work, seconds=4.0):
     """The videographer's or shop's own card at the very end ("Video invitation by ..."): their name, a line about
-    them, phone, address and logo, over a soft, darkened still of the last card. Returns (path, seconds, "fade")."""
+    them, phone, address and logo, on the same moving background as the invitation's last card, with a soft panel
+    in the background's own tone behind the words. last: (design folder, last scene, its rendered clip).
+    Returns (path, seconds, "fade")."""
     name = str(ad.get("name") or "").strip()
     if not name:
         return None
+    tdir, scene, last_clip = last
     fonts = font_set(tname, tpl)
     W, H = 1080, 1920
-    still = work / "end_bg.png"
-    run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i", str(last_clip), "-frames:v", "1",
-         "-vf", f"scale={W}:{H}", str(still)])
-    bg = Image.open(still).convert("RGB").filter(ImageFilter.GaussianBlur(22))
-    bg = Image.blend(bg, Image.new("RGB", (W, H), (18, 14, 12)), 0.62)
-    im = bg.convert("RGBA")
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    gold, ivory = (232, 196, 120, 255), (250, 242, 226, 255)
+    fps = tpl["fps"]
+    bg_path = tdir / (scene.get("background_override") or tpl["background"])
+    start = float(scene.get("bg_from", scene.get("start_frame", 0)) / Fraction(fps))
+    if not bg_path.exists():  # nothing to move: the last card's own picture
+        bg_path, start = Path(last_clip), 0.0
+    # the background, as it moves through the card's first seconds (held on its last picture if it is shorter)
+    bg = work / "shop_bg.mp4"
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", str(bg_path), "-t", f"{seconds:.3f}", "-an",
+         "-vf", f"fps={fps},scale={W}:{H},tpad=stop_mode=clone:stop_duration={seconds},trim=duration={seconds},"
+                "setpts=PTS-STARTPTS,format=yuv420p",
+         "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", str(bg)])
+    still = work / "shop_bg.png"
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{seconds * 0.6:.2f}", "-i", str(bg), "-frames:v", "1", str(still)])
+    frame = np.asarray(Image.open(still).convert("RGB"), np.float32)
 
     def font(key, size):
         return _font(fonts.get(key) or fonts["serif"], size)
-
-    def line(text, key, size, colour, y, max_w=920):
-        while size > 26 and font(key, size).getbbox(text)[2] - font(key, size).getbbox(text)[0] > max_w:
-            size -= 4
-        f = font(key, size)
-        bb = d.textbbox((0, 0), text, font=f)
-        x = (W - (bb[2] - bb[0])) / 2 - bb[0]
-        d.text((x + 3, y + 3 - bb[1]), text, font=f, fill=(0, 0, 0, 150))
-        d.text((x, y - bb[1]), text, font=f, fill=colour)
-        return y + (bb[3] - bb[1])
 
     logo = None
     src = str(ad.get("logo_url") or "").strip()
@@ -2530,15 +2906,22 @@ def shop_end_card(ad, tpl, tname, last_clip, work, seconds=4.0):
         except Exception as e:
             log("could not use the shop logo:", e)
             logo = None
-    # the block of lines, centred on the screen
-    rows = [("Video invitation by", "caps", 46, ivory, 40)]
+    rows = [("Video invitation by", "caps", 46, "small", 40)]
     if logo:
         rows.append(("__logo__", None, 0, None, 40))
-    rows.append((name, "script", 150, gold, 46))
+    rows.append((name, "script", 150, "name", 46))
     for key, kind, size in (("tagline", "serif", 54), ("phone", "caps", 60), ("address", "serif", 46)):
         v = str(ad.get(key) or "").strip()
         if v:
-            rows.append(((("Call / WhatsApp  " + v) if key == "phone" else v), kind, size, ivory if key != "phone" else gold, 30))
+            rows.append(((("Call / WhatsApp  " + v) if key == "phone" else v), kind, size,
+                         "name" if key == "phone" else "small", 30))
+
+    def fitted(text, kind, size, max_w=900):
+        while size > 26 and font(kind, size).getbbox(text)[2] - font(kind, size).getbbox(text)[0] > max_w:
+            size -= 4
+        return size
+
+    rows = [(t, k, fitted(t, k, z) if t != "__logo__" else z, c, g) for t, k, z, c, g in rows]
     heights = []
     for text, kind, size, _, gap in rows:
         if text == "__logo__":
@@ -2546,24 +2929,58 @@ def shop_end_card(ad, tpl, tname, last_clip, work, seconds=4.0):
         else:
             bb = font(kind, size).getbbox(text)
             heights.append(min(bb[3] - bb[1], size * 1.4) + gap)
-    y = (H - sum(heights)) / 2
-    for (text, kind, size, colour, gap), h in zip(rows, heights):
+    block = sum(heights)
+    y0 = (H - block) / 2
+    # the panel takes the background's own tone where the words go: light pictures get a light, misty panel and
+    # the design's dark ink; dark pictures a dark panel and ivory and gold
+    region = frame[int(max(0, y0 - 120)):int(min(H, y0 + block + 120)), 90:W - 90]
+    tone = region.reshape(-1, 3).mean(0)
+    light = float(tone @ np.array([0.299, 0.587, 0.114])) > 140
+    look = dict(tpl.get("ink_colors") or {})
+    look.update((scene.get("look") or {}).get("ink_colors") or {})
+    if light:
+        panel_rgb = tuple(int(min(255, c * 0.25 + 255 * 0.75)) for c in tone)
+        ink = {"small": tuple(look.get("caps") or look.get("serif") or (70, 50, 30)),
+               "name": tuple(look.get("script") or look.get("caps") or (120, 80, 30))}
+        shadow = None
+    else:
+        panel_rgb = tuple(int(c * 0.35) for c in tone)
+        ink = {"small": (250, 242, 226), "name": (232, 196, 120)}
+        shadow = (0, 0, 0, 140)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pad_y = 110
+    pw, ph = 960, int(block + 2 * pad_y)
+    pm = np.zeros((H, W), np.float32)
+    cv2.rectangle(pm, (int((W - pw) / 2), int(y0 - pad_y)), (int((W + pw) / 2), int(y0 - pad_y + ph)), 1.0, -1)
+    pm = cv2.GaussianBlur(pm, (0, 0), 50) * (0.72 if light else 0.6)
+    panel = np.zeros((H, W, 4), np.uint8)
+    panel[..., :3] = panel_rgb
+    panel[..., 3] = (pm * 255).astype(np.uint8)
+    layer.alpha_composite(Image.fromarray(panel, "RGBA"))
+    d = ImageDraw.Draw(layer)
+    y = y0
+    for (text, kind, size, role, gap), h in zip(rows, heights):
         if text == "__logo__":
             layer.alpha_composite(logo, (int((W - logo.width) / 2), int(y)))
             y += logo.height + gap
-        else:
-            y = line(text, kind, size, colour, y) + gap
-    # thin gold rules above and below the block
-    for yy in ((H - sum(heights)) / 2 - 50, y + 20):
-        d.line([(W / 2 - 170, yy), (W / 2 + 170, yy)], fill=(232, 196, 120, 200), width=3)
-    im.alpha_composite(layer)
+            continue
+        f = font(kind, size)
+        bb = d.textbbox((0, 0), text, font=f)
+        x = (W - (bb[2] - bb[0])) / 2 - bb[0]
+        if shadow:
+            d.text((x + 3, y + 3 - bb[1]), text, font=f, fill=shadow)
+        d.text((x, y - bb[1]), text, font=f, fill=tuple(ink[role]) + (255,))
+        y += (bb[3] - bb[1]) + gap
+    rule = tuple(ink["name"]) + (200,)
+    for yy in (y0 - 50, y + 20):  # thin rules above and below the block
+        d.line([(W / 2 - 170, yy), (W / 2 + 170, yy)], fill=rule, width=3)
     card = work / "shop_end.png"
-    im.convert("RGB").save(card)
+    layer.save(card)
     out = work / "shop_end.mp4"
-    fps = tpl["fps"]
-    run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", str(card), "-vf",
-         f"format=yuv420p,loop=-1:1,trim=duration={seconds},zoompan=z='1+0.00025*on':x='iw/2-(iw/zoom/2)':"
-         f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps}", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(bg), "-loop", "1", "-framerate", str(fps), "-t", f"{seconds:.3f}",
+         "-i", str(card), "-filter_complex",
+         f"[1:v]format=rgba,fade=t=in:st=0.2:d=0.7:alpha=1[t];[0:v][t]overlay=0:0,format=yuv420p[v]",
+         "-map", "[v]", "-t", f"{seconds:.3f}", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
          "-pix_fmt", "yuv420p", "-an", str(out)])
     return out, seconds, "fade"
 
@@ -2599,8 +3016,9 @@ def render_job(job, out_path, preview_path=None):
     work = Path(tempfile.mkdtemp(prefix="invite_"))
     qa_log = []
     try:
-        clips = []
+        clips, last_sc = [], None
         for i, (sc, f, tr) in enumerate(build_scene_list(tpl, fields, events)):
+            last_sc = sc
             log(f"scene {i + 1}: {sc['id']}")
             p, d = render_scene(tpl, tdir, sc, f, work, i, name=tname)
             qa = getattr(render_scene, "last_qa", None)
@@ -2611,7 +3029,7 @@ def render_job(job, out_path, preview_path=None):
             clips.append((p, d, tr))
         if isinstance(job.get("shop_ad"), dict):  # the videographer's / shop's card at the end
             try:
-                end = shop_end_card(job["shop_ad"], tpl, tname, clips[-1][0], work)
+                end = shop_end_card(job["shop_ad"], tpl, tname, (tdir, last_sc or {}, clips[-1][0]), work)
                 if end:
                     clips.append(end)
             except Exception as e:

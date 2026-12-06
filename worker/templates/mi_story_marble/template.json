@@ -1156,7 +1156,7 @@
         {
           "text": "{compliments}",
           "font": "script",
-          "size": 110,
+          "size": 96,
           "max_width": 900,
           "x": 540,
           "y": 1150,
@@ -1195,8 +1195,8 @@
       },
       "auto_place": false,
       "fit_box": [
-        560,
-        1480
+        700,
+        1500
       ],
       "sized_for_phone": true
     }

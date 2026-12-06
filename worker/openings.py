@@ -956,13 +956,13 @@ def _names_art(names, script_font):
             parts = ["(" + names[2] + ")"]
         for t in parts:
             fonts[len(lines)] = caps
-            lines.append((t.upper(), 84))
+            lines.append((t.upper(), 104))  # big enough to read on a phone
     Wd = 1000
     masks = []
     for k, (text, size) in enumerate(lines):
         font = fonts.get(k, script_font)
         sz = size
-        while sz > 30 and ImageFont.truetype(str(font), sz).getbbox(text)[2] > Wd * 0.78:
+        while sz > 30 and ImageFont.truetype(str(font), sz).getbbox(text)[2] > Wd * 0.84:
             sz -= 4
         masks.append(text_mask(text, font, sz, Wd, int(sz * (1.35 if k not in fonts else 2.3))))
     gap = -30
@@ -1088,9 +1088,13 @@ def _names_on_card(f, k, track, art, sc, xoff):
     reveal, tip = _write_mask(nrows, nalpha.shape, u)
     wpx = widths[k] * sc
     z = wpx / 1000
+    room = wpx * 0.86  # the card's open face: below its gold border, above where the envelope covers it
+    if nalpha.shape[0] * z > room:  # many lines (no bride's name: "Daughter of" and her father): a little smaller
+        z = room / nalpha.shape[0]
     hh, ww = int(nalpha.shape[0] * z), int(nalpha.shape[1] * z)
     cx = CLIP_CARD_CX * sc - xoff
-    cy = tops[k] * sc + wpx * 0.44  # the names sit in the upper middle of the card
+    cy = tops[k] * sc + wpx * 0.11 + hh / 2  # starts just under the card's top border, never across it
+    cy = max(cy, tops[k] * sc + wpx * 0.44)  # a short block keeps its place in the upper middle
     x0, y0 = int(cx - ww / 2), int(cy - hh / 2)
     xs, ys, xe, ye = max(0, x0), max(0, y0), min(W, x0 + ww), min(H, y0 + hh)
     if xe <= xs or ye <= ys:
