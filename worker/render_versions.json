@@ -58,7 +58,9 @@
     "bw_blue_roses",
     "il_wedding_story",
     "il_story_moonlit",
-    "fc_story_ivory"
+    "fc_story_ivory",
+    "mg_emerald_doors",
+    "iv_rose_courtyard"
   ],
   "il_story_sagearch": "2026-12-01c background-aware layout, reviewed",
   "il_story_archcouple": "2026-12-01c background-aware layout, reviewed",
@@ -115,5 +117,7 @@
   "bw_blue_roses": "2026-12-05 cards fitted to their open space, reviewed",
   "il_wedding_story": "2026-12-05 cards fitted to their open space, reviewed",
   "il_story_moonlit": "2026-12-05 cards fitted to their open space, reviewed",
-  "fc_story_ivory": "2026-12-05 cards fitted to their open space, reviewed"
+  "fc_story_ivory": "2026-12-05 cards fitted to their open space, reviewed",
+  "mg_emerald_doors": "2026-12-05 first version, reviewed",
+  "iv_rose_courtyard": "2026-12-05 first version, reviewed"
 }
