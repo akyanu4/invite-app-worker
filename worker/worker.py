@@ -2755,10 +2755,17 @@ def join_scenes(tpl, clips, music, out_path, align=None):
         fade_in = "afade=t=in:d=1.0," if offset > 0 else ""
         fc.append(f"[{len(clips)}:a]{fade_in}afade=t=out:st={max(0, length - 1.5):.3f}:d=1.5,"
                   f"atrim=0:{length:.3f}[a]")
-        amap = ["-map", "[a]", "-c:a", "aac", "-b:a", "192k"]
+        amap = ["-map", "[a]", "-c:a", "aac", "-b:a", "128k"]  # music on phones: 128k is plenty
+    # The finished video: quality-based with a bitrate ceiling. Without a ceiling, crf 20 on grainy painted
+    # backgrounds came out near 6,000 kbps (60-80 MB a video); at 1,600 kbps it measured SSIM 0.995 against a
+    # near-lossless reference (no visible difference) at about a quarter of the size, and WhatsApp re-compresses to
+    # about this level anyway. Tunable: INVITE_FINAL_CRF, INVITE_FINAL_MAXRATE (e.g. "2500k").
+    crf = os.environ.get("INVITE_FINAL_CRF", "22")
+    maxrate = os.environ.get("INVITE_FINAL_MAXRATE", "1600k")
+    bufsize = f"{int(''.join(c for c in maxrate if c.isdigit()) or 1600) * 2}k"
     cmd += ["-filter_complex", ";".join(fc), "-map", f"[{acc}]"] + amap + [
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart", "-t", f"{length:.3f}", str(out_path)]
+        "-c:v", "libx264", "-preset", "medium", "-crf", crf, "-maxrate", maxrate, "-bufsize", bufsize,
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-t", f"{length:.3f}", str(out_path)]
     run(cmd)
     return length
 
