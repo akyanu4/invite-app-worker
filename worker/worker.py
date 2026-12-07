@@ -3920,6 +3920,45 @@ def api_post(path, data, timeout=60):
         return json.loads(fh.read().decode("utf-8") or "{}")
 
 
+# ── keeping storage in check (owner, 2026-12-07) ──
+# Finished videos and previews are deleted INVITE_KEEP_DAYS days after they were made (default 30; 0 = never), so
+# Cloudinary's free plan doesn't fill up. Only this app's own folders (<base>/final/ and <base>/previews/) are
+# touched, at most every 6 hours, while the worker is idle. Customers should download their video within that time.
+_last_prune = [0.0]
+def prune_old_videos(base):
+    try:
+        days = float(os.environ.get("INVITE_KEEP_DAYS", "30") or 0)
+    except ValueError:
+        days = 30.0
+    if days <= 0 or time.time() - _last_prune[0] < 6 * 3600:
+        return
+    _last_prune[0] = time.time()
+    import datetime
+    import cloudinary.api
+    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
+    gone = 0
+    for folder in (f"{base}/final/", f"{base}/previews/"):
+        old, cursor = [], None
+        for _ in range(40):
+            kw = {"type": "upload", "resource_type": "video", "prefix": folder, "max_results": 500}
+            if cursor:
+                kw["next_cursor"] = cursor
+            res = cloudinary.api.resources(**kw)
+            for r in res.get("resources", []):
+                made = datetime.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+                if made < cutoff and r["public_id"].startswith(folder):
+                    old.append(r["public_id"])
+            cursor = res.get("next_cursor")
+            if not cursor:
+                break
+        for i in range(0, len(old), 100):
+            cloudinary.api.delete_resources(old[i:i + 100], resource_type="video", invalidate=True)
+        gone += len(old)
+    if gone:
+        log(f"storage: deleted {gone} videos and previews older than {days:g} days")
+
+
+
 def mode_api(interval):
     """Takes orders from the app server, renders them, uploads a watermarked preview
     and the clean video (at an unguessable address) and reports back."""
@@ -4047,6 +4086,11 @@ def mode_api(interval):
                     continue
             if pending[0]:  # nothing more to make: send what the last batch added
                 _publish_quietly(now=True)
+            if not orders_only:  # idle: the storage rule (one machine looks after it)
+                try:
+                    prune_old_videos(base)
+                except Exception as e:
+                    log("could not tidy old videos:", e)
             wait = interval if time.time() < busy_until else idle
             time.sleep(wait)
             continue
@@ -4237,6 +4281,10 @@ def mode_watch_cloudinary(interval):
                                                overwrite=True)
                 except Exception:
                     traceback.print_exc()
+        try:
+            prune_old_videos(base)  # the storage rule, at most every 6 hours
+        except Exception as e:
+            log("could not tidy old videos:", e)
         time.sleep(interval)
 
 
