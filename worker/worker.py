@@ -207,6 +207,9 @@ def _ink(A, color, ext=None):
     return out
 
 
+_HALO_SOFT = 0.6  # set per design from its "text_halo": 0 = none, under 1 = a soft cloud with no edges (the default), 1 = the old boxed haze
+
+
 def _flat(A, color, halo=None):
     """Crisp printed lettering (capitals, parents' names, addresses): one solid colour and a faint soft shadow,
     no raised edges, so even small lines stay sharp and clear. halo: (r, g, b) of a soft glow around the
@@ -219,10 +222,13 @@ def _flat(A, color, halo=None):
         ys, xs = np.nonzero(A > 0.05)
         panel = np.zeros_like(A)
         if len(ys):
-            y0, y1, x0, x1 = max(0, ys.min() - 10), min(h, ys.max() + 12), max(0, xs.min() - 18), min(w, xs.max() + 18)
+            if _HALO_SOFT < 1:  # a design that asks for a lighter haze: no hard edge, a cloud that fades inside the line
+                y0, y1, x0, x1 = max(0, ys.min() - 2), min(h, ys.max() + 4), max(0, xs.min() - 4), min(w, xs.max() + 4)
+            else:
+                y0, y1, x0, x1 = max(0, ys.min() - 10), min(h, ys.max() + 12), max(0, xs.min() - 18), min(w, xs.max() + 18)
             panel[y0:y1, x0:x1] = 1
         out[..., :3] = halo
-        out[..., 3] = cv2.GaussianBlur(panel, (0, 0), 12) * 0.55
+        out[..., 3] = cv2.GaussianBlur(panel, (0, 0), 12 if _HALO_SOFT >= 1 else 18) * 0.55 * min(1.0, _HALO_SOFT)
     a = A[..., None]
     oa = out[..., 3:4]
     na = a + oa * (1 - a)
@@ -1551,6 +1557,8 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     then scores the card out of 100 (typography 20, placement 20, background 20, readability 15, animation 15,
     consistency 10). Critical failures (lines on top of each other, words cut off, unreadable contrast,
     letters the font can't show) are listed so they can't pass unnoticed."""
+    global _HALO_SOFT
+    _HALO_SOFT = float(tpl.get("text_halo", 0.6))
     fps = Fraction(tpl["fps"])
     bg_path = tdir / (scene.get("background_override") or tpl["background"])
     issues, critical = [], []
@@ -1726,6 +1734,8 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
             # still hard to read: a soft glow of the opposite tone to the letters themselves (a dark glow behind
             # light letters, a light glow behind dark ones), never a dark box on a bright picture
             halo = (252, 246, 236) if _rel_lum(new) < 0.25 else (24, 16, 12)
+            if _HALO_SOFT <= 0:
+                halo = None
         p, w, h, _ = pngs[k]
         nw, nh = text_png(s["_text"], slot_font(fonts, s)[0], size, max(40, w - 78), p, new,
                           wrap=bool(s.get("_two")), halo=halo)
@@ -2045,7 +2055,7 @@ def _add_text_panel(pngs, dy, scene, style_of, work, idx, tpl, tdir, start, dur,
     # and fully behind every line, a little past its ends, before it fades
     A = np.maximum(A, cv2.GaussianBlur(((xx >= X0 - 40) & (xx <= X1 + 40) & (yy >= Y0 - 20) & (yy <= Y1 + 20))
                                        .astype(np.float32), (0, 0), 28))
-    A = A * 0.82
+    A = A * 0.82 * min(1.0, float(tpl.get("text_panel", 0.5)))
     rgba = np.zeros((1920, 1080, 4), np.float32)
     rgba[..., :3] = col
     rgba[..., 3] = A * 255
@@ -2471,7 +2481,8 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             pngs, dy = layout(sc_try, dy0)
             continue
         break
-    if any("decoration" in c for c in ((qa or {}).get("critical") or [])):
+    if float(tpl.get("text_panel", 0.5)) > 0 and any("decoration" in c for c in ((qa or {}).get("critical") or [])):
+        # (a design can turn the panel down or off with "text_panel": 0..1 in its template.json)
         # last resort, after every fitting step: the words cannot avoid the decoration at a readable size, so a
         # soft feathered panel in the card's own paper tone goes behind the block (the plan's "subtle translucent
         # text panel"), and the card is checked again with the panel counted

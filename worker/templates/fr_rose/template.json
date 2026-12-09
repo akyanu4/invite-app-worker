@@ -38,24 +38,24 @@
   "opening": "none",
   "ink_colors": {
     "script": [
-      96,
       62,
-      20
+      40,
+      12
     ],
     "caps": [
-      92,
-      64,
-      30
+      62,
+      40,
+      12
     ],
     "serif": [
-      76,
-      52,
-      28
+      62,
+      40,
+      12
     ],
     "art": [
-      150,
-      108,
-      40
+      130,
+      92,
+      30
     ]
   },
   "music_id": "guitar",
@@ -143,27 +143,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -238,27 +238,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -352,27 +352,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -463,27 +463,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -564,27 +564,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -677,27 +677,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -768,27 +768,27 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
@@ -865,30 +865,32 @@
       "sized_for_phone": true,
       "look": {
         "text_dy": 0,
-        "max_text_width": 520,
+        "max_text_width": 430,
         "ink_colors": {
           "script": [
-            96,
             62,
-            20
+            40,
+            12
           ],
           "caps": [
-            92,
-            64,
-            30
+            62,
+            40,
+            12
           ],
           "serif": [
-            76,
-            52,
-            28
+            62,
+            40,
+            12
           ],
           "art": [
-            150,
-            108,
-            40
+            130,
+            92,
+            30
           ]
         }
       }
     }
-  ]
+  ],
+  "text_panel": 0,
+  "text_halo": 0
 }
