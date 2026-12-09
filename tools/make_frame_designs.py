@@ -14,6 +14,7 @@ base = json.loads((ROOT / 'emerald_gold' / 'template.json').read_text(encoding='
 by_id = {s['id']: s for s in base['scenes']}
 PLUM = {'script': [128, 40, 62], 'caps': [96, 52, 44], 'serif': [84, 56, 50], 'art': [158, 116, 56]}
 NAVY = {'script': [28, 52, 112], 'caps': [30, 46, 88], 'serif': [36, 52, 90], 'art': [40, 70, 130]}
+BROWN = {'script': [96, 62, 20], 'caps': [92, 64, 30], 'serif': [76, 52, 28], 'art': [150, 108, 40]}
 IVORY = {'script': [246, 236, 214], 'caps': [240, 232, 216], 'serif': [236, 230, 220], 'art': [226, 222, 210]}
 
 
@@ -54,4 +55,13 @@ design('fr_blue_crystal', 'Blue Crystal Ribbon',
 design('fr_navy_moon', 'Moonlit Silver Arch',
        'A navy and silver Mughal arch by moonlit domes: lanterns flicker, jasmine garlands sway, sparkle and petals fall.',
        -13.8, [520, 1440], 560, IVORY, 'royal', ['Dark', 'Blue', 'Mughal', 'Arch', 'Animated', 'Story'])
-print('wrote 4 designs')
+design('fr_gold', 'Royal Gold Scroll',
+       'A gilded baroque frame with a royal crest and golden quill; light rays sweep the parchment as gold sparkle drifts down.',
+       -13.7, [660, 1560], 470, BROWN, 'royal', ['Light', 'Gold', 'Royal', 'Animated', 'Story'])
+design('fr_rose', 'Ivory Rose Wreath',
+       'A wreath of ivory roses glows around a golden oval as gold sparkle swirls and petals drift down.',
+       -13.6, [640, 1380], 520, BROWN, 'champagne', ['Light', 'Ivory', 'Floral', 'Animated', 'Story'])
+design('fr_curtain', 'Blue Fairy-Light Curtain',
+       'Powder-blue sheer drapes with twinkling fairy lights and roses; pink and white petals float down.',
+       -13.5, [520, 1480], 560, IVORY, 'classic', ['Dark', 'Blue', 'Floral', 'Animated', 'Story'])
+print('wrote 7 designs')
