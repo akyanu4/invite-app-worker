@@ -4336,3 +4336,4 @@ def main():
 if __name__ == "__main__":
     main()
 # designs bd_animals, bd_peony, bd_blackgold added (birthday)
+# designs cs_lav_story added (lavender card story)

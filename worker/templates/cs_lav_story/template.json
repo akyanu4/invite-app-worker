@@ -1,0 +1,882 @@
+{
+  "name": "cs_lav_story",
+  "title": "Lavender Card Story",
+  "description": "A lavender embossed invitation card with a satin bow: the bow fills the frame, the card opens onto a pearl panel and the names, the date and the places are written on it.",
+  "order": -31.0,
+  "preview_scene": "event",
+  "preview_at": 0.8,
+  "width": 1080,
+  "height": 1920,
+  "fps": "30000/1001",
+  "background": "../cs_lav_open/background.mp4",
+  "fonts": {
+    "script": "PinyonScript-Regular.ttf",
+    "caps": "Cinzel-VF.ttf",
+    "serif": "CormorantGaramond-VF.ttf"
+  },
+  "text_fade_out_frames": 16,
+  "category": "marriage",
+  "tags": [
+    "Nikah",
+    "Valima",
+    "Floral",
+    "Night & gold",
+    "Animated",
+    "Story"
+  ],
+  "music_id": "romantic",
+  "ink_colors": {
+    "script": [
+      104,
+      40,
+      110
+    ],
+    "caps": [
+      92,
+      62,
+      112
+    ],
+    "serif": [
+      80,
+      52,
+      96
+    ],
+    "art": [
+      124,
+      88,
+      150
+    ]
+  },
+  "text_reveal": "blur",
+  "max_text_width": 720,
+  "defaults": {
+    "couple_joiner": "with",
+    "groom_label": "THE GROOM",
+    "bride_label": "THE BRIDE",
+    "groom_relation": "S/O",
+    "bride_relation": "D/O",
+    "groom_parents_label": "MRS & MR.",
+    "bride_parents_label": "MRS & MR.",
+    "save_line1": "Please",
+    "save_title": "Save the Date"
+  },
+  "animated": true,
+  "opening": "none",
+  "preview_events": [
+    "Nikah Ceremony",
+    "Valima"
+  ],
+  "scenes": [
+    {
+      "id": "bismillah",
+      "start_frame": 0,
+      "end_frame": 420,
+      "transition_in": "cut",
+      "skip_if_empty": [
+        "bismillah_line1",
+        "bismillah_line2"
+      ],
+      "slots": [
+        {
+          "type": "art",
+          "src": "calligraphy/allah_medallion.png",
+          "size": 290,
+          "max_width": 540,
+          "x": 700,
+          "y": 640,
+          "in": 261,
+          "dur": 34,
+          "reveal": "blur"
+        },
+        {
+          "type": "art",
+          "src": "calligraphy/bismillah.png",
+          "size": 140,
+          "max_width": 540,
+          "x": 700,
+          "y": 885,
+          "in": 279,
+          "dur": 30,
+          "reveal": "blur"
+        },
+        {
+          "type": "divider",
+          "width": 280,
+          "x": 700,
+          "y": 985,
+          "in": 293,
+          "dur": 20
+        },
+        {
+          "text": "{bismillah_line1}",
+          "font": "serif",
+          "size": 52,
+          "max_width": 540,
+          "x": 700,
+          "y": 1065,
+          "in": 299,
+          "dur": 24
+        },
+        {
+          "text": "{bismillah_line2}",
+          "font": "serif",
+          "size": 52,
+          "max_width": 540,
+          "x": 700,
+          "y": 1135,
+          "in": 305,
+          "dur": 24
+        }
+      ],
+      "background_override": "../cs_lav_open/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        480,
+        1450
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 540,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "invite",
+      "start_frame": 0,
+      "end_frame": 240,
+      "transition_in": "fade",
+      "skip_if_empty": [
+        "invite_hosts"
+      ],
+      "slots": [
+        {
+          "text": "{invite_label}",
+          "font": "caps",
+          "size": 40,
+          "max_width": 520,
+          "x": 765,
+          "y": 650,
+          "in": 12,
+          "dur": 24
+        },
+        {
+          "type": "divider",
+          "width": 280,
+          "x": 765,
+          "y": 712,
+          "in": 20,
+          "dur": 20
+        },
+        {
+          "text": "{invite_hosts}",
+          "font": "caps",
+          "size": 60,
+          "max_width": 520,
+          "x": 765,
+          "y": 820,
+          "in": 26,
+          "dur": 24,
+          "reveal": "blur"
+        },
+        {
+          "text": "{invite_line1}",
+          "font": "serif",
+          "size": 52,
+          "max_width": 520,
+          "x": 765,
+          "y": 950,
+          "in": 40,
+          "dur": 24
+        },
+        {
+          "text": "{invite_line2}",
+          "font": "serif",
+          "size": 52,
+          "max_width": 520,
+          "x": 765,
+          "y": 1025,
+          "in": 48,
+          "dur": 24
+        }
+      ],
+      "background_override": "../cs_lav_panel/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        330,
+        1600
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 520,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "couple",
+      "start_frame": 0,
+      "end_frame": 360,
+      "transition_in": "fade",
+      "slots": [
+        {
+          "type": "art",
+          "src": "calligraphy/azwaja.png",
+          "size": 78,
+          "max_width": 440,
+          "x": 585,
+          "y": 520,
+          "in": 169,
+          "dur": 30,
+          "reveal": "blur"
+        },
+        {
+          "text": "{couple_title}",
+          "font": "caps",
+          "size": 40,
+          "max_width": 440,
+          "x": 585,
+          "y": 640,
+          "in": 185,
+          "dur": 20
+        },
+        {
+          "type": "divider",
+          "width": 260,
+          "x": 585,
+          "y": 700,
+          "in": 191,
+          "dur": 20
+        },
+        {
+          "text": "{groom_short}",
+          "font": "script",
+          "size": 190,
+          "max_width": 440,
+          "x": 585,
+          "y": 830,
+          "in": 205,
+          "dur": 26,
+          "reveal": "blur"
+        },
+        {
+          "text": "{couple_joiner}",
+          "font": "script",
+          "size": 90,
+          "max_width": 400,
+          "x": 585,
+          "y": 968,
+          "in": 215,
+          "dur": 24
+        },
+        {
+          "text": "{bride_short}",
+          "font": "script",
+          "size": 150,
+          "max_width": 440,
+          "x": 585,
+          "y": 1095,
+          "in": 223,
+          "dur": 26,
+          "reveal": "blur"
+        },
+        {
+          "text": "{couple_line}",
+          "font": "caps",
+          "size": 32,
+          "max_width": 440,
+          "x": 585,
+          "y": 1262,
+          "in": 239,
+          "dur": 24
+        }
+      ],
+      "background_override": "../cs_lav_stand/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        420,
+        1210
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 440,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "groom",
+      "start_frame": 360,
+      "end_frame": 600,
+      "transition_in": "fade",
+      "slots": [
+        {
+          "text": "{groom_label}",
+          "font": "caps",
+          "size": 46,
+          "max_width": 540,
+          "x": 700,
+          "y": 560,
+          "in": 14,
+          "dur": 20
+        },
+        {
+          "text": "{groom_name}",
+          "font": "script",
+          "size": 130,
+          "max_width": 540,
+          "x": 700,
+          "y": 720,
+          "in": 26,
+          "dur": 26
+        },
+        {
+          "text": "{groom_nickname}",
+          "font": "script",
+          "size": 100,
+          "max_width": 540,
+          "x": 700,
+          "y": 860,
+          "in": 32,
+          "dur": 26
+        },
+        {
+          "type": "divider",
+          "width": 300,
+          "x": 700,
+          "y": 960,
+          "in": 42,
+          "dur": 20
+        },
+        {
+          "text": "{groom_relation}",
+          "font": "caps",
+          "size": 72,
+          "max_width": 540,
+          "x": 700,
+          "y": 1060,
+          "in": 50,
+          "dur": 22
+        },
+        {
+          "text": "{groom_parents_label}",
+          "font": "caps",
+          "size": 70,
+          "max_width": 540,
+          "x": 700,
+          "y": 1170,
+          "in": 56,
+          "dur": 24
+        },
+        {
+          "text": "{groom_father}",
+          "font": "caps",
+          "size": 80,
+          "max_width": 540,
+          "x": 700,
+          "y": 1290,
+          "in": 62,
+          "dur": 28
+        }
+      ],
+      "background_override": "../cs_lav_open/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        480,
+        1450
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 540,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "bride",
+      "start_frame": 240,
+      "end_frame": 480,
+      "transition_in": "fade",
+      "slots": [
+        {
+          "text": "{bride_label}",
+          "font": "caps",
+          "size": 46,
+          "max_width": 480,
+          "x": 750,
+          "y": 560,
+          "in": 14,
+          "dur": 20
+        },
+        {
+          "text": "{bride_name}",
+          "font": "script",
+          "size": 130,
+          "max_width": 480,
+          "x": 750,
+          "y": 720,
+          "in": 26,
+          "dur": 26
+        },
+        {
+          "type": "divider",
+          "width": 300,
+          "x": 750,
+          "y": 860,
+          "in": 38,
+          "dur": 20
+        },
+        {
+          "text": "{bride_relation}",
+          "font": "caps",
+          "size": 72,
+          "max_width": 480,
+          "x": 750,
+          "y": 960,
+          "in": 46,
+          "dur": 22
+        },
+        {
+          "text": "{bride_parents_label}",
+          "font": "caps",
+          "size": 70,
+          "max_width": 480,
+          "x": 750,
+          "y": 1070,
+          "in": 52,
+          "dur": 24
+        },
+        {
+          "text": "{bride_father}",
+          "font": "caps",
+          "size": 80,
+          "max_width": 480,
+          "x": 750,
+          "y": 1190,
+          "in": 58,
+          "dur": 28
+        }
+      ],
+      "background_override": "../cs_lav_panel/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        330,
+        1600
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 480,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "event",
+      "repeat": "events",
+      "start_frame": 360,
+      "end_frame": 660,
+      "transition_in": "fade",
+      "transition_between": "fade",
+      "slots": [
+        {
+          "text": "{title}",
+          "font": "script",
+          "size": 130,
+          "max_width": 520,
+          "x": 700,
+          "y": 610,
+          "in": 18,
+          "dur": 26
+        },
+        {
+          "text": "{date}",
+          "font": "caps",
+          "size": 76,
+          "max_width": 520,
+          "x": 700,
+          "y": 770,
+          "in": 32,
+          "dur": 24
+        },
+        {
+          "text": "{time}",
+          "font": "caps",
+          "size": 56,
+          "max_width": 520,
+          "x": 700,
+          "y": 875,
+          "in": 42,
+          "dur": 24
+        },
+        {
+          "type": "divider",
+          "width": 300,
+          "x": 700,
+          "y": 960,
+          "in": 50,
+          "dur": 20
+        },
+        {
+          "text": "{venue}",
+          "font": "caps",
+          "size": 70,
+          "max_width": 520,
+          "x": 700,
+          "y": 1060,
+          "in": 56,
+          "dur": 24
+        },
+        {
+          "text": "{address1}",
+          "font": "caps",
+          "size": 50,
+          "max_width": 520,
+          "x": 700,
+          "y": 1165,
+          "in": 64,
+          "dur": 26
+        },
+        {
+          "text": "{address2}",
+          "font": "caps",
+          "size": 50,
+          "max_width": 520,
+          "x": 700,
+          "y": 1250,
+          "in": 70,
+          "dur": 26
+        }
+      ],
+      "background_override": "../cs_lav_open/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        480,
+        1450
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 520,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "save",
+      "start_frame": 240,
+      "end_frame": 540,
+      "transition_in": "fade",
+      "slots": [
+        {
+          "text": "{save_line1}",
+          "font": "serif",
+          "size": 66,
+          "max_width": 440,
+          "x": 585,
+          "y": 700,
+          "in": 16,
+          "dur": 22
+        },
+        {
+          "text": "{save_title}",
+          "font": "script",
+          "size": 150,
+          "max_width": 440,
+          "x": 585,
+          "y": 845,
+          "in": 26,
+          "dur": 26
+        },
+        {
+          "type": "divider",
+          "width": 300,
+          "x": 585,
+          "y": 960,
+          "in": 36,
+          "dur": 20
+        },
+        {
+          "text": "{save_days}",
+          "font": "script",
+          "size": 120,
+          "max_width": 440,
+          "x": 585,
+          "y": 1065,
+          "in": 44,
+          "dur": 26
+        },
+        {
+          "text": "{save_dates}",
+          "font": "serif",
+          "size": 72,
+          "max_width": 440,
+          "x": 585,
+          "y": 1200,
+          "in": 56,
+          "dur": 26
+        }
+      ],
+      "background_override": "../cs_lav_stand/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        420,
+        1210
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 440,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "closing",
+      "start_frame": 360,
+      "end_frame": 660,
+      "transition_in": "fade",
+      "skip_if_empty": [
+        "closing_line",
+        "compliments"
+      ],
+      "slots": [
+        {
+          "type": "art",
+          "src": "calligraphy/barakallah.png",
+          "size": 130,
+          "max_width": 540,
+          "x": 700,
+          "y": 650,
+          "in": 10,
+          "dur": 30,
+          "reveal": "blur"
+        },
+        {
+          "text": "{closing_line}",
+          "font": "serif",
+          "size": 52,
+          "max_width": 540,
+          "x": 700,
+          "y": 800,
+          "in": 30,
+          "dur": 24
+        },
+        {
+          "type": "divider",
+          "width": 280,
+          "x": 700,
+          "y": 880,
+          "in": 40,
+          "dur": 20
+        },
+        {
+          "text": "{compliments_label}",
+          "font": "caps",
+          "size": 40,
+          "max_width": 540,
+          "x": 700,
+          "y": 965,
+          "in": 48,
+          "dur": 24
+        },
+        {
+          "text": "{compliments}",
+          "font": "script",
+          "size": 116,
+          "max_width": 540,
+          "x": 700,
+          "y": 1085,
+          "in": 58,
+          "dur": 26,
+          "reveal": "blur"
+        }
+      ],
+      "background_override": "../cs_lav_open/background.mp4",
+      "auto_place": false,
+      "fit_box": [
+        480,
+        1450
+      ],
+      "fit_all": true,
+      "sized_for_phone": true,
+      "look": {
+        "text_dy": 0,
+        "max_text_width": 540,
+        "ink_colors": {
+          "script": [
+            104,
+            40,
+            110
+          ],
+          "caps": [
+            92,
+            62,
+            112
+          ],
+          "serif": [
+            80,
+            52,
+            96
+          ],
+          "art": [
+            124,
+            88,
+            150
+          ]
+        }
+      }
+    }
+  ]
+}
