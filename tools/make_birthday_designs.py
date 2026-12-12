@@ -28,7 +28,7 @@ D = {
     'bd_blackgold': ('Black & Gold Milestone', 'A gold-leaf art-deco frame on black with rising champagne bubbles, glitter and a sweep of light.',
                      ['Adults', 'Dark', 'Gold', 'Animated'],
                      {'script': 'GreatVibes-Regular.ttf', 'caps': 'Cinzel-VF.ttf', 'serif': 'CormorantGaramond-VF.ttf'},
-                     GOLD, (600, 1480), 600, 'royal'),
+                     GOLD, (600, 1480), 600, 'guitar'),
 }
 
 for i, (name, (title, about, tags, fonts, ink, box, width, music)) in enumerate(D.items()):
