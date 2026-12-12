@@ -3882,6 +3882,11 @@ def next_stale_preview(skip=()):
     todo = []
     seen = _seen()
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
+    first = set()
+    try:  # preview_first.json (next to this file) lists designs to redraw before all the others
+        first = set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview_first.json"), encoding="utf-8")))
+    except Exception:
+        pass
     for name, tpl in list_templates():
         if name in skip:
             continue
@@ -3895,8 +3900,8 @@ def next_stale_preview(skip=()):
         except Exception:
             pass
         odir = load_design(name)[2]
-        todo.append(((odir / "preview.jpg").exists(), tpl.get("order", 100), name))
-    return min(todo)[2] if todo else None
+        todo.append((0 if name in first else 1, (odir / "preview.jpg").exists(), tpl.get("order", 100), name))
+    return min(todo)[3] if todo else None
 
 
 def refresh_one_preview(skip=()):
