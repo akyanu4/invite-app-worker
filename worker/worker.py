@@ -190,7 +190,7 @@ def _ink(A, color, ext=None):
     face = np.clip(face + lit[..., None] * 85, 0, 255)
     out = np.zeros((h, w, 4), np.float32)
     out[..., :3] = (60, 40, 30)
-    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 6, 0), 5, 1), (0, 0), 4) * 0.32
+    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 2, 0), 2, 1), (0, 0), 2.5) * 0.10  # a barely-there shadow: no dark smudge beside the letters
 
     def over(rgb, a):
         a = a[..., None]
@@ -200,9 +200,7 @@ def _ink(A, color, ext=None):
         out[..., 3:4] = na
 
     deep = np.broadcast_to(c * 0.45, (h, w, 3)).astype(np.float32)  # the sides of the raised letters
-    ext = ext if ext is not None else (3 if h > 90 else 2)
-    for i in range(ext, 0, -1):
-        over(deep, np.roll(np.roll(A, i, 0), i, 1))
+    # (the raised dark sides of the letters are gone: they read as a shadow smeared to the lower right)
     over(face, A)
     return out
 
@@ -217,7 +215,7 @@ def _flat(A, color, halo=None):
     h, w = A.shape
     out = np.zeros((h, w, 4), np.float32)
     out[..., :3] = (40, 28, 20) if sum(color) < 380 else (10, 8, 20)
-    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 3, 0), 2, 1), (0, 0), 2.5) * (0.22 if sum(color) < 380 else 0.45)
+    out[..., 3] = cv2.GaussianBlur(np.roll(np.roll(A, 3, 0), 2, 1), (0, 0), 2.5) * (0.08 if sum(color) < 380 else 0.22)
     if halo is not None:  # a soft, feathered panel behind the line (not a glow traced around each letter)
         ys, xs = np.nonzero(A > 0.05)
         panel = np.zeros_like(A)
