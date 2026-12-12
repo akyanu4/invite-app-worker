@@ -205,7 +205,7 @@ def _ink(A, color, ext=None):
     return out
 
 
-_HALO_SOFT = 0.6  # set per design from its "text_halo": 0 = none, under 1 = a soft cloud with no edges (the default), 1 = the old boxed haze
+_HALO_SOFT = 0.0  # set per design from its "text_halo": 0 = none (the default), under 1 = a soft cloud with no edges, 1 = the old boxed haze
 
 
 def _flat(A, color, halo=None):
@@ -1556,7 +1556,7 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     consistency 10). Critical failures (lines on top of each other, words cut off, unreadable contrast,
     letters the font can't show) are listed so they can't pass unnoticed."""
     global _HALO_SOFT
-    _HALO_SOFT = float(tpl.get("text_halo", 0.6))
+    _HALO_SOFT = float(tpl.get("text_halo", 0))
     fps = Fraction(tpl["fps"])
     bg_path = tdir / (scene.get("background_override") or tpl["background"])
     issues, critical = [], []
@@ -2053,7 +2053,7 @@ def _add_text_panel(pngs, dy, scene, style_of, work, idx, tpl, tdir, start, dur,
     # and fully behind every line, a little past its ends, before it fades
     A = np.maximum(A, cv2.GaussianBlur(((xx >= X0 - 40) & (xx <= X1 + 40) & (yy >= Y0 - 20) & (yy <= Y1 + 20))
                                        .astype(np.float32), (0, 0), 28))
-    A = A * 0.82 * min(1.0, float(tpl.get("text_panel", 0.5)))
+    A = A * 0.82 * min(1.0, float(tpl.get("text_panel", 0)))
     rgba = np.zeros((1920, 1080, 4), np.float32)
     rgba[..., :3] = col
     rgba[..., 3] = A * 255
@@ -2479,7 +2479,7 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
             pngs, dy = layout(sc_try, dy0)
             continue
         break
-    if float(tpl.get("text_panel", 0.5)) > 0 and any("decoration" in c for c in ((qa or {}).get("critical") or [])):
+    if float(tpl.get("text_panel", 0)) > 0 and any("decoration" in c for c in ((qa or {}).get("critical") or [])):
         # (a design can turn the panel down or off with "text_panel": 0..1 in its template.json)
         # last resort, after every fitting step: the words cannot avoid the decoration at a readable size, so a
         # soft feathered panel in the card's own paper tone goes behind the block (the plan's "subtle translucent
