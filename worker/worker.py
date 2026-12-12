@@ -1615,8 +1615,10 @@ def quality_pass(tpl, tdir, scene, start, dur, pngs, dy, fonts, mw, style_of, wo
     # 2. contrast against the real background (two moments, the harder one counts)
     # the background as it is while the words are on screen (doors that open first are dark at the start)
     t_in = min([float(x["in"] / fps) for _, _, _, x in pngs if "_text" in x and x.get("in") is not None] or [0.0])
+    # (a card that moves with its words: both looks are taken while the words are first read, where the card stands)
+    t_two = max(0.8, t_in + 0.6) + 0.5 if scene.get("track") else float(dur) * 0.7
     frames = [_frame_at(bg_path, float(start) + max(0.8, t_in + 0.6), work, f"{idx}a"),
-              _frame_at(bg_path, float(start) + float(dur) * 0.7, work, f"{idx}b")]
+              _frame_at(bg_path, float(start) + t_two, work, f"{idx}b")]
     for p, w, h, s in pngs:  # a wash (a darkened sky, a soft light) is part of what the words sit on
         if s.get("wash"):
             try:
@@ -2067,6 +2069,77 @@ def _add_text_panel(pngs, dy, scene, style_of, work, idx, tpl, tdir, start, dur,
     if qa:
         qa["issues"] = list(qa.get("issues") or []) + ["soft panel behind the words"]
     return pngs, dy, qa
+
+
+_TRACKS = {}
+
+
+def _scene_track(scene, tpl, tdir, start, dur):
+    """The card's perspective in every frame of this scene, or None. A scene with "track": true follows the face of
+    a card that moves through its background (the camera travels around it): the words are laid out where the card
+    stands in the scene's first frame, then bent with it, frame by frame. The background's folder holds track.json
+    (see tools/track_card.py)."""
+    if not scene.get("track"):
+        return None
+    bg = tdir / (scene.get("background_override") or tpl["background"])
+    tj = bg.parent / "track.json"
+    if not tj.exists():
+        log("no track.json next to", bg.name, ": the words stay flat")
+        return None
+    key = str(tj)
+    if key not in _TRACKS:
+        _TRACKS[key] = [np.array(h, np.float64).reshape(3, 3) for h in json.loads(tj.read_text())["H"]]
+    hs = _TRACKS[key]
+    fps = float(Fraction(tpl["fps"]))
+    k0 = int(round(float(start) * fps))
+    ref = min(max(int(scene.get("track_ref", k0)), 0), len(hs) - 1)
+    back = np.linalg.inv(hs[ref])
+    return [hs[min(k0 + j, len(hs) - 1)] @ back for j in range(int(round(float(dur) * fps)) + 2)]
+
+
+def _tracked_scene(cmd, fc, n, ms, tpl, tdir, scene, start, dur, out):
+    """Composite the words on their own transparent layer, bend that layer with the card (premultiplied, so the
+    edges stay clean), and lay it over the background."""
+    W, H = tpl.get("width", 1080), tpl.get("height", 1920)
+    fps = tpl["fps"]
+    fc = list(fc)
+    fc[0] = f"color=c=black@0.0:s={W}x{H}:r={fps}:d={float(dur):.3f},format=rgba[b0]"
+    fc = [f.replace("overlay=", "overlay=format=auto:", 1) if "overlay=" in f else f for f in fc]
+    layer = cmd + ["-filter_complex", ";".join(fc), "-map", f"[b{n}]", "-an", "-f", "rawvideo", "-pix_fmt", "rgba", "-"]
+    bg = tdir / (scene.get("background_override") or tpl["background"])
+    comp = ["ffmpeg", "-v", "error", "-y", "-ss", f"{float(start):.6f}", "-t", f"{float(dur):.6f}", "-i", str(bg),
+            "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", fps, "-i", "-",
+            "-filter_complex",
+            f"[0:v]fps={fps},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={float(dur):.3f},"
+            f"trim=duration={float(dur):.3f},format=yuv420p[b];"
+            f"[1:v]format=gbrap,unpremultiply=inplace=1[t];[b][t]overlay=format=auto,format=yuv420p[v]",
+            "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", str(out)]
+    size = W * H * 4
+    p1 = subprocess.Popen(layer, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    p2 = subprocess.Popen(comp, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    j = 0
+    try:
+        while True:
+            buf = p1.stdout.read(size)
+            if len(buf) < size:
+                break
+            im = np.frombuffer(buf, np.uint8).reshape(H, W, 4)
+            a = im[:, :, 3:4]
+            pre = np.empty_like(im)
+            pre[:, :, :3] = (im[:, :, :3].astype(np.uint16) * a // 255).astype(np.uint8)
+            pre[:, :, 3:4] = a
+            m = ms[min(j, len(ms) - 1)]
+            w = cv2.warpPerspective(pre, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            p2.stdin.write(w.tobytes())
+            j += 1
+        p2.stdin.close()
+    except BrokenPipeError:
+        pass
+    e1 = p1.stderr.read().decode(errors="replace")
+    r1, r2 = p1.wait(), p2.wait()
+    e2 = p2.stderr.read().decode(errors="replace")
+    if r1 != 0 or r2 != 0 or j == 0:
+        raise RuntimeError("ffmpeg failed (tracked words):\n" + (e1 + e2)[-3000:])
 
 
 def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
@@ -2598,6 +2671,10 @@ def render_scene(tpl, tdir, scene, fields, work, idx, name=None):
         n += 1
         i += 1
     out = work / f"scene_{idx:02d}.mp4"
+    ms = _scene_track(scene, tpl, tdir, start, dur)
+    if ms is not None:  # a card that moves: the words move with it
+        _tracked_scene(cmd, fc, n, ms, tpl, tdir, scene, start, dur, out)
+        return out, float(dur)
     cmd += ["-filter_complex", ";".join(fc), "-map", f"[b{n}]", "-an",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", str(out)]
     run(cmd)
@@ -4337,3 +4414,4 @@ if __name__ == "__main__":
     main()
 # designs bd_animals, bd_peony, bd_blackgold added (birthday)
 # designs cs_lav_story added (lavender card story)
+# designs cs_dk_story added (dark jewelled card story, tracked text)
