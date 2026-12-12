@@ -19,7 +19,8 @@ export function AccountScreen(props: {
   onAdmin: () => void;
 }) {
   const { shop, config } = props;
-  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [mode, setMode] = useState<'in' | 'up'>('up');
+  const [who, setWho] = useState<'customer' | 'shop'>('customer');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -30,11 +31,18 @@ export function AccountScreen(props: {
   const [busy, setBusy] = useState('');
   const shopPrice = config ? `₹${config.prices.shop}` : 'a lower price';
   const customerPrice = config ? `₹${config.prices.customer}` : 'the normal price';
+  const isCustomer = shop?.kind === 'customer';
+  const freeUntil = config?.free_first?.until
+    ? new Date(`${config.free_first.until}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })
+    : '';
+  const offerOpen = !!config?.free_first?.open;
 
   async function submit() {
     try {
       setBusy('shop');
-      const r = mode === 'in' ? await signIn(phone, password) : await signUp({ phone, password, name, shop_name: shopName, city });
+      const r = mode === 'in'
+        ? await signIn(phone, password)
+        : await signUp(who === 'customer' ? { phone, password, name, kind: 'customer' } : { phone, password, name, shop_name: shopName, city });
       await setShopToken(r.token);
       props.onShop(r.user);
       setPassword('');
@@ -64,7 +72,28 @@ export function AccountScreen(props: {
       <Header title="Account" onBack={props.onBack} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[s.column, s.scroll]} keyboardShouldPersistTaps="handled">
-          {shop ? (
+          {shop && isCustomer ? (
+            <View style={s.panel}>
+              <Text style={s.section}>{shop.name}</Text>
+              <Text style={s.small}>{shop.phone}</Text>
+              <Text style={[s.small, { marginTop: 12, color: C.ink }]}>
+                {shop.free_available
+                  ? `Your first video is free${freeUntil ? ` (offer till ${freeUntil})` : ''}. Pick a design while you are signed in and there is nothing to pay.`
+                  : `Your free video is used. Each video costs ${customerPrice}.`}
+              </Text>
+              <Button
+                title="Sign out"
+                icon="log-out-outline"
+                variant="secondary"
+                style={{ marginTop: 14 }}
+                onPress={async () => {
+                  await setShopToken(null);
+                  props.onShop(null);
+                }}
+              />
+            </View>
+          ) : null}
+          {shop && !isCustomer ? (
             <View style={s.panel}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
                 <View style={{ flex: 1 }}>
@@ -101,23 +130,40 @@ export function AccountScreen(props: {
               />
             </View>
           ) : null}
-          {shop ? <ShopAdForm shop={shop} onSaved={props.onShop} /> : (
+          {shop ? (isCustomer ? null : <ShopAdForm shop={shop} onSaved={props.onShop} />) : (
             <>
-              <Text style={s.display}>For shops</Text>
-              <Text style={[s.muted, { marginTop: 6, marginBottom: 18 }]}>
-                Card printers and shops pay {shopPrice} per video instead of {customerPrice}. Register once; we approve your
-                shop, usually within a day.
-              </Text>
+              {who === 'customer' ? (
+                <>
+                  <Text style={s.display}>{offerOpen ? 'Sign up, first video free' : 'Sign up'}</Text>
+                  <Text style={[s.muted, { marginTop: 6, marginBottom: 18 }]}>
+                    {offerOpen
+                      ? `Your first video is free${freeUntil ? ` (launch offer till ${freeUntil})` : ''}. After that each video costs ${customerPrice}. Sign up with your name, mobile number and a password, then make your invitation while you are signed in.`
+                      : `Sign up to keep your videos together. Each video costs ${customerPrice}.`}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text style={s.display}>For shops</Text>
+                  <Text style={[s.muted, { marginTop: 6, marginBottom: 18 }]}>
+                    Card printers and shops pay {shopPrice} per video instead of {customerPrice}. Register once; we approve your
+                    shop, usually within a day.
+                  </Text>
+                </>
+              )}
               <View style={[s.row, { marginBottom: 16 }]}>
+                <Chip label={who === 'customer' ? 'Sign up' : 'Register a shop'} on={mode === 'up'} onPress={() => setMode('up')} />
                 <Chip label="Sign in" on={mode === 'in'} onPress={() => setMode('in')} />
-                <Chip label="Register a shop" on={mode === 'up'} onPress={() => setMode('up')} />
               </View>
               <View style={[s.panel, { paddingBottom: 4 }]}>
                 {mode === 'up' && (
                   <>
                     <Field label="Your name" value={name} onChange={setName} hint="Ayaan Khan" />
-                    <Field label="Shop name" value={shopName} onChange={setShopName} hint="Noor Card Printers" />
-                    <Field label="City" value={city} onChange={setCity} hint="Hyderabad" />
+                    {who === 'shop' && (
+                      <>
+                        <Field label="Shop name" value={shopName} onChange={setShopName} hint="Noor Card Printers" />
+                        <Field label="City" value={city} onChange={setCity} hint="Hyderabad" />
+                      </>
+                    )}
                   </>
                 )}
                 <Field label="Mobile number" value={phone} onChange={setPhone} hint="98765 43210" keyboard="phone-pad" autoCap="none" />
@@ -131,12 +177,22 @@ export function AccountScreen(props: {
                 />
               </View>
               <Button
-                title={mode === 'in' ? 'Sign in' : 'Register shop'}
+                title={mode === 'in' ? 'Sign in' : who === 'customer' ? 'Sign up' : 'Register shop'}
                 onPress={submit}
                 busy={busy === 'shop'}
-                disabled={!phone || !password || (mode === 'up' && (!name || !shopName))}
+                disabled={!phone || !password || (mode === 'up' && (!name || (who === 'shop' && !shopName)))}
                 style={{ marginTop: 14 }}
               />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setWho(who === 'customer' ? 'shop' : 'customer')}
+                style={{ alignSelf: 'center', marginTop: 18 }}
+                hitSlop={8}
+              >
+                <Text style={{ fontFamily: F.medium, fontSize: 14, color: C.maroon }}>
+                  {who === 'customer' ? 'Card printer or videographer? Register your shop' : 'Back to customer sign-up'}
+                </Text>
+              </Pressable>
             </>
           )}
 

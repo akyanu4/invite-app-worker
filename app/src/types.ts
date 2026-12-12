@@ -107,6 +107,10 @@ export type ShopUser = {
   status: 'pending' | 'approved' | 'rejected';
   created_at?: string;
   ad?: ShopAd | null;
+  /** 'customer' = a person who signed up for the free first video; 'shop' = a card printer or videographer. */
+  kind?: 'shop' | 'customer';
+  /** A signed-in customer whose first video is still free. */
+  free_available?: boolean;
 };
 
 export type Promo = {
@@ -119,7 +123,12 @@ export type Promo = {
   note?: string | null;
 };
 
-export type AppConfig = { prices: { customer: number; shop: number }; upi: { vpa: string; name: string } };
+export type AppConfig = {
+  prices: { customer: number; shop: number };
+  upi: { vpa: string; name: string };
+  /** Launch offer: the first video is free for customers who sign up, until `until` (YYYY-MM-DD). */
+  free_first?: { until: string; open: boolean };
+};
 
 /** One video in "Your videos" (kept on this phone; payment state is read from the server). */
 export type HistoryItem = {

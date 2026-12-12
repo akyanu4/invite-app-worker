@@ -15,6 +15,9 @@ import {
 const PRICE_CUSTOMER = () => Number(env('PRICE_CUSTOMER', '200'));
 const PRICE_SHOP = () => Number(env('PRICE_SHOP', '50'));
 const MAX_OPEN_PER_DEVICE = 5;
+/** Launch offer: a customer's first video is free until this day (inclusive, India time). */
+const FREE_FIRST_UNTIL = () => env('FREE_FIRST_UNTIL', '2027-02-28');
+const freeOfferOpen = () => Date.now() <= new Date(`${FREE_FIRST_UNTIL()}T23:59:59+05:30`).getTime();
 const STUCK_MINUTES = 20;
 
 const json = (data: unknown, status = 200) =>
@@ -33,9 +36,19 @@ async function body<T = any>(req: Request): Promise<T> {
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const normPhone = (v: unknown) => str(v, 20).replace(/[^\d+]/g, '');
+/** The same Indian mobile written 98765 43210, 09876543210 or +91 98765 43210 is one number. */
+const canonPhone = (v: unknown) => {
+  const d = normPhone(v).replace(/\D/g, '');
+  return d.length > 10 && /^(91|0)/.test(d) ? d.slice(-10) : d;
+};
 
 function publicUser(u: any) {
-  return { id: u.id, phone: u.phone, name: u.name, shop_name: u.shop_name, city: u.city, status: u.status, ad: u.ad ?? null };
+  const customer = u.kind === 'customer';
+  return {
+    id: u.id, phone: u.phone, name: u.name, shop_name: u.shop_name, city: u.city, status: u.status, ad: u.ad ?? null,
+    kind: customer ? 'customer' : 'shop',
+    free_available: customer && !u.free_used && freeOfferOpen(),
+  };
 }
 
 const LOGO_URL = /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.*invites\/logos\//;
@@ -120,6 +133,7 @@ async function route(req: Request): Promise<Response> {
   if (m === 'GET' && a === 'config') {
     return json({
       prices: { customer: PRICE_CUSTOMER(), shop: PRICE_SHOP() },
+      free_first: { until: FREE_FIRST_UNTIL(), open: freeOfferOpen() },
       upi: { vpa: env('UPI_VPA', ''), name: env('UPI_NAME', 'Quick Invitations') },
     });
   }
@@ -134,27 +148,34 @@ async function route(req: Request): Promise<Response> {
     const phone = normPhone(x.phone);
     const password = str(x.password, 100);
     const name = str(x.name, 80);
-    const shop = str(x.shop_name, 120);
+    const customer = x.kind === 'customer';
+    const shop = customer ? '' : str(x.shop_name, 120);
     if (phone.replace(/\D/g, '').length < 10) throw new HttpError(400, 'Enter a valid mobile number.');
     if (password.length < 6) throw new HttpError(400, 'Use a password of at least 6 characters.');
-    if (!name || !shop) throw new HttpError(400, 'Enter your name and shop name.');
-    if (await one('SELECT id FROM users WHERE phone = $1', [phone])) throw new HttpError(409, 'This number is already registered. Sign in instead.');
+    if (customer ? !name : !name || !shop) throw new HttpError(400, customer ? 'Enter your name.' : 'Enter your name and shop name.');
+    // customers are stored by their 10-digit number so one person cannot sign up twice for the free video
+    const stored = customer ? canonPhone(phone) : phone;
+    if (await one('SELECT id FROM users WHERE phone = $1 OR phone = $2', [phone, stored])) {
+      throw new HttpError(409, 'This number is already registered. Sign in instead.');
+    }
     const id = randomId('u');
-    await q('INSERT INTO users (id, phone, name, shop_name, city, pass_hash) VALUES ($1,$2,$3,$4,$5,$6)', [
-      id, phone, name, shop, str(x.city, 80), hashPassword(password),
+    await q('INSERT INTO users (id, phone, name, shop_name, city, pass_hash, kind, status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [
+      id, stored, name, shop, str(x.city, 80), hashPassword(password), customer ? 'customer' : 'shop', customer ? 'approved' : 'pending',
     ]);
     const u = await one('SELECT * FROM users WHERE id = $1', [id]);
     return json({ token: signToken({ sub: id, role: 'shop' }), user: publicUser(u) });
   }
   if (m === 'POST' && a === 'auth' && b === 'login') {
     const x = await body(req);
-    const u = await one('SELECT * FROM users WHERE phone = $1', [normPhone(x.phone)]);
+    const u = await one('SELECT * FROM users WHERE phone = $1 OR (kind = $3 AND phone = $2) ORDER BY (phone = $1) DESC LIMIT 1',
+      [normPhone(x.phone), canonPhone(x.phone), 'customer']);
     if (!u || !checkPassword(str(x.password, 100), u.pass_hash)) throw new HttpError(401, 'Mobile number or password is incorrect.');
     return json({ token: signToken({ sub: u.id, role: 'shop' }), user: publicUser(u) });
   }
   if (m === 'POST' && a === 'auth' && b === 'ad') {
     const u = await currentShop(req);
     if (!u) throw new HttpError(401, 'Not signed in.');
+    if (u.kind === 'customer') throw new HttpError(403, 'Only shops can add a card at the end of videos.');
     const ad = cleanAd(await body(req));
     if (ad.enabled && !ad.name) throw new HttpError(400, 'Enter the name to show at the end of your videos.');
     await q('UPDATE users SET ad = $2 WHERE id = $1', [u.id, JSON.stringify(ad)]);
@@ -203,7 +224,8 @@ async function route(req: Request): Promise<Response> {
       if ((open?.n ?? 0) >= MAX_OPEN_PER_DEVICE) throw new HttpError(429, 'You already have several videos being made. Wait for them to finish.');
     }
     const shop = await currentShop(req);
-    const price = shop && shop.status === 'approved' ? PRICE_SHOP() : PRICE_CUSTOMER();
+    const isShop = !!shop && shop.kind !== 'customer';
+    const price = isShop && shop.status === 'approved' ? PRICE_SHOP() : PRICE_CUSTOMER();
     const id = randomId('inv', 12);
     const ai = x.ai_quality === 'approximate' ? 'approximate' : 'accurate';
     // music: a track from the library (music_id), the customer's own upload (music_url), or the design's own
@@ -224,7 +246,7 @@ async function route(req: Request): Promise<Response> {
       'bluepetals', 'lanterns', 'golddust', 'giftbox', 'none'];
     const opening = OPENINGS.includes(str(x.opening, 20)) ? str(x.opening, 20) : undefined;
     // a signed-in shop that turned on its end card gets it on every video it makes
-    const ad = shop && shop.status !== 'rejected' && shop.ad?.enabled && shop.ad?.name ? cleanAd(shop.ad) : undefined;
+    const ad = isShop && shop.status !== 'rejected' && shop.ad?.enabled && shop.ad?.name ? cleanAd(shop.ad) : undefined;
     const job = {
       id, category, template, fields, events, card_image_url: cardUrl || undefined, ai_quality: ai, opening,
       card_image_urls: cardUrls.length > 1 ? cardUrls : undefined,
@@ -237,6 +259,16 @@ async function route(req: Request): Promise<Response> {
       'INSERT INTO orders (id, user_id, device_id, category, template, ai_quality, job, price) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
       [id, shop?.id ?? null, device, category, template, ai, JSON.stringify(job), price]
     );
+    // launch offer: a signed-in customer's first video is free (once per number, and once per phone)
+    if (shop?.kind === 'customer' && !shop.free_used && freeOfferOpen()) {
+      const sameDevice = device ? await one("SELECT id FROM orders WHERE device_id = $1 AND promo_code = 'FIRSTFREE' LIMIT 1", [device]) : null;
+      if (!sameDevice) {
+        const claimed = await one('UPDATE users SET free_used = true WHERE id = $1 AND free_used = false RETURNING id', [shop.id]);
+        if (claimed) {
+          await q("UPDATE orders SET price = 0, pay_status = 'paid', promo_code = 'FIRSTFREE', updated_at = now() WHERE id = $1", [id]);
+        }
+      }
+    }
     return json({ order: publicOrder(await getOrder(id)) });
   }
   if (m === 'GET' && a === 'orders' && b && !c) {
@@ -299,7 +331,7 @@ async function route(req: Request): Promise<Response> {
       const [held, payments, shops, promos, orders] = await Promise.all([
         q("SELECT * FROM orders WHERE status = 'review' ORDER BY updated_at"),
         q("SELECT * FROM orders WHERE pay_status = 'submitted' ORDER BY updated_at"),
-        q("SELECT * FROM users ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 200"),
+        q("SELECT * FROM users WHERE kind = 'shop' ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 200"),
         q('SELECT * FROM promo_codes ORDER BY created_at DESC LIMIT 200'),
         q('SELECT * FROM orders ORDER BY created_at DESC LIMIT 50'),
       ]);

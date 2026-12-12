@@ -50,7 +50,7 @@ export async function getCatalog(): Promise<Catalog> {
 
 // ---------------------------------------------------------------- shopkeeper accounts
 export type AuthResult = { token: string; user: ShopUser };
-export const signUp = (x: { phone: string; password: string; name: string; shop_name: string; city: string }) =>
+export const signUp = (x: { phone: string; password: string; name: string; shop_name?: string; city?: string; kind?: 'shop' | 'customer' }) =>
   call<AuthResult>('/api/auth/signup', { body: x });
 export const signIn = (phone: string, password: string) => call<AuthResult>('/api/auth/login', { body: { phone, password } });
 /** Saves the shop's own card shown at the end of its videos. */

@@ -65,6 +65,9 @@ const SCHEMA = [
      created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   // a shop's own card at the end of its videos ("Video invitation by ..."): name, line, phone, address, logo
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS ad JSONB`,
+  // customers sign up too (kind 'customer'): their first video is free during the launch offer (free_used)
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'shop'`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS free_used BOOLEAN NOT NULL DEFAULT false`,
   `CREATE TABLE IF NOT EXISTS catalog (
      id INTEGER PRIMARY KEY,
      data JSONB NOT NULL,

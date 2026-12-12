@@ -16,6 +16,9 @@ App / website ──▶ Vercel server (api/) ──▶ Postgres (orders, shops, 
 - **Prices:** ₹200 for customers, ₹50 for approved shops (change with `PRICE_CUSTOMER` / `PRICE_SHOP`).
 - **Payment:** the customer pays your UPI ID (QR code or "Pay with a UPI app"), enters the transaction ID
   (UTR), and you approve it in **Account → Admin**. The clean video unlocks straight away.
+- **Free first video (launch offer):** customers can sign up with name, mobile number and password; their first video is free
+  until `FREE_FIRST_UNTIL` (default `2027-02-28`, optional Vercel setting, format YYYY-MM-DD). One free video per number and
+  per phone. After that, or after the date, videos cost the normal price. Shops keep their own accounts and price.
 - **Promo codes:** create them in Admin. 100% makes the video free; you can limit uses and set a last day.
 - **Shops:** register in **Account → Register a shop**; you approve them in Admin.
 - **Music:** each video can use the design's own music, a track from the free library (with a listen

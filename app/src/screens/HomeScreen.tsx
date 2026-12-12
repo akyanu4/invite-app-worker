@@ -145,14 +145,19 @@ export function HomeScreen(props: {
   useEffect(() => setLimit(PAGE), [theme, pick, fn, query, sort, category]);
   const shown = useMemo(() => (matching ? matching.slice(0, limit) : null), [matching, limit]);
 
-  const shopPrice = shop?.status === 'approved';
+  const isCustomer = shop?.kind === 'customer';
+  const shopPrice = shop?.status === 'approved' && !isCustomer;
   const price = config ? (shopPrice ? config.prices.shop : config.prices.customer) : null;
+  const offerOpen = !!config?.free_first?.open;
+  const untilText = config?.free_first?.until
+    ? new Date(`${config.free_first.until}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })
+    : '';
 
   return (
     <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
       <Header
         brand
-        right={<IconButton icon={shop ? 'storefront-outline' : 'person-circle-outline'} label="Account" onPress={props.onAccount} />}
+        right={<IconButton icon={shop && !isCustomer ? 'storefront-outline' : 'person-circle-outline'} label="Account" onPress={props.onAccount} />}
       />
       <ScrollView contentContainerStyle={[s.column, s.scroll]}>
         {inst.show && (
@@ -179,6 +184,21 @@ export function HomeScreen(props: {
           Pick the occasion and a design, type the details or let our AI read your printed card, and share the video on WhatsApp.
           {price != null ? ` Preview free, ₹${price} to download${shopPrice ? ' (shop price)' : ''}.` : ''}
         </Text>
+        {offerOpen && !shop ? (
+          <Pressable accessibilityRole="button" onPress={props.onAccount} style={[s.panel, { marginTop: -6, marginBottom: 18, borderColor: C.gold }]}>
+            <Text style={[s.body, { fontFamily: F.semi, color: C.maroon }]}>Sign up and get your first video free</Text>
+            <Text style={[s.small, { marginTop: 2 }]}>
+              Launch offer{untilText ? ` till ${untilText}` : ''}. Takes a minute: your name, mobile number and a password. Tap to sign up.
+            </Text>
+          </Pressable>
+        ) : offerOpen && isCustomer && shop?.free_available ? (
+          <View style={[s.panel, { marginTop: -6, marginBottom: 18, borderColor: C.gold }]}>
+            <Text style={[s.body, { fontFamily: F.semi, color: C.maroon }]}>Your first video is free</Text>
+            <Text style={[s.small, { marginTop: 2 }]}>
+              Make your invitation while you are signed in{untilText ? ` (offer till ${untilText})` : ''}; there is nothing to pay.
+            </Text>
+          </View>
+        ) : null}
 
         {/* occasions */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5, marginBottom: 18 }}>
