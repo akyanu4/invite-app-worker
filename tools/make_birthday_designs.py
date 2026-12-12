@@ -20,15 +20,15 @@ D = {
     'bd_animals': ('Storybook Animals Party', 'Painted baby elephant, giraffe and bunny with balloons and a birthday cake; they bob and wave on warm paper.',
                    ['Kids', 'Light', 'Painted', 'Animated'],
                    {'script': 'KaushanScript-Regular.ttf', 'caps': 'Cinzel-VF.ttf', 'serif': 'Playfair-VF.ttf'},
-                   ROSE, (850, 1500), 560, 'guitar'),
+                   ROSE, (850, 1500), 560, 'festive'),
     'bd_peony': ('Blush Peony Milestone', 'Watercolour peonies, roses and a silk bow frame blush paper while butterflies drift and petals fall.',
                  ['Adults', 'Light', 'Floral', 'Painted', 'Animated'],
                  {'script': 'PinyonScript-Regular.ttf', 'caps': 'Cinzel-VF.ttf', 'serif': 'Playfair-VF.ttf'},
-                 PEONY, (560, 1300), 520, 'guitar'),
+                 PEONY, (560, 1300), 520, 'festive'),
     'bd_blackgold': ('Black & Gold Milestone', 'A gold-leaf art-deco frame on black with rising champagne bubbles, glitter and a sweep of light.',
                      ['Adults', 'Dark', 'Gold', 'Animated'],
                      {'script': 'GreatVibes-Regular.ttf', 'caps': 'Cinzel-VF.ttf', 'serif': 'CormorantGaramond-VF.ttf'},
-                     GOLD, (600, 1480), 600, 'guitar'),
+                     GOLD, (600, 1480), 600, 'festive'),
 }
 
 for i, (name, (title, about, tags, fonts, ink, box, width, music)) in enumerate(D.items()):
