@@ -47,6 +47,7 @@
   },
   "music_id": "royal",
   "animated": true,
+  "opening": "none",
   "scenes": [
     {
       "id": "intro",

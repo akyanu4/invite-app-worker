@@ -48,6 +48,7 @@
   },
   "music_id": "romantic",
   "animated": true,
+  "opening": "none",
   "scenes": [
     {
       "id": "intro",

@@ -39,7 +39,7 @@ for i, (name, (title, about, tags, fonts, ink, box, width, music)) in enumerate(
         scenes.append(sc)
     tpl = {k: v for k, v in base.items() if k not in ('scenes', 'music', 'music_align')}
     tpl.update(name=name, title=title, description=about, tags=tags, order=-20.0 + i, category='birthday', fonts=fonts,
-               ink_colors=ink, music_id=music, animated=True, scenes=scenes)
+               ink_colors=ink, music_id=music, animated=True, opening='none', scenes=scenes)
     out = ROOT / name
     (out / 'template.json').write_text(json.dumps(tpl, indent=2, ensure_ascii=False), encoding='utf-8')
     print('wrote', out / 'template.json')

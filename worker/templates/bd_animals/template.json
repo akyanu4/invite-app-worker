@@ -47,6 +47,7 @@
   },
   "music_id": "party",
   "animated": true,
+  "opening": "none",
   "scenes": [
     {
       "id": "intro",
