@@ -264,6 +264,9 @@ export function AccountScreen(props: {
               </Pressable>
             )}
           </View>
+          <Text style={{ fontFamily: F.body, fontSize: 12, color: C.faint, textAlign: 'center', marginTop: 14, paddingHorizontal: 12 }}>
+            Quick Invitations uses AI to help create your invitation video. Please check names, dates and venue before you share.
+          </Text>
           <View style={[s.row, { justifyContent: 'center', gap: 18, marginTop: 14 }]}>
             <Pressable onPress={() => Linking.openURL(`${API_URL || ''}/privacy.html`)} hitSlop={8}>
               <Text style={{ fontFamily: F.medium, fontSize: 12, color: C.faint }}>Privacy</Text>

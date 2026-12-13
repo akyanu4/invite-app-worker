@@ -385,6 +385,9 @@ export function HomeScreen(props: {
             <Text style={[s.small, { marginTop: 8 }]}>Press and hold a video to remove it from this list.</Text>
           </View>
         )}
+        <Text style={{ fontFamily: F.body, fontSize: 12, color: C.faint, textAlign: 'center', marginTop: 22, marginBottom: 8 }}>
+          AI-enabled: your invitation video is made with the help of AI.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
