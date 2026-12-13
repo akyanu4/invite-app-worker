@@ -2,26 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getOrder } from '../api';
-import { Badge, Chip, Header, IconButton, type IconName } from '../components';
+import { Chip, Header, IconButton, type IconName } from '../components';
 import { useInstallPrompt } from '../platform/install';
-import { confirm } from '../platform/notify';
 import { TemplateGrid } from '../TemplateGrid';
 import { C, F, s } from '../theme';
-import type { AppConfig, Category, HistoryItem, Order, ShopUser, TemplateInfo } from '../types';
+import type { AppConfig, Category, HistoryItem, ShopUser, TemplateInfo } from '../types';
 
 type Sort = 'featured' | 'az';
 type Pick = '' | 'featured' | 'new' | 'animated';
-
-function statusBadge(o?: Order) {
-  if (!o) return null;
-  if (o.status === 'queued') return <Badge label="In queue" tone="grey" />;
-  if (o.status === 'rendering') return <Badge label="Being made" tone="grey" />;
-  if (o.status === 'failed') return <Badge label="Failed" tone="red" />;
-  if (o.pay_status === 'paid') return <Badge label="Ready to download" tone="green" />;
-  if (o.pay_status === 'submitted') return <Badge label="Payment checking" tone="gold" />;
-  return <Badge label="Preview ready" tone="gold" />;
-}
 
 const PAGE = 30;
 const THEME_ORDER = ['Stories', 'Floral & pastel', 'Mughal & royal', 'Night & gold', 'Sketch', 'Colourful', 'Family scenes', 'Classic'];
@@ -41,6 +29,7 @@ export function HomeScreen(props: {
   onOpen: (item: HistoryItem) => void;
   onDelete: (item: HistoryItem) => void;
   onAccount: () => void;
+  onOrders: () => void;
 }) {
   const { history, templates, categories, category, config, shop } = props;
   const inst = useInstallPrompt();
@@ -50,22 +39,8 @@ export function HomeScreen(props: {
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [sort, setSort] = useState<Sort>('featured');
-  const [orders, setOrders] = useState<Record<string, Order>>({});
 
-  // status of the latest videos, so people coming back can see which ones are ready
-  const recentIds = history.slice(0, 10).map((h) => h.id).join(',');
-  useEffect(() => {
-    if (!recentIds) return;
-    let live = true;
-    Promise.all(recentIds.split(',').map((id) => getOrder(id).catch(() => null))).then((list) => {
-      if (live) setOrders(Object.fromEntries(list.filter((o): o is Order => !!o).map((o) => [o.id, o])));
-    });
-    return () => {
-      live = false;
-    };
-  }, [recentIds]);
   const cat = categories.find((c) => c.id === category) ?? categories[0];
-  const thumb = (id?: string) => templates?.find((t) => t.id === id)?.preview_url;
 
   const inCategory = useMemo(
     () => (templates ? templates.filter((t) => (t.category ?? 'marriage') === cat?.id) : null),
@@ -157,7 +132,12 @@ export function HomeScreen(props: {
     <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
       <Header
         brand
-        right={<IconButton icon={shop && !isCustomer ? 'storefront-outline' : 'person-circle-outline'} label="Account" onPress={props.onAccount} />}
+        right={
+          <View style={s.row}>
+            {history.length > 0 && <IconButton icon="film-outline" label="My videos" onPress={props.onOrders} />}
+            <IconButton icon={shop && !isCustomer ? 'storefront-outline' : 'person-circle-outline'} label="Account" onPress={props.onAccount} />
+          </View>
+        }
       />
       <ScrollView contentContainerStyle={[s.column, s.scroll]}>
         {inst.show && (
@@ -348,42 +328,17 @@ export function HomeScreen(props: {
         )}
 
         {history.length > 0 && (
-          <View style={{ marginTop: 16 }}>
-            <Text style={[s.section, { marginBottom: 12 }]}>Your videos</Text>
-            <View style={[s.panel, { padding: 0 }]}>
-              {history.map((h, i) => (
-                <Pressable
-                  key={h.id}
-                  onPress={() => props.onOpen(h)}
-                  onLongPress={async () => {
-                    if (await confirm('Remove from this list?', h.title, 'Remove')) props.onDelete(h);
-                  }}
-                  style={({ pressed }) => [
-                    s.row,
-                    { padding: 12, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: C.line, backgroundColor: pressed ? C.bg : 'transparent' },
-                  ]}
-                >
-                  {thumb(h.template) ? (
-                    <Image source={{ uri: thumb(h.template) }} style={{ width: 32, height: 56, borderRadius: 6 }} />
-                  ) : (
-                    <View style={{ width: 32, height: 56, borderRadius: 6, backgroundColor: C.goldSoft }} />
-                  )}
-                  <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text numberOfLines={1} style={{ fontFamily: F.semi, fontSize: 15, color: C.ink }}>
-                      {h.title}
-                    </Text>
-                    <Text style={s.small}>
-                      {categories.find((c) => c.id === h.category)?.title ?? ''} ·{' '}
-                      {new Date(h.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </Text>
-                    {!!orders[h.id] && <View style={{ marginTop: 4 }}>{statusBadge(orders[h.id])}</View>}
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={C.faint} />
-                </Pressable>
-              ))}
+          <Pressable
+            onPress={props.onOrders}
+            accessibilityRole="button"
+            style={[s.panel, s.row, { marginTop: 16, justifyContent: 'space-between' }]}
+          >
+            <View style={[s.row, { flex: 1 }]}>
+              <Ionicons name="film-outline" size={20} color={C.maroon} />
+              <Text style={{ fontFamily: F.semi, fontSize: 15, color: C.ink, marginLeft: 10 }}>My videos ({history.length})</Text>
             </View>
-            <Text style={[s.small, { marginTop: 8 }]}>Press and hold a video to remove it from this list.</Text>
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={C.faint} />
+          </Pressable>
         )}
         <Text style={{ fontFamily: F.body, fontSize: 12, color: C.faint, textAlign: 'center', marginTop: 22, marginBottom: 8 }}>
           AI-enabled: your invitation video is made with the help of AI.

@@ -17,6 +17,7 @@ import { CardScreen } from './src/screens/CardScreen';
 import { DesignScreen } from './src/screens/DesignScreen';
 import { DetailsScreen } from './src/screens/DetailsScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { OrdersScreen } from './src/screens/OrdersScreen';
 import { ProgressScreen, type Request } from './src/screens/ProgressScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
 import { TemplateScreen } from './src/screens/TemplateScreen';
@@ -28,6 +29,7 @@ import type { AppConfig, Category, Fields, HistoryItem, InviteEvent, MusicChoice
 type Route =
   | { name: 'home' }
   | { name: 'account' }
+  | { name: 'orders' }
   | { name: 'admin' }
   | { name: 'template'; design: TemplateInfo }
   | { name: 'change'; design: TemplateInfo; fields: Fields; events: InviteEvent[]; music?: MusicChoice }
@@ -109,10 +111,23 @@ export default function App() {
           onPickTemplate={(design) => setRoute({ name: 'template', design })}
           onOpen={(item) => setRoute({ name: 'result', item })}
           onDelete={async (item) => setHistory(await removeHistory(item.id))}
+          onOrders={() => setRoute({ name: 'orders' })}
           onAccount={() => {
             refreshShop();
             setRoute({ name: 'account' });
           }}
+        />
+      );
+      break;
+    case 'orders':
+      screen = (
+        <OrdersScreen
+          history={history}
+          templates={templates}
+          categories={categories}
+          onBack={home}
+          onOpen={(item) => setRoute({ name: 'result', item })}
+          onDelete={async (item) => setHistory(await removeHistory(item.id))}
         />
       );
       break;
