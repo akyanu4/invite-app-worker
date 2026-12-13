@@ -73,23 +73,24 @@ async function alertOwner(text: string) {
   await Promise.all([alertTelegram(text), alertEmail(text)]);
 }
 
-/** Email to the owner through Resend (RESEND_API_KEY + ADMIN_EMAIL; EMAIL_FROM once a domain is verified there). */
+/** Email to the owner through a Gmail account, the same way the Noor-ul-Hasrat app does it (nodemailer + an app password).
+ *  Vercel settings: GMAIL_USER, GMAIL_APP_PASSWORD, ADMIN_EMAIL (where the alert goes; default is GMAIL_USER). */
 async function alertEmail(text: string) {
-  const key = env('RESEND_API_KEY', '');
-  const to = env('ADMIN_EMAIL', '');
-  if (!key || !to) return;
+  const user = env('GMAIL_USER', '');
+  const pass = env('GMAIL_APP_PASSWORD', '').replace(/\s+/g, '');
+  if (!user || !pass) return;
   try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        from: env('EMAIL_FROM', 'Quick Invitations <onboarding@resend.dev>'),
-        to: [to],
+    const nodemailer = (await import('nodemailer')).default;
+    const transport = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass } });
+    await Promise.race([
+      transport.sendMail({
+        from: `"Quick Invitations" <${user}>`,
+        to: env('ADMIN_EMAIL', user),
         subject: text.split('\n')[0].slice(0, 120),
         text: text.slice(0, 4000),
       }),
-      signal: AbortSignal.timeout(8000),
-    });
+      new Promise((_, no) => setTimeout(() => no(new Error('mail timeout')), 8000)),
+    ]);
   } catch {
     /* ignore */
   }

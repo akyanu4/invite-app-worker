@@ -38,7 +38,7 @@ App / website ──▶ Vercel server (api/) ──▶ Postgres (orders, shops, 
 | `WORKER_SECRET` | another long random text; the same value goes in the worker's `.env` |
 | `UPI_VPA` | your UPI ID, e.g. `yourname@okhdfcbank` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | optional: a Telegram alert to you when a video is held for a look or fails |
-| `RESEND_API_KEY`, `ADMIN_EMAIL` | optional: the same alert by email to you (free Resend account; add `EMAIL_FROM` after verifying a domain) |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_EMAIL` | optional: the same alert by email to you through Gmail (as in the Noor-ul-Hasrat app); ADMIN_EMAIL defaults to GMAIL_USER |
 | `CONTACT_WHATSAPP` | optional: your WhatsApp number (digits with country code) for the "Message us" button |
 | `PAYMENTS_OPEN` | `1` turns the UPI payment screen back on (off by default) |
 | `UPI_NAME` | the name shown in UPI apps, e.g. `Quick Invitations` |
