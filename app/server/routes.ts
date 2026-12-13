@@ -84,10 +84,10 @@ async function alertOwner(text: string) {
 
 /** Email to the owner through a Gmail account, the same way the Noor-ul-Hasrat app does it (nodemailer + an app password).
  *  Vercel settings: GMAIL_USER, GMAIL_APP_PASSWORD, ADMIN_EMAIL (where the alert goes; default is GMAIL_USER). */
-async function alertEmail(text: string) {
+async function alertEmail(text: string): Promise<string> {
   const user = env('GMAIL_USER', '');
   const pass = env('GMAIL_APP_PASSWORD', '').replace(/\s+/g, '');
-  if (!user || !pass) return;
+  if (!user || !pass) return `GMAIL_USER and GMAIL_APP_PASSWORD are not set on the server (${user ? 'password missing' : 'user missing'}).`;
   try {
     const nodemailer = (await import('nodemailer')).default;
     const transport = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass } });
@@ -100,8 +100,9 @@ async function alertEmail(text: string) {
       }),
       new Promise((_, no) => setTimeout(() => no(new Error('mail timeout')), 8000)),
     ]);
-  } catch {
-    /* ignore */
+    return '';
+  } catch (e: any) {
+    return `Gmail refused: ${String(e?.message || e).slice(0, 200)}`;
   }
 }
 
@@ -423,6 +424,11 @@ async function route(req: Request): Promise<Response> {
   // ---- admin
   if (a === 'admin') {
     requireAdmin(req);
+    if (m === 'POST' && b === 'test-alert') {
+      const mail = await alertEmail('Test from Quick Invitations\nIf you read this, alerts for held videos reach this inbox.');
+      await alertTelegram('Test from Quick Invitations: alerts for held videos reach this chat.');
+      return json({ email: mail || 'sent', to: env('ADMIN_EMAIL', '') || env('GMAIL_USER', '') || '(none)' });
+    }
     if (m === 'GET' && b === 'summary') {
       const [held, payments, shops, promos, orders] = await Promise.all([
         q("SELECT * FROM orders WHERE status = 'review' ORDER BY updated_at"),

@@ -152,6 +152,7 @@ export type AdminSummary = { held?: Order[]; payments: Order[]; shops: ShopUser[
 export const adminSummary = async () => call<AdminSummary>('/api/admin/summary', { token: await getAdminToken() });
 export const adminPayment = async (id: string, approve: boolean, note?: string) =>
   call(`/api/admin/payments/${id}`, { body: { approve, note }, token: await getAdminToken() });
+export const adminTestAlert = async () => call<{ email: string; to: string }>('/api/admin/test-alert', { body: {}, token: await getAdminToken() });
 export const adminOrder = async (id: string, action: 'release' | 'remake') =>
   call(`/api/admin/orders/${id}/${action}`, { body: {}, token: await getAdminToken() });
 export const adminShop = async (id: string, approve: boolean) =>

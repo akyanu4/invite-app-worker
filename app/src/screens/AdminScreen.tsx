@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminPromoActive, adminSavePromo, adminShop, adminSummary, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminPromoActive, adminSavePromo, adminShop, adminSummary, adminTestAlert, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
@@ -106,6 +106,20 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
               The quality check found something it could not fix in these videos. Watch each one: release it to the
               customer if it looks right, or make it again (for example after a fix on the PC).
             </Text>
+            <Pressable
+              hitSlop={6}
+              onPress={async () => {
+                try {
+                  const r = await adminTestAlert();
+                  notify(r.email === 'sent' ? 'Test email sent' : 'Email did not go', r.email === 'sent' ? `Sent to ${r.to}. Check the inbox and spam.` : r.email);
+                } catch (e: any) {
+                  notify('Test failed', String(e?.message || e));
+                }
+              }}
+              style={{ marginBottom: 10 }}
+            >
+              <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Send a test alert email</Text>
+            </Pressable>
             <View style={[s.panel, { paddingVertical: 0 }]}>
               {held.length === 0 && <Text style={[s.muted, { paddingVertical: 16 }]}>No videos waiting for a look.</Text>}
               {held.map((o, i) => (
