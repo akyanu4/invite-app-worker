@@ -70,6 +70,32 @@ function cleanAd(x: any) {
 /** Tells the owner on Telegram when a video needs a look (held or failed). Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in
  *  Vercel; without them nothing is sent. A Telegram problem never stops the order from being saved. */
 async function alertOwner(text: string) {
+  await Promise.all([alertTelegram(text), alertEmail(text)]);
+}
+
+/** Email to the owner through Resend (RESEND_API_KEY + ADMIN_EMAIL; EMAIL_FROM once a domain is verified there). */
+async function alertEmail(text: string) {
+  const key = env('RESEND_API_KEY', '');
+  const to = env('ADMIN_EMAIL', '');
+  if (!key || !to) return;
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        from: env('EMAIL_FROM', 'Quick Invitations <onboarding@resend.dev>'),
+        to: [to],
+        subject: text.split('\n')[0].slice(0, 120),
+        text: text.slice(0, 4000),
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+async function alertTelegram(text: string) {
   const token = env('TELEGRAM_BOT_TOKEN', '');
   const chat = env('TELEGRAM_CHAT_ID', '');
   if (!token || !chat) return;
