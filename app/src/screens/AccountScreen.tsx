@@ -28,6 +28,7 @@ export function AccountScreen(props: {
   const [shopName, setShopName] = useState('');
   const [city, setCity] = useState('');
   const [adminPw, setAdminPw] = useState('');
+  const [adminCode, setAdminCode] = useState('');
   const [showAdmin, setShowAdmin] = useState(false);
   const [busy, setBusy] = useState('');
   const shopPrice = config ? `₹${config.prices.shop}` : 'a lower price';
@@ -70,9 +71,10 @@ export function AccountScreen(props: {
   async function admin() {
     try {
       setBusy('admin');
-      const r = await adminSignIn(adminPw);
+      const r = await adminSignIn(adminPw, adminCode);
       await setAdminToken(r.token);
       setAdminPw('');
+      setAdminCode('');
       props.onAdmin();
     } catch (e) {
       notify('Couldn’t open admin', e instanceof Error ? e.message : String(e));
@@ -250,6 +252,9 @@ export function AccountScreen(props: {
             ) : showAdmin ? (
               <View style={[s.panel, { paddingBottom: 4 }]}>
                 <Field label="Admin password" value={adminPw} onChange={setAdminPw} secure autoCap="none" />
+                {props.config?.admin_2fa ? (
+                  <Field label="6-digit code from your authenticator app" value={adminCode} onChange={setAdminCode} keyboard="number-pad" autoCap="none" />
+                ) : null}
                 <Button title="Open admin" onPress={admin} busy={busy === 'admin'} disabled={!adminPw} style={{ marginBottom: 12 }} />
               </View>
             ) : (

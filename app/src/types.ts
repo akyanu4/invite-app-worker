@@ -132,6 +132,10 @@ export type AppConfig = {
   /** Google sign-in for customers (through Firebase). */
   google_signin?: boolean;
   payments_open?: boolean;
+  /** The admin sign-in asks for a 6-digit code. */
+  admin_2fa?: boolean;
+  /** Razorpay key id when online payment is switched on (empty = UPI only). */
+  razorpay_key?: string;
   /** WhatsApp number (digits only) for "Message us"; empty hides the button. */
   contact_whatsapp?: string;
   /** Launch offer: the first video is free for customers who sign up, until `until` (YYYY-MM-DD). */

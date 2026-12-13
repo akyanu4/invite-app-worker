@@ -1,5 +1,6 @@
 import QRCode from 'qrcode';
 import { createHash } from 'node:crypto';
+import { captureError } from './sentry';
 import { one, q } from './db';
 import {
   HttpError,
@@ -7,6 +8,8 @@ import {
   cloudinaryUploadSignature,
   env,
   hashPassword,
+  hmacHex,
+  totpOk,
   randomId,
   readToken,
   safeEqual,
@@ -199,6 +202,22 @@ async function getOrder(id: string) {
   return o;
 }
 
+/** Which optional features are switched on: shown to the admin as a setup checklist. Each turns on by itself once its settings exist. */
+function setupStatus() {
+  const has = (...k: string[]) => k.every((n) => !!process.env[n]?.trim());
+  return [
+    { key: 'email', label: 'Email alerts (held and failed videos, ready notices)', on: has('GMAIL_USER', 'GMAIL_APP_PASSWORD'), needs: 'GMAIL_USER, GMAIL_APP_PASSWORD (optional ADMIN_EMAIL)' },
+    { key: 'telegram', label: 'Telegram alerts', on: has('TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'), needs: 'TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID' },
+    { key: 'admin2fa', label: 'Admin two-step verification', on: has('ADMIN_TOTP_SECRET'), needs: 'ADMIN_TOTP_SECRET (a base32 secret from an authenticator app)' },
+    { key: 'razorpay', label: 'Online payments (Razorpay)', on: has('RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'), needs: 'RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET' },
+    { key: 'payments', label: 'Payments open to customers', on: env('PAYMENTS_OPEN', '0') === '1', needs: 'PAYMENTS_OPEN=1' },
+    { key: 'sentry', label: 'Error tracking (Sentry)', on: has('SENTRY_DSN'), needs: 'SENTRY_DSN' },
+    { key: 'whatsapp', label: '"Message us" button', on: has('CONTACT_WHATSAPP'), needs: 'CONTACT_WHATSAPP (digits only)' },
+    { key: 'google', label: 'Google sign-in', on: true, needs: 'built in (shared Firebase project)' },
+    { key: 'publicurl', label: 'Site address in emails', on: has('PUBLIC_URL'), needs: 'PUBLIC_URL (optional)' },
+  ];
+}
+
 // ------------------------------------------------------------------------------------------ routes
 export async function handle(req: Request): Promise<Response> {
   try {
@@ -206,6 +225,7 @@ export async function handle(req: Request): Promise<Response> {
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.message }, e.status);
     console.error(e);
+    await captureError(e, `${req.method} ${new URL(req.url).pathname}`);
     return json({ error: 'Something went wrong on the server. Please try again.' }, 500);
   }
 }
@@ -225,6 +245,8 @@ async function route(req: Request): Promise<Response> {
       // UPI is off until PAYMENTS_OPEN=1: people sign up for the free first video or send us a message instead
       google_signin: true,
       payments_open: env('PAYMENTS_OPEN', '0') === '1',
+      admin_2fa: !!process.env.ADMIN_TOTP_SECRET?.trim(),
+      razorpay_key: process.env.RAZORPAY_KEY_ID?.trim() && process.env.RAZORPAY_KEY_SECRET?.trim() ? process.env.RAZORPAY_KEY_ID.trim() : '',
       contact_whatsapp: env('CONTACT_WHATSAPP', '').replace(/\D/g, ''),
     });
   }
@@ -244,6 +266,60 @@ async function route(req: Request): Promise<Response> {
       200,
       'public, max-age=60, s-maxage=300, stale-while-revalidate=900'
     );
+  }
+
+  // ---- simple counts for the funnel (no personal data: a random device id and a short name)
+  if (m === 'POST' && a === 'event') {
+    const x = await body(req);
+    const name = str(x.name, 24);
+    if (['visit', 'design_open', 'preview_play', 'share'].includes(name)) {
+      await q('INSERT INTO events (name, device) VALUES ($1, $2)', [name, str(x.device_id, 64)]).catch(() => {});
+    }
+    return json({ ok: true });
+  }
+
+  // ---- online payments (Razorpay): the order is marked paid only after the signature checks out
+  if (m === 'POST' && a === 'orders' && b && c === 'razorpay' && !d) {
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !secret) throw new HttpError(404, 'Online payment is not switched on.');
+    const o = await getOrder(b);
+    if (o.pay_status === 'paid') throw new HttpError(400, 'This video is already paid.');
+    if (!(o.price > 0)) throw new HttpError(400, 'Nothing to pay for this video.');
+    const r = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Basic ${Buffer.from(`${keyId}:${secret}`).toString('base64')}` },
+      body: JSON.stringify({ amount: Math.round(o.price * 100), currency: 'INR', receipt: o.id, notes: { order_id: o.id } }),
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => null);
+    const j: any = r && r.ok ? await r.json().catch(() => null) : null;
+    if (!j?.id) throw new HttpError(502, 'The payment service did not answer. Try again in a moment.');
+    return json({ key_id: keyId, razorpay_order_id: j.id, amount: j.amount, name: env('UPI_NAME', 'Quick Invitations') });
+  }
+  if (m === 'POST' && a === 'orders' && b && c === 'razorpay' && d === 'verify') {
+    const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!secret) throw new HttpError(404, 'Online payment is not switched on.');
+    const x = await body(req);
+    const orderId = str(x.razorpay_order_id, 60);
+    const payId = str(x.razorpay_payment_id, 60);
+    const sig = str(x.razorpay_signature, 128);
+    if (!safeEqual(hmacHex(secret, `${orderId}|${payId}`), sig)) throw new HttpError(400, 'The payment could not be confirmed.');
+    await q("UPDATE orders SET pay_status = 'paid', utr = $2, pay_note = 'Razorpay', updated_at = now() WHERE id = $1", [b, payId]);
+    return json({ order: publicOrder(await getOrder(b)) });
+  }
+  if (m === 'POST' && a === 'pay' && b === 'razorpay') {
+    // Razorpay tells us itself when a payment is captured (covers the customer closing the page early)
+    const whs = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
+    if (!whs) throw new HttpError(404, 'Not switched on.');
+    const raw = await req.text();
+    if (!safeEqual(hmacHex(whs, raw), req.headers.get('x-razorpay-signature') || '')) throw new HttpError(400, 'Bad signature.');
+    const ev = JSON.parse(raw);
+    const pay = ev?.payload?.payment?.entity;
+    const oid = pay?.notes?.order_id;
+    if (ev?.event === 'payment.captured' && oid && pay?.id) {
+      await q("UPDATE orders SET pay_status = 'paid', utr = $2, pay_note = 'Razorpay', updated_at = now() WHERE id = $1 AND pay_status <> 'paid'", [String(oid), String(pay.id)]);
+    }
+    return json({ ok: true });
   }
 
   // ---- shopkeeper accounts
@@ -337,6 +413,8 @@ async function route(req: Request): Promise<Response> {
   if (m === 'POST' && a === 'admin' && b === 'login') {
     const x = await body(req);
     if (!safeEqual(str(x.password, 200), env('ADMIN_PASSWORD'))) throw new HttpError(401, 'Wrong admin password.');
+    const totp = process.env.ADMIN_TOTP_SECRET?.trim();
+    if (totp && !totpOk(totp, str(x.code, 12))) throw new HttpError(401, 'Enter the 6-digit code from your authenticator app.');
     return json({ token: signToken({ sub: 'admin', role: 'admin' }, 14) });
   }
 
@@ -493,6 +571,24 @@ async function route(req: Request): Promise<Response> {
   // ---- admin
   if (a === 'admin') {
     requireAdmin(req);
+    if (m === 'GET' && b === 'setup') {
+      return json({ items: setupStatus() });
+    }
+    if (m === 'GET' && b === 'funnel') {
+      const ev = await q("SELECT name, count(*)::int AS n, count(DISTINCT device)::int AS people FROM events WHERE at > now() - interval '30 days' GROUP BY name");
+      const o = await one("SELECT count(*)::int AS orders, count(*) FILTER (WHERE pay_status = 'paid')::int AS paid, count(*) FILTER (WHERE status = 'ready')::int AS ready FROM orders WHERE created_at > now() - interval '30 days'");
+      const by = (n: string) => ev.find((r: any) => r.name === n) ?? { n: 0, people: 0 };
+      return json({
+        days: 30,
+        visits: by('visit').people,
+        designs_opened: by('design_open').people,
+        previews_played: by('preview_play').people,
+        shared: by('share').people,
+        orders: o?.orders ?? 0,
+        paid_or_free: o?.paid ?? 0,
+        videos_ready: o?.ready ?? 0,
+      });
+    }
     if (m === 'POST' && b === 'test-alert') {
       const mail = await alertEmail('Test from Quick Invitations\nIf you read this, alerts for held videos reach this inbox.');
       await alertTelegram('Test from Quick Invitations: alerts for held videos reach this chat.');

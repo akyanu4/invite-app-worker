@@ -37,6 +37,9 @@ App / website ──▶ Vercel server (api/) ──▶ Postgres (orders, shops, 
 | `ADMIN_PASSWORD` | the password you will use for Admin |
 | `WORKER_SECRET` | another long random text; the same value goes in the worker's `.env` |
 | `UPI_VPA` | your UPI ID, e.g. `yourname@okhdfcbank` |
+| `ADMIN_TOTP_SECRET` | optional: a base32 secret from an authenticator app; when set the admin sign-in also asks for the 6-digit code |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | optional: online payment on the website; set the webhook in Razorpay to `https://<site>/api/pay/razorpay` for the `payment.captured` event |
+| `SENTRY_DSN` | optional: server errors are sent to Sentry |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | optional: a Telegram alert to you when a video is held for a look or fails |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_EMAIL` | optional: the same alert by email to you through Gmail (as in the Noor-ul-Hasrat app); ADMIN_EMAIL defaults to GMAIL_USER |
 | `FIREBASE_API_KEY` | optional: the public web key of the Firebase project that holds Google sign-in (default is the Noor / Dargah Hub project; add `quickinvitations.vercel.app` under Firebase > Authentication > Settings > Authorized domains) |

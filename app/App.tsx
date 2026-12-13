@@ -9,7 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BUNDLED_CATEGORIES, getCatalog, getConfig, getMe } from './src/api';
+import { BUNDLED_CATEGORIES, getCatalog, getConfig, getMe, track } from './src/api';
 import { inviteTitle, startFields } from './src/fields';
 import { AccountScreen } from './src/screens/AccountScreen';
 import { AdminScreen } from './src/screens/AdminScreen';
@@ -75,6 +75,7 @@ export default function App() {
       setTracks(c.music);
     });
     getConfig().then(setConfig).catch(() => {});
+    track('visit');
     loadHistory().then(setHistory);
     refreshShop();
     getAdminToken().then((t) => setHasAdmin(!!t));

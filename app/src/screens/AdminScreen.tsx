@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminPromoActive, adminSavePromo, adminShop, adminSummary, adminTestAlert, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminPromoActive, adminSavePromo, adminShop, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
 import { C, F, s } from '../theme';
 import type { Order } from '../types';
 
-type Tab = 'held' | 'payments' | 'shops' | 'promos' | 'orders';
+type Tab = 'held' | 'payments' | 'shops' | 'promos' | 'orders' | 'setup' | 'numbers';
 
 const when = (d?: string | null) =>
   d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
@@ -24,6 +24,12 @@ function payTone(o: Order) {
 export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void }) {
   const [data, setData] = useState<AdminSummary | null>(null);
   const [tab, setTab] = useState<Tab>('held');
+  const [setup, setSetup] = useState<SetupItem[] | null>(null);
+  const [funnel, setFunnel] = useState<Funnel | null>(null);
+  useEffect(() => {
+    if (tab === 'setup') adminSetup().then((r) => setSetup(r.items)).catch(() => {});
+    if (tab === 'numbers') adminFunnel().then(setFunnel).catch(() => {});
+  }, [tab]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState('');
   const [code, setCode] = useState('');
@@ -94,6 +100,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
           <Chip label={`Shops${pendingShops ? ` (${pendingShops})` : ''}`} on={tab === 'shops'} onPress={() => setTab('shops')} />
           <Chip label="Promo codes" on={tab === 'promos'} onPress={() => setTab('promos')} />
           <Chip label="Recent videos" on={tab === 'orders'} onPress={() => setTab('orders')} />
+          <Chip label="Numbers" on={tab === 'numbers'} onPress={() => setTab('numbers')} />
+          <Chip label="Setup" on={tab === 'setup'} onPress={() => setTab('setup')} />
         </ScrollView>
       </View>
       <ScrollView
@@ -317,6 +325,48 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                   </Pressable>
                 </Row>
               ))}
+            </View>
+          </>
+        ) : tab === 'setup' ? (
+          <>
+            <Text style={[s.small, { marginBottom: 10 }]}>
+              Each feature switches on by itself once its settings are added in Vercel (Settings, Environment Variables) and the site is redeployed.
+            </Text>
+            <View style={[s.panel, { paddingVertical: 0 }]}>
+              {(setup ?? []).map((it, i) => (
+                <Row key={it.key} first={i === 0}>
+                  <View style={[s.row, { justifyContent: 'space-between' }]}>
+                    <Text style={[s.body, { fontFamily: F.semi, flex: 1, paddingRight: 8 }]}>{it.label}</Text>
+                    <Badge label={it.on ? 'On' : 'Off'} tone={it.on ? 'green' : 'gold'} />
+                  </View>
+                  {!it.on && <Text style={s.small}>Needs: {it.needs}</Text>}
+                </Row>
+              ))}
+              {!setup && <Text style={[s.muted, { paddingVertical: 16 }]}>Loading…</Text>}
+            </View>
+          </>
+        ) : tab === 'numbers' ? (
+          <>
+            <Text style={[s.small, { marginBottom: 10 }]}>Last 30 days. People are counted once per device.</Text>
+            <View style={[s.panel, { paddingVertical: 0 }]}>
+              {funnel
+                ? ([
+                    ['Visited the app', funnel.visits],
+                    ['Opened a design', funnel.designs_opened],
+                    ['Watched a preview', funnel.previews_played],
+                    ['Videos ordered', funnel.orders],
+                    ['Paid or free', funnel.paid_or_free],
+                    ['Videos ready', funnel.videos_ready],
+                    ['People who shared', funnel.shared],
+                  ] as [string, number][]).map(([label, n], i) => (
+                    <Row key={label} first={i === 0}>
+                      <View style={[s.row, { justifyContent: 'space-between' }]}>
+                        <Text style={s.body}>{label}</Text>
+                        <Text style={[s.body, { fontFamily: F.semi }]}>{n}</Text>
+                      </View>
+                    </Row>
+                  ))
+                : <Text style={[s.muted, { paddingVertical: 16 }]}>Loading…</Text>}
             </View>
           </>
         ) : (

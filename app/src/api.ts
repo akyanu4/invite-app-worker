@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import bundled from './categories.json';
 import { photoPart } from './platform/files';
-import { getAdminToken, getShopToken } from './storage';
+import { deviceId, getAdminToken, getShopToken } from './storage';
 import type { AiQuality, AppConfig, Catalog, Category, Fields, InviteEvent, Order, Promo, ShopAd, ShopUser, TextStyle } from './types';
 
 /**
@@ -151,7 +151,24 @@ export function upiLink(cfg: AppConfig, order: Order) {
 }
 
 // ---------------------------------------------------------------- admin
-export const adminSignIn = (password: string) => call<{ token: string }>('/api/admin/login', { body: { password } });
+export const adminSignIn = (password: string, code?: string) =>
+  call<{ token: string }>('/api/admin/login', { body: { password, code } });
+export type SetupItem = { key: string; label: string; on: boolean; needs: string };
+export const adminSetup = async () => call<{ items: SetupItem[] }>('/api/admin/setup', { token: await getAdminToken() });
+export type Funnel = { days: number; visits: number; designs_opened: number; previews_played: number; shared: number; orders: number; paid_or_free: number; videos_ready: number };
+export const adminFunnel = async () => call<Funnel>('/api/admin/funnel', { token: await getAdminToken() });
+/** Counts a step for the funnel (a visit, a design opened ...). Never blocks or fails the app. */
+export async function track(name: 'visit' | 'design_open' | 'preview_play' | 'share') {
+  try {
+    await call('/api/event', { body: { name, device_id: await deviceId() } });
+  } catch {
+    /* ignore */
+  }
+}
+export const razorpayStart = (orderId: string) =>
+  call<{ key_id: string; razorpay_order_id: string; amount: number; name: string }>(`/api/orders/${orderId}/razorpay`, { body: {} });
+export const razorpayVerify = async (orderId: string, x: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
+  (await call<{ order: Order }>(`/api/orders/${orderId}/razorpay/verify`, { body: x })).order;
 
 export type AdminSummary = { worker_silent_minutes?: number | null; held?: Order[]; payments: Order[]; shops: ShopUser[]; promos: Promo[]; orders: Order[] };
 export const adminSummary = async () => call<AdminSummary>('/api/admin/summary', { token: await getAdminToken() });

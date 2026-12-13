@@ -72,3 +72,33 @@ export function cloudinaryUploadSignature(publicId: string) {
   const signature = createHash('sha1').update(toSign + apiSecret).digest('hex');
   return { cloud_name: cloud, api_key: apiKey, timestamp, public_id: publicId, signature };
 }
+
+/** Time-based one-time codes (the 6-digit codes of Google Authenticator and similar apps). */
+function base32Decode(secret: string): Buffer {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const ch of secret.toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += abc.indexOf(ch).toString(2).padStart(5, '0');
+  const bytes: number[] = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(bytes);
+}
+
+export function totpCode(secret: string, at = Date.now()): string {
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 30000)));
+  const h = createHmac('sha1', base32Decode(secret)).update(counter).digest();
+  const o = h[h.length - 1] & 0xf;
+  const n = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1_000_000).padStart(6, '0');
+}
+
+/** True when `code` is the current code, or the one just before or after (clock drift). */
+export function totpOk(secret: string, code: string): boolean {
+  const c = code.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(c)) return false;
+  return [-1, 0, 1].some((d) => safeEqual(totpCode(secret, Date.now() + d * 30000), c));
+}
+
+export function hmacHex(key: string, data: string): string {
+  return createHmac('sha256', key).update(data).digest('hex');
+}

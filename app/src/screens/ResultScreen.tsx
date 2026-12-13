@@ -3,7 +3,8 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { applyPromo, getOrder, qrImageUrl, submitUtr, upiLink } from '../api';
+import { applyPromo, getOrder, qrImageUrl, razorpayStart, razorpayVerify, submitUtr, track, upiLink } from '../api';
+import { openRazorpay, razorpayAvailable } from '../razorpay';
 import { Badge, Button, Header, StepBar } from '../components';
 import { notify } from '../platform/notify';
 import { queueText } from './ProgressScreen';
@@ -121,6 +122,7 @@ export function ResultScreen(props: {
     if (!file) return;
     try {
       setBusy('share');
+      track('share');
       const msg = await shareVideo(file);
       if (msg) notify('Video downloaded', msg);
     } catch (e) {
@@ -137,6 +139,19 @@ export function ResultScreen(props: {
       notify('Saved', await saveVideo(file));
     } catch (e) {
       notify('Couldn’t save the video', e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function payOnline() {
+    try {
+      setBusy('utr');
+      const start = await razorpayStart(item.id);
+      const r = await openRazorpay(start);
+      if (r) setOrder(await razorpayVerify(item.id, r));
+    } catch (e) {
+      notify('Couldn’t take the payment', e instanceof Error ? e.message : String(e));
     } finally {
       setBusy('');
     }
@@ -301,7 +316,13 @@ export function ResultScreen(props: {
                       <Text style={[s.small, { color: C.danger }]}>{order.pay_note || 'The payment could not be confirmed.'}</Text>
                     </View>
                   )}
-                  <Text style={[s.label, { marginTop: 16 }]}>1. Pay {priceText} by UPI</Text>
+                  {config?.razorpay_key && razorpayAvailable ? (
+                    <>
+                      <Button title={`Pay ${priceText} online`} icon="card-outline" busy={busy === 'utr'} onPress={payOnline} style={{ marginTop: 16 }} />
+                      <Text style={[s.small, { marginTop: 8, textAlign: 'center' }]}>Card, UPI or net banking. The video unlocks right after the payment.</Text>
+                    </>
+                  ) : null}
+                  <Text style={[s.label, { marginTop: 16 }]}>{config?.razorpay_key && razorpayAvailable ? 'Or pay' : '1. Pay'} {priceText} by UPI</Text>
                   {config?.upi.vpa ? (
                     <>
                       {Platform.OS !== 'web' || !/Android|iPhone|iPad/i.test(globalThis.navigator?.userAgent ?? '') ? (

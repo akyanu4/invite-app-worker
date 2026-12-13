@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { track } from '../api';
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,6 +36,9 @@ export function TemplateScreen(props: {
   onSwitch?: (t: TemplateInfo) => void;
 }) {
   const t = props.design;
+  useEffect(() => {
+    track('design_open');
+  }, [t.id]);
   const vs = props.variants ?? [];
   const cat = props.category;
   const [watching, setWatching] = useState(false);
