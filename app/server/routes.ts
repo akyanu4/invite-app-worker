@@ -67,6 +67,33 @@ function cleanAd(x: any) {
   };
 }
 
+/** Tells the owner on Telegram when a video needs a look (held or failed). Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in
+ *  Vercel; without them nothing is sent. A Telegram problem never stops the order from being saved. */
+async function alertOwner(text: string) {
+  const token = env('TELEGRAM_BOT_TOKEN', '');
+  const chat = env('TELEGRAM_CHAT_ID', '');
+  if (!token || !chat) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: text.slice(0, 900), disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(6000),
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+async function alertOrder(kind: 'held' | 'failed', id: string, note: string) {
+  const o = await one('SELECT template, category FROM orders WHERE id = $1', [id]).catch(() => null);
+  const site = env('PUBLIC_URL', 'https://quickinvitations.vercel.app');
+  const head = kind === 'held' ? 'Video held for a look' : 'Video failed';
+  await alertOwner(
+    `${head}\nOrder ${id.slice(-8)}${o ? ` · ${o.template} (${o.category})` : ''}\n${note || '-'}\n\nOpen ${site} > Account > Admin > ${kind === 'held' ? 'Held videos' : 'Orders'}`
+  );
+}
+
 /** What the app may see about an order. The clean video link appears only after payment. */
 function publicOrder(o: any, admin = false) {
   const paid = o.pay_status === 'paid';
@@ -421,11 +448,13 @@ async function route(req: Request): Promise<Response> {
           x.hold ? str(x.review_note, 500) || 'Held for a quality look' : null,
         ]
       );
+      if (x.hold) await alertOrder('held', str(x.id, 64), str(x.review_note, 500) || 'Held for a quality look');
       return json({ ok: true });
     }
     if (m === 'POST' && b === 'fail') {
       const x = await body(req);
       await q("UPDATE orders SET status = 'failed', error = $2, updated_at = now() WHERE id = $1", [str(x.id, 64), str(x.error, 500)]);
+      await alertOrder('failed', str(x.id, 64), str(x.error, 500));
       return json({ ok: true });
     }
     if (m === 'POST' && b === 'catalog') {

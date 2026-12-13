@@ -37,6 +37,9 @@ App / website ──▶ Vercel server (api/) ──▶ Postgres (orders, shops, 
 | `ADMIN_PASSWORD` | the password you will use for Admin |
 | `WORKER_SECRET` | another long random text; the same value goes in the worker's `.env` |
 | `UPI_VPA` | your UPI ID, e.g. `yourname@okhdfcbank` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | optional: a Telegram alert to you when a video is held for a look or fails |
+| `CONTACT_WHATSAPP` | optional: your WhatsApp number (digits with country code) for the "Message us" button |
+| `PAYMENTS_OPEN` | `1` turns the UPI payment screen back on (off by default) |
 | `UPI_NAME` | the name shown in UPI apps, e.g. `Quick Invitations` |
 | `CLOUDINARY_URL` | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` (Cloudinary → API Keys) |
 | `PRICE_CUSTOMER` | `200` |
