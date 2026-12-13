@@ -1,57 +1,58 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+import { notify } from './platform/notify';
+import { C, F } from './theme';
 
-declare global {
-  interface Window {
-    google?: any;
+// Firebase project that holds Google sign-in (the same one Noor-ul-Hasrat and Dargah Hub use); the web key is public by design.
+const FIREBASE = {
+  apiKey: 'AIzaSyC2DoJUQfk2NAOvBuD8ION65l7JyHfMU1g',
+  authDomain: 'siddiqgulshan-25903.firebaseapp.com',
+  projectId: 'siddiqgulshan-25903',
+};
+const V = '10.12.2';
+// a real runtime import from Google's CDN: the app's bundler must not try to include it
+const load = new Function('u', 'return import(u)') as (u: string) => Promise<any>;
+
+/** "Continue with Google": opens Google's sign-in window and hands back the Firebase ID token. */
+export function GoogleButton(props: { onCredential: (idToken: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  async function go() {
+    try {
+      setBusy(true);
+      const base = `https://www.gstatic.com/firebasejs/${V}/`;
+      const [app, auth] = await Promise.all([load(base + 'firebase-app.js'), load(base + 'firebase-auth.js')]);
+      const a = app.getApps().length ? app.getApp('qi') ?? app.getApp() : app.initializeApp(FIREBASE, 'qi');
+      const r = await auth.signInWithPopup(auth.getAuth(a), new auth.GoogleAuthProvider());
+      props.onCredential(await r.user.getIdToken());
+    } catch (e: any) {
+      if (e?.code !== 'auth/popup-closed-by-user' && e?.code !== 'auth/cancelled-popup-request')
+        notify('Couldn’t sign in with Google', e?.code === 'auth/unauthorized-domain' ? 'This website is not allowed for Google sign-in yet.' : 'Try again.');
+    } finally {
+      setBusy(false);
+    }
   }
-}
-
-let loading: Promise<void> | null = null;
-function loadGoogle(): Promise<void> {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  if (!loading) {
-    loading = new Promise((ok, no) => {
-      const el = document.createElement('script');
-      el.src = 'https://accounts.google.com/gsi/client';
-      el.async = true;
-      el.onload = () => ok();
-      el.onerror = () => {
-        loading = null;
-        no(new Error('Could not load Google sign-in'));
-      };
-      document.head.appendChild(el);
-    });
-  }
-  return loading;
-}
-
-/** Google's own "Continue with Google" button; hands back the ID token it signs. */
-export function GoogleButton(props: { clientId: string; onCredential: (idToken: string) => void }) {
-  const box = useRef<HTMLDivElement | null>(null);
-  const cb = useRef(props.onCredential);
-  cb.current = props.onCredential;
-  useEffect(() => {
-    let gone = false;
-    loadGoogle()
-      .then(() => {
-        if (gone || !box.current) return;
-        window.google.accounts.id.initialize({
-          client_id: props.clientId,
-          callback: (r: { credential?: string }) => r.credential && cb.current(r.credential),
-        });
-        window.google.accounts.id.renderButton(box.current, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          width: 300,
-        });
-      })
-      .catch(() => {});
-    return () => {
-      gone = true;
-    };
-  }, [props.clientId]);
-  return <div ref={box} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={go}
+      disabled={busy}
+      style={{
+        alignSelf: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minWidth: 280,
+        height: 48,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: '#DADCE0',
+        backgroundColor: '#FFFFFF',
+        paddingHorizontal: 20,
+        opacity: busy ? 0.6 : 1,
+      }}
+    >
+      <Text style={{ fontSize: 20, fontWeight: '700', color: '#4285F4', marginRight: 10 }}>G</Text>
+      <Text style={{ fontFamily: F.semi, fontSize: 15, color: C.ink }}>{busy ? 'Opening Google...' : 'Continue with Google'}</Text>
+    </Pressable>
+  );
 }

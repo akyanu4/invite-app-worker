@@ -168,13 +168,13 @@ export function AccountScreen(props: {
                 <Chip label={who === 'customer' ? 'Sign up' : 'Register a shop'} on={mode === 'up'} onPress={() => setMode('up')} />
                 <Chip label="Sign in" on={mode === 'in'} onPress={() => setMode('in')} />
               </View>
-              {who === 'customer' && config?.google_client_id ? (
+              {who === 'customer' && config?.google_signin ? (
                 <View style={{ marginBottom: 6 }}>
-                  <GoogleButton clientId={config.google_client_id} onCredential={google} />
+                  <GoogleButton onCredential={google} />
                 </View>
               ) : null}
               {who === 'customer' && mode === 'up' ? (
-                config?.google_client_id ? null : (
+                config?.google_signin ? null : (
                   <Text style={[s.small, { color: C.ink }]}>Sign-up is being set up. Please check again soon.</Text>
                 )
               ) : (

@@ -129,8 +129,8 @@ export type AppConfig = {
   prices: { customer: number; shop: number };
   upi: { vpa: string; name: string };
   /** false while UPI is switched off: the app offers the free first video and a message instead of paying. */
-  /** Google sign-in for customers; empty hides the button. */
-  google_client_id?: string;
+  /** Google sign-in for customers (through Firebase). */
+  google_signin?: boolean;
   payments_open?: boolean;
   /** WhatsApp number (digits only) for "Message us"; empty hides the button. */
   contact_whatsapp?: string;

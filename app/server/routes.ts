@@ -18,6 +18,8 @@ const MAX_OPEN_PER_DEVICE = 5;
 /** Launch offer: a customer's first video is free until this day (inclusive, India time). */
 const FREE_FIRST_UNTIL = () => env('FREE_FIRST_UNTIL', '2027-02-28');
 const freeOfferOpen = () => Date.now() <= new Date(`${FREE_FIRST_UNTIL()}T23:59:59+05:30`).getTime();
+/** The public web key of the Firebase project that holds Google sign-in (same one Dargah Hub's page uses). */
+const FIREBASE_API_KEY = () => env('FIREBASE_API_KEY', 'AIzaSyC2DoJUQfk2NAOvBuD8ION65l7JyHfMU1g');
 const STUCK_MINUTES = 20;
 
 const json = (data: unknown, status = 200) =>
@@ -197,7 +199,7 @@ async function route(req: Request): Promise<Response> {
       free_first: { until: FREE_FIRST_UNTIL(), open: freeOfferOpen() },
       upi: { vpa: env('UPI_VPA', ''), name: env('UPI_NAME', 'Quick Invitations') },
       // UPI is off until PAYMENTS_OPEN=1: people sign up for the free first video or send us a message instead
-      google_client_id: env('GOOGLE_CLIENT_ID', ''),
+      google_signin: true,
       payments_open: env('PAYMENTS_OPEN', '0') === '1',
       contact_whatsapp: env('CONTACT_WHATSAPP', '').replace(/\D/g, ''),
     });
@@ -231,16 +233,19 @@ async function route(req: Request): Promise<Response> {
     const u = await one('SELECT * FROM users WHERE id = $1', [id]);
     return json({ token: signToken({ sub: id, role: 'shop' }), user: publicUser(u) });
   }
-  // a customer signs up or signs in with Google (an ID token from Google's sign-in button, checked with Google here)
+  // a customer signs up or signs in with Google through Firebase (the same Firebase project as Noor-ul-Hasrat and Dargah Hub).
+  // The browser sends the Firebase ID token; Google's own lookup confirms it and gives the verified Gmail address.
   if (m === 'POST' && a === 'auth' && b === 'google') {
     const x = await body(req);
-    const clientId = env('GOOGLE_CLIENT_ID', '');
-    if (!clientId) throw new HttpError(503, 'Google sign-in is not switched on yet.');
-    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(str(x.credential, 4000))}`, {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_API_KEY())}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idToken: str(x.credential, 4000) }),
       signal: AbortSignal.timeout(8000),
     }).catch(() => null);
-    const t: any = r && r.ok ? await r.json().catch(() => null) : null;
-    if (!t || t.aud !== clientId || String(t.email_verified) !== 'true' || !/^[^@\s]+@[^@\s]+$/.test(String(t.email ?? ''))) {
+    const t: any = r && r.ok ? (await r.json().catch(() => null))?.users?.[0] : null;
+    const viaGoogle = !!t?.providerUserInfo?.some((p: any) => p.providerId === 'google.com');
+    if (!t || !viaGoogle || t.emailVerified !== true || !/^[^@\s]+@[^@\s]+$/.test(String(t.email ?? ''))) {
       throw new HttpError(401, 'Google could not confirm this sign-in. Try again.');
     }
     const key = canonEmail(String(t.email));
@@ -249,7 +254,7 @@ async function route(req: Request): Promise<Response> {
       const id = randomId('u');
       await q(
         "INSERT INTO users (id, phone, name, shop_name, city, pass_hash, kind, status, email) VALUES ($1,$2,$3,'','',$4,'customer','approved',$5)",
-        [id, `g:${key}`, str(t.name, 80) || key.split('@')[0], hashPassword(randomId('x')), key]
+        [id, `g:${key}`, str(t.displayName, 80) || key.split('@')[0], hashPassword(randomId('x')), key]
       );
       u = await one('SELECT * FROM users WHERE id = $1', [id]);
     }
