@@ -9,7 +9,9 @@ import shutil, sys
 from pathlib import Path
 from PIL import Image, ImageChops
 
-ROOT = Path(__file__).resolve().parent.parent / 'worker'
+HERE = Path(__file__).resolve().parent
+# on the worker PC this file sits next to worker.py; in the repo it is in tools/
+ROOT = HERE if (HERE / 'worker.py').exists() else HERE.parent / 'worker'
 GOLD = ROOT / 'golden'
 LIMIT = 12.0  # mean difference (0-255) above which a design counts as changed
 
