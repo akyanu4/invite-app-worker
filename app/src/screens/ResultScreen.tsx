@@ -9,7 +9,7 @@ import { notify } from '../platform/notify';
 import { queueText } from './ProgressScreen';
 import { SAVE_LABEL, saveVideo, shareVideo } from '../platform/video';
 import { C, F, s } from '../theme';
-import type { AppConfig, HistoryItem, Order } from '../types';
+import type { AppConfig, HistoryItem, Order, ShopUser } from '../types';
 
 /**
  * Plays the video. An unpaid preview gets our own play and sound buttons instead of the browser's
@@ -80,6 +80,8 @@ const busyStates = new Set(['queued', 'rendering']);
 export function ResultScreen(props: {
   item: HistoryItem;
   config: AppConfig | null;
+  shop?: ShopUser | null;
+  onAccount?: () => void;
   onHome: () => void;
   onEdit: () => void;
 }) {
@@ -213,6 +215,7 @@ export function ResultScreen(props: {
 
   // ---------------------------------------------------------------- ready
   const priceText = `₹${order.price}`;
+  const offerOpen = !!config?.free_first?.open;
   const submitted = order.pay_status === 'submitted';
   const rejected = order.pay_status === 'rejected';
 
@@ -246,14 +249,41 @@ export function ResultScreen(props: {
             <View style={[s.panel, { marginTop: 18 }]}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
                 <Text style={s.section}>Unlock the full video</Text>
-                <Text style={{ fontFamily: F.display, fontSize: 24, color: C.maroon }}>{priceText}</Text>
+                {config && !config.payments_open ? null : <Text style={{ fontFamily: F.display, fontSize: 24, color: C.maroon }}>{priceText}</Text>}
               </View>
               <Text style={[s.small, { marginTop: 4 }]}>
                 No watermark, full quality, ready to share on WhatsApp and download.
                 {order.promo_code ? ` Promo ${order.promo_code} applied.` : ''}
               </Text>
 
-              {submitted ? (
+              {config && !config.payments_open && !submitted ? (
+                <>
+                  <Text style={[s.label, { marginTop: 16 }]}>Online payment is being set up</Text>
+                  <Text style={[s.small, { marginTop: 4 }]}>
+                    {offerOpen
+                      ? 'Sign up and your first video is free. Or send us a message and we will unlock this one for you.'
+                      : 'Send us a message and we will unlock this video for you.'}
+                  </Text>
+                  {offerOpen && !props.shop && props.onAccount ? (
+                    <Button title="Sign up: first video free" icon="gift-outline" onPress={props.onAccount} style={{ marginTop: 12 }} />
+                  ) : null}
+                  {config.contact_whatsapp ? (
+                    <Button
+                      title="Message us on WhatsApp"
+                      icon="logo-whatsapp"
+                      variant="whatsapp"
+                      onPress={() =>
+                        Linking.openURL(
+                          `https://wa.me/${config.contact_whatsapp}?text=${encodeURIComponent(
+                            `Hello, I made a video invitation (order ${order.id.slice(-8)}, ${item.title}). Please unlock it for me.`
+                          )}`
+                        ).catch(() => notify('Could not open WhatsApp', 'Please try again from your phone.'))
+                      }
+                      style={{ marginTop: 10 }}
+                    />
+                  ) : null}
+                </>
+              ) : (submitted ? (
                 <View style={[s.row, { marginTop: 16, alignItems: 'flex-start' }]}>
                   <ActivityIndicator color={C.gold} style={{ marginRight: 10, marginTop: 2 }} />
                   <View style={{ flex: 1 }}>
@@ -320,7 +350,7 @@ export function ResultScreen(props: {
                     style={{ marginTop: 12 }}
                   />
                 </>
-              )}
+              ))}
 
               <View style={{ height: 1, backgroundColor: C.line, marginVertical: 16 }} />
               {showPromo ? (

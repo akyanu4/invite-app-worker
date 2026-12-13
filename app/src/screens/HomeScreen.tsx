@@ -182,7 +182,7 @@ export function HomeScreen(props: {
         <Text style={s.display}>Video invitations for every celebration</Text>
         <Text style={[s.muted, { marginTop: 8, marginBottom: 20 }]}>
           Pick the occasion and a design, type the details or let our AI read your printed card, and share the video on WhatsApp.
-          {price != null ? ` Preview free, ₹${price} to download${shopPrice ? ' (shop price)' : ''}.` : ''}
+          {price != null && config?.payments_open ? ` Preview free, ₹${price} to download${shopPrice ? ' (shop price)' : ''}.` : ' Preview free.'}
         </Text>
         {offerOpen && !shop ? (
           <Pressable accessibilityRole="button" onPress={props.onAccount} style={[s.panel, { marginTop: -6, marginBottom: 18, borderColor: C.gold }]}>

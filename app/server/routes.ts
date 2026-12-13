@@ -135,6 +135,9 @@ async function route(req: Request): Promise<Response> {
       prices: { customer: PRICE_CUSTOMER(), shop: PRICE_SHOP() },
       free_first: { until: FREE_FIRST_UNTIL(), open: freeOfferOpen() },
       upi: { vpa: env('UPI_VPA', ''), name: env('UPI_NAME', 'Quick Invitations') },
+      // UPI is off until PAYMENTS_OPEN=1: people sign up for the free first video or send us a message instead
+      payments_open: env('PAYMENTS_OPEN', '0') === '1',
+      contact_whatsapp: env('CONTACT_WHATSAPP', '').replace(/\D/g, ''),
     });
   }
   if (m === 'GET' && a === 'catalog') {

@@ -269,6 +269,11 @@ export default function App() {
           key={item.id}
           item={item}
           config={config}
+          shop={shop}
+          onAccount={() => {
+            refreshShop();
+            setRoute({ name: 'account' });
+          }}
           onHome={home}
           onEdit={() => setRoute({ name: 'details', design: { category: item.category, ...designById(item.template) }, fields: item.fields, events: item.events, music: item.music })}
         />

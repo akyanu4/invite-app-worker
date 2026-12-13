@@ -126,6 +126,10 @@ export type Promo = {
 export type AppConfig = {
   prices: { customer: number; shop: number };
   upi: { vpa: string; name: string };
+  /** false while UPI is switched off: the app offers the free first video and a message instead of paying. */
+  payments_open?: boolean;
+  /** WhatsApp number (digits only) for "Message us"; empty hides the button. */
+  contact_whatsapp?: string;
   /** Launch offer: the first video is free for customers who sign up, until `until` (YYYY-MM-DD). */
   free_first?: { until: string; open: boolean };
 };
