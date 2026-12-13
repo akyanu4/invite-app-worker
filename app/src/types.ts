@@ -101,6 +101,8 @@ export type ShopAd = {
 export type ShopUser = {
   id: string;
   phone: string;
+  /** Set for customers who signed up with Google. */
+  email?: string;
   name: string;
   shop_name: string;
   city?: string;
@@ -127,6 +129,8 @@ export type AppConfig = {
   prices: { customer: number; shop: number };
   upi: { vpa: string; name: string };
   /** false while UPI is switched off: the app offers the free first video and a message instead of paying. */
+  /** Google sign-in for customers; empty hides the button. */
+  google_client_id?: string;
   payments_open?: boolean;
   /** WhatsApp number (digits only) for "Message us"; empty hides the button. */
   contact_whatsapp?: string;

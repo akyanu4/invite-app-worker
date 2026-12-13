@@ -35,6 +35,13 @@ async function body<T = any>(req: Request): Promise<T> {
 }
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+/** One Gmail is one person: a.b+x@gmail.com, ab@gmail.com and AB@googlemail.com are the same address. */
+function canonEmail(v: string) {
+  const [l0, d0] = v.trim().toLowerCase().split('@');
+  const d = d0 === 'googlemail.com' ? 'gmail.com' : d0;
+  const l = d === 'gmail.com' ? l0.split('+')[0].replace(/\./g, '') : l0;
+  return `${l}@${d}`;
+}
 const normPhone = (v: unknown) => str(v, 20).replace(/[^\d+]/g, '');
 /** The same Indian mobile written 98765 43210, 09876543210 or +91 98765 43210 is one number. */
 const canonPhone = (v: unknown) => {
@@ -45,7 +52,7 @@ const canonPhone = (v: unknown) => {
 function publicUser(u: any) {
   const customer = u.kind === 'customer';
   return {
-    id: u.id, phone: u.phone, name: u.name, shop_name: u.shop_name, city: u.city, status: u.status, ad: u.ad ?? null,
+    id: u.id, phone: u.email ? '' : u.phone, email: u.email ?? '', name: u.name, shop_name: u.shop_name, city: u.city, status: u.status, ad: u.ad ?? null,
     kind: customer ? 'customer' : 'shop',
     free_available: customer && !u.free_used && freeOfferOpen(),
   };
@@ -190,6 +197,7 @@ async function route(req: Request): Promise<Response> {
       free_first: { until: FREE_FIRST_UNTIL(), open: freeOfferOpen() },
       upi: { vpa: env('UPI_VPA', ''), name: env('UPI_NAME', 'Quick Invitations') },
       // UPI is off until PAYMENTS_OPEN=1: people sign up for the free first video or send us a message instead
+      google_client_id: env('GOOGLE_CLIENT_ID', ''),
       payments_open: env('PAYMENTS_OPEN', '0') === '1',
       contact_whatsapp: env('CONTACT_WHATSAPP', '').replace(/\D/g, ''),
     });
@@ -206,6 +214,7 @@ async function route(req: Request): Promise<Response> {
     const password = str(x.password, 100);
     const name = str(x.name, 80);
     const customer = x.kind === 'customer';
+    if (customer) throw new HttpError(400, 'Customers sign up with their Google account. Tap "Continue with Google".');
     const shop = customer ? '' : str(x.shop_name, 120);
     if (phone.replace(/\D/g, '').length < 10) throw new HttpError(400, 'Enter a valid mobile number.');
     if (password.length < 6) throw new HttpError(400, 'Use a password of at least 6 characters.');
@@ -221,6 +230,31 @@ async function route(req: Request): Promise<Response> {
     ]);
     const u = await one('SELECT * FROM users WHERE id = $1', [id]);
     return json({ token: signToken({ sub: id, role: 'shop' }), user: publicUser(u) });
+  }
+  // a customer signs up or signs in with Google (an ID token from Google's sign-in button, checked with Google here)
+  if (m === 'POST' && a === 'auth' && b === 'google') {
+    const x = await body(req);
+    const clientId = env('GOOGLE_CLIENT_ID', '');
+    if (!clientId) throw new HttpError(503, 'Google sign-in is not switched on yet.');
+    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(str(x.credential, 4000))}`, {
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    const t: any = r && r.ok ? await r.json().catch(() => null) : null;
+    if (!t || t.aud !== clientId || String(t.email_verified) !== 'true' || !/^[^@\s]+@[^@\s]+$/.test(String(t.email ?? ''))) {
+      throw new HttpError(401, 'Google could not confirm this sign-in. Try again.');
+    }
+    const key = canonEmail(String(t.email));
+    let u = await one('SELECT * FROM users WHERE email = $1', [key]);
+    if (!u) {
+      const id = randomId('u');
+      await q(
+        "INSERT INTO users (id, phone, name, shop_name, city, pass_hash, kind, status, email) VALUES ($1,$2,$3,'','',$4,'customer','approved',$5)",
+        [id, `g:${key}`, str(t.name, 80) || key.split('@')[0], hashPassword(randomId('x')), key]
+      );
+      u = await one('SELECT * FROM users WHERE id = $1', [id]);
+    }
+    if (!u) throw new HttpError(500, 'Could not create the account.');
+    return json({ token: signToken({ sub: u.id, role: 'shop' }), user: publicUser(u) });
   }
   if (m === 'POST' && a === 'auth' && b === 'login') {
     const x = await body(req);

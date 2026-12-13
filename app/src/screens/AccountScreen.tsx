@@ -3,7 +3,8 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
+import { adminSignIn, googleSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
+import { GoogleButton } from '../GoogleButton';
 import { Badge, Button, Chip, Field, Header } from '../components';
 import { notify } from '../platform/notify';
 import { setAdminToken, setShopToken } from '../storage';
@@ -53,6 +54,19 @@ export function AccountScreen(props: {
     }
   }
 
+  async function google(credential: string) {
+    try {
+      setBusy('shop');
+      const r = await googleSignIn(credential);
+      await setShopToken(r.token);
+      props.onShop(r.user);
+    } catch (e) {
+      notify('Couldn’t sign in with Google', e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy('');
+    }
+  }
+
   async function admin() {
     try {
       setBusy('admin');
@@ -75,7 +89,7 @@ export function AccountScreen(props: {
           {shop && isCustomer ? (
             <View style={s.panel}>
               <Text style={s.section}>{shop.name}</Text>
-              <Text style={s.small}>{shop.phone}</Text>
+              <Text style={s.small}>{shop.email || shop.phone}</Text>
               <Text style={[s.small, { marginTop: 12, color: C.ink }]}>
                 {shop.free_available
                   ? `Your first video is free${freeUntil ? ` (offer till ${freeUntil})` : ''}. Pick a design while you are signed in and there is nothing to pay.`
@@ -137,7 +151,7 @@ export function AccountScreen(props: {
                   <Text style={s.display}>{offerOpen ? 'Sign up, first video free' : 'Sign up'}</Text>
                   <Text style={[s.muted, { marginTop: 6, marginBottom: 18 }]}>
                     {offerOpen
-                      ? `Your first video is free${freeUntil ? ` (launch offer till ${freeUntil})` : ''}. After that each video costs ${customerPrice}. Sign up with your name, mobile number and a password, then make your invitation while you are signed in.`
+                      ? `Your first video is free${freeUntil ? ` (launch offer till ${freeUntil})` : ''}. After that each video costs ${customerPrice}. Continue with your Google account (one free video for each Gmail address), then make your invitation while you are signed in.`
                       : `Sign up to keep your videos together. Each video costs ${customerPrice}.`}
                   </Text>
                 </>
@@ -154,6 +168,20 @@ export function AccountScreen(props: {
                 <Chip label={who === 'customer' ? 'Sign up' : 'Register a shop'} on={mode === 'up'} onPress={() => setMode('up')} />
                 <Chip label="Sign in" on={mode === 'in'} onPress={() => setMode('in')} />
               </View>
+              {who === 'customer' && config?.google_client_id ? (
+                <View style={{ marginBottom: 6 }}>
+                  <GoogleButton clientId={config.google_client_id} onCredential={google} />
+                </View>
+              ) : null}
+              {who === 'customer' && mode === 'up' ? (
+                config?.google_client_id ? null : (
+                  <Text style={[s.small, { color: C.ink }]}>Sign-up is being set up. Please check again soon.</Text>
+                )
+              ) : (
+              <>
+              {who === 'customer' && mode === 'in' ? (
+                <Text style={[s.small, { marginBottom: 8, textAlign: 'center' }]}>Registered earlier with a mobile number? Sign in here.</Text>
+              ) : null}
               <View style={[s.panel, { paddingBottom: 4 }]}>
                 {mode === 'up' && (
                   <>
@@ -183,6 +211,8 @@ export function AccountScreen(props: {
                 disabled={!phone || !password || (mode === 'up' && (!name || (who === 'shop' && !shopName)))}
                 style={{ marginTop: 14 }}
               />
+              </>
+              )}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setWho(who === 'customer' ? 'shop' : 'customer')}

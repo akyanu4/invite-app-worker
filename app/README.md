@@ -39,6 +39,7 @@ App / website ──▶ Vercel server (api/) ──▶ Postgres (orders, shops, 
 | `UPI_VPA` | your UPI ID, e.g. `yourname@okhdfcbank` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | optional: a Telegram alert to you when a video is held for a look or fails |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_EMAIL` | optional: the same alert by email to you through Gmail (as in the Noor-ul-Hasrat app); ADMIN_EMAIL defaults to GMAIL_USER |
+| `GOOGLE_CLIENT_ID` | Google sign-in for customers (Google Cloud > APIs and Services > Credentials > OAuth client ID, type Web; add the site address under Authorized JavaScript origins) |
 | `CONTACT_WHATSAPP` | optional: your WhatsApp number (digits with country code) for the "Message us" button |
 | `PAYMENTS_OPEN` | `1` turns the UPI payment screen back on (off by default) |
 | `UPI_NAME` | the name shown in UPI apps, e.g. `Quick Invitations` |

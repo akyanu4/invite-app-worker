@@ -68,6 +68,9 @@ const SCHEMA = [
   // customers sign up too (kind 'customer'): their first video is free during the launch offer (free_used)
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'shop'`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS free_used BOOLEAN NOT NULL DEFAULT false`,
+  // customers sign up with their Google account: one person (one Gmail, however the dots or +tags are written) = one free video
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (email) WHERE email IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS catalog (
      id INTEGER PRIMARY KEY,
      data JSONB NOT NULL,
