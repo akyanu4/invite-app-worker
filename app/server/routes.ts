@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { createHash } from 'node:crypto';
 import { one, q } from './db';
 import {
   HttpError,
@@ -15,6 +16,7 @@ import {
 const PRICE_CUSTOMER = () => Number(env('PRICE_CUSTOMER', '200'));
 const PRICE_SHOP = () => Number(env('PRICE_SHOP', '50'));
 const MAX_OPEN_PER_DEVICE = 5;
+const emailHash = (e: string) => createHash('sha256').update('qi-free:' + e.toLowerCase()).digest('hex');
 /** Launch offer: a customer's first video is free until this day (inclusive, India time). */
 const FREE_FIRST_UNTIL = () => env('FREE_FIRST_UNTIL', '2027-02-28');
 const freeOfferOpen = () => Date.now() <= new Date(`${FREE_FIRST_UNTIL()}T23:59:59+05:30`).getTime();
@@ -287,9 +289,11 @@ async function route(req: Request): Promise<Response> {
     let u = await one('SELECT * FROM users WHERE email = $1', [key]);
     if (!u) {
       const id = randomId('u');
+      // someone who deleted their account after using the free video does not get it again
+      const usedBefore = await one('SELECT h FROM free_used_hashes WHERE h = $1', [emailHash(key)]);
       await q(
-        "INSERT INTO users (id, phone, name, shop_name, city, pass_hash, kind, status, email) VALUES ($1,$2,$3,'','',$4,'customer','approved',$5)",
-        [id, `g:${key}`, str(t.displayName, 80) || key.split('@')[0], hashPassword(randomId('x')), key]
+        "INSERT INTO users (id, phone, name, shop_name, city, pass_hash, kind, status, email, free_used) VALUES ($1,$2,$3,'','',$4,'customer','approved',$5,$6)",
+        [id, `g:${key}`, str(t.displayName, 80) || key.split('@')[0], hashPassword(randomId('x')), key, !!usedBefore]
       );
       u = await one('SELECT * FROM users WHERE id = $1', [id]);
     }
@@ -311,6 +315,19 @@ async function route(req: Request): Promise<Response> {
     if (ad.enabled && !ad.name) throw new HttpError(400, 'Enter the name to show at the end of your videos.');
     await q('UPDATE users SET ad = $2 WHERE id = $1', [u.id, JSON.stringify(ad)]);
     return json({ user: publicUser(await one('SELECT * FROM users WHERE id = $1', [u.id])) });
+  }
+  if (m === 'POST' && a === 'auth' && b === 'delete') {
+    // the person asks us to forget them: their details and everything they ordered; only a one-way hash stays,
+    // so a used free video cannot be claimed again by signing up again
+    const u = await currentShop(req);
+    if (!u) throw new HttpError(401, 'Not signed in.');
+    if (u.email && u.free_used) await q('INSERT INTO free_used_hashes (h) VALUES ($1) ON CONFLICT DO NOTHING', [emailHash(u.email)]);
+    await q('DELETE FROM orders WHERE user_id = $1', [u.id]);
+    await q(
+      "UPDATE users SET name = 'Deleted account', phone = 'deleted:' || id, shop_name = '', city = '', ad = NULL, email = NULL, status = 'rejected', pass_hash = '' WHERE id = $1",
+      [u.id]
+    );
+    return json({ ok: true });
   }
   if (m === 'GET' && a === 'auth' && b === 'me') {
     const u = await currentShop(req);

@@ -3,10 +3,10 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
 import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { API_URL, adminSignIn, googleSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
+import { API_URL, adminSignIn, deleteMyAccount, googleSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
 import { GoogleButton } from '../GoogleButton';
 import { Badge, Button, Chip, Field, Header } from '../components';
-import { notify } from '../platform/notify';
+import { confirm, notify } from '../platform/notify';
 import { setAdminToken, setShopToken } from '../storage';
 import { C, F, s } from '../theme';
 import type { AppConfig, ShopAd, ShopUser } from '../types';
@@ -105,6 +105,24 @@ export function AccountScreen(props: {
                   props.onShop(null);
                 }}
               />
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                style={{ alignSelf: 'center', marginTop: 14 }}
+                onPress={async () => {
+                  if (!(await confirm('Delete my account?', 'This removes your details and all your videos. It cannot be undone.', 'Delete'))) return;
+                  try {
+                    await deleteMyAccount();
+                    await setShopToken(null);
+                    props.onShop(null);
+                    notify('Deleted', 'Your account and videos were removed.');
+                  } catch (e) {
+                    notify('Could not delete', e instanceof Error ? e.message : String(e));
+                  }
+                }}
+              >
+                <Text style={{ fontFamily: F.medium, fontSize: 12, color: C.faint }}>Delete my account and videos</Text>
+              </Pressable>
             </View>
           ) : null}
           {shop && !isCustomer ? (

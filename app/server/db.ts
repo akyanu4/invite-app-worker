@@ -71,6 +71,9 @@ const SCHEMA = [
   // customers sign up with their Google account: one person (one Gmail, however the dots or +tags are written) = one free video
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (email) WHERE email IS NOT NULL`,
+  `CREATE TABLE IF NOT EXISTS free_used_hashes (
+     h TEXT PRIMARY KEY,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS worker_seen (
      id INTEGER PRIMARY KEY,
      seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),

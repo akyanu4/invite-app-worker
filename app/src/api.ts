@@ -64,6 +64,11 @@ export async function getMe(): Promise<ShopUser | null> {
   return (await call<{ user: ShopUser }>('/api/auth/me', { token })).user;
 }
 
+export async function deleteMyAccount(): Promise<void> {
+  const token = await getShopToken();
+  if (token) await call('/api/auth/delete', { body: {}, token });
+}
+
 // ---------------------------------------------------------------- orders
 /** Uploads the card photo with a one-time signature from the server (no Cloudinary keys in the app). */
 export async function uploadCard(uri: string, mimeType?: string | null, kind?: 'logo'): Promise<string> {
