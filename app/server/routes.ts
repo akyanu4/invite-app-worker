@@ -21,12 +21,29 @@ const freeOfferOpen = () => Date.now() <= new Date(`${FREE_FIRST_UNTIL()}T23:59:
 /** The public web key of the Firebase project that holds Google sign-in (same one Dargah Hub's page uses). */
 const FIREBASE_API_KEY = () => env('FIREBASE_API_KEY', 'AIzaSyC2DoJUQfk2NAOvBuD8ION65l7JyHfMU1g');
 const STUCK_MINUTES = 20;
+const MAX_OPEN_PER_USER = 3; // a signed-in account: videos being made at the same time
+const MAX_QUEUE = 80; // the whole queue: beyond this the site asks people to come back a little later
+const WORKER_SILENT_MINUTES = 40; // the PC checks every 15 minutes when idle; longer than this means it is off
 
-const json = (data: unknown, status = 200) =>
+const json = (data: unknown, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json', 'cache-control': cache },
   });
+
+/** The PC worker reported in (called on every check for work). */
+async function workerSeen() {
+  await q(
+    `INSERT INTO worker_seen (id, seen_at) VALUES (1, now())
+     ON CONFLICT (id) DO UPDATE SET seen_at = now()`
+  ).catch(() => {});
+}
+
+/** Minutes since the worker last reported, or null if it never has. */
+async function workerAgeMinutes(): Promise<number | null> {
+  const r = await one("SELECT extract(epoch FROM (now() - seen_at)) / 60 AS m FROM worker_seen WHERE id = 1").catch(() => null);
+  return r ? Math.round(Number(r.m)) : null;
+}
 
 async function body<T = any>(req: Request): Promise<T> {
   try {
@@ -85,6 +102,10 @@ async function alertOwner(text: string) {
 /** Email to the owner through a Gmail account, the same way the Noor-ul-Hasrat app does it (nodemailer + an app password).
  *  Vercel settings: GMAIL_USER, GMAIL_APP_PASSWORD, ADMIN_EMAIL (where the alert goes; default is GMAIL_USER). */
 async function alertEmail(text: string): Promise<string> {
+  return sendMail(env('ADMIN_EMAIL', '') || env('GMAIL_USER', ''), text.split('\n')[0].slice(0, 120), text);
+}
+
+async function sendMail(to: string, subject: string, text: string): Promise<string> {
   const user = env('GMAIL_USER', '');
   const pass = env('GMAIL_APP_PASSWORD', '').replace(/\s+/g, '');
   if (!user || !pass) return `GMAIL_USER and GMAIL_APP_PASSWORD are not set on the server (${user ? 'password missing' : 'user missing'}).`;
@@ -94,8 +115,8 @@ async function alertEmail(text: string): Promise<string> {
     await Promise.race([
       transport.sendMail({
         from: `"Quick Invitations" <${user}>`,
-        to: env('ADMIN_EMAIL', user),
-        subject: text.split('\n')[0].slice(0, 120),
+        to,
+        subject,
         text: text.slice(0, 4000),
       }),
       new Promise((_, no) => setTimeout(() => no(new Error('mail timeout')), 8000)),
@@ -205,9 +226,22 @@ async function route(req: Request): Promise<Response> {
       contact_whatsapp: env('CONTACT_WHATSAPP', '').replace(/\D/g, ''),
     });
   }
+  if (m === 'GET' && a === 'health') {
+    // for an uptime monitor: ?strict=1 answers 503 when videos are waiting and the PC has gone quiet
+    const age = await workerAgeMinutes();
+    const waiting = (await one("SELECT count(*)::int AS n FROM orders WHERE status = 'queued'"))?.n ?? 0;
+    const silent = age === null || age > WORKER_SILENT_MINUTES;
+    const bad = silent && waiting > 0;
+    return json({ ok: !bad, worker_silent_minutes: age, waiting }, bad && new URL(req.url).searchParams.get('strict') ? 503 : 200);
+  }
   if (m === 'GET' && a === 'catalog') {
     const row = await one('SELECT data, updated_at FROM catalog WHERE id = 1');
-    return json(row ? { music: [], ...row.data, updated: row.updated_at } : { categories: [], templates: [], music: [] });
+    // the design list changes rarely: let the network keep it for a few minutes instead of sending it again every visit
+    return json(
+      row ? { music: [], ...row.data, updated: row.updated_at } : { categories: [], templates: [], music: [] },
+      200,
+      'public, max-age=60, s-maxage=300, stale-while-revalidate=900'
+    );
   }
 
   // ---- shopkeeper accounts
@@ -321,6 +355,12 @@ async function route(req: Request): Promise<Response> {
       if ((open?.n ?? 0) >= MAX_OPEN_PER_DEVICE) throw new HttpError(429, 'You already have several videos being made. Wait for them to finish.');
     }
     const shop = await currentShop(req);
+    if (shop) {
+      const mine = await one("SELECT count(*)::int AS n FROM orders WHERE user_id = $1 AND status IN ('queued','rendering')", [shop.id]);
+      if ((mine?.n ?? 0) >= MAX_OPEN_PER_USER) throw new HttpError(429, 'You already have videos being made. Wait for them to finish, then make the next one.');
+    }
+    const backlog = await one("SELECT count(*)::int AS n FROM orders WHERE status IN ('queued','rendering')");
+    if ((backlog?.n ?? 0) >= MAX_QUEUE) throw new HttpError(503, 'We are very busy right now. Please try again in a little while.');
     const isShop = !!shop && shop.kind !== 'customer';
     const price = isShop && shop.status === 'approved' ? PRICE_SHOP() : PRICE_CUSTOMER();
     const id = randomId('inv', 12);
@@ -366,6 +406,18 @@ async function route(req: Request): Promise<Response> {
         }
       }
     }
+    // the PC that makes the videos has gone quiet: tell the owner (at most once an hour)
+    workerAgeMinutes()
+      .then(async (age) => {
+        if (age !== null && age <= WORKER_SILENT_MINUTES) return;
+        const fresh = await one(
+          `INSERT INTO worker_seen (id, seen_at, alerted_at) VALUES (1, now() - interval '1 day', now())
+           ON CONFLICT (id) DO UPDATE SET alerted_at = now()
+           WHERE worker_seen.alerted_at IS NULL OR worker_seen.alerted_at < now() - interval '1 hour' RETURNING id`
+        );
+        if (fresh) await alertOwner(`The video PC looks off\nA new order came in but the worker has not reported for ${age === null ? 'a long time' : age + ' minutes'}.\nTurn the PC on and open the worker.`);
+      })
+      .catch(() => {});
     return json({ order: publicOrder(await getOrder(id)) });
   }
   if (m === 'GET' && a === 'orders' && b && !c) {
@@ -439,6 +491,7 @@ async function route(req: Request): Promise<Response> {
       ]);
       const view = (o: any) => ({ ...publicOrder({ ...o, pay_status: 'paid' }, true), pay_status: o.pay_status, user_id: o.user_id });
       return json({
+        worker_silent_minutes: await workerAgeMinutes(),
         held: held.map(view),
         payments: payments.map(view),
         shops: shops.map(publicUser),
@@ -496,6 +549,7 @@ async function route(req: Request): Promise<Response> {
   if (a === 'worker') {
     requireWorker(req);
     if (m === 'POST' && b === 'next') {
+      await workerSeen();
       // jobs stuck "rendering" (PC turned off mid-job) go back to the queue
       await q(`UPDATE orders SET status = 'queued' WHERE status = 'rendering' AND started_at < now() - interval '${STUCK_MINUTES} minutes'`);
       const o = await one(
@@ -521,6 +575,14 @@ async function route(req: Request): Promise<Response> {
         ]
       );
       if (x.hold) await alertOrder('held', str(x.id, 64), str(x.review_note, 500) || 'Held for a quality look');
+      else {
+        // the customer signed in with Google: tell them the video is ready
+        const who = await one('SELECT u.email, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = $1', [str(x.id, 64)]).catch(() => null);
+        if (who?.email) {
+          const site = env('PUBLIC_URL', 'https://quickinvitations.vercel.app');
+          await sendMail(who.email, 'Your invitation video is ready', `Assalamu alaikum ${who.name || ''},\n\nYour invitation video is ready. Open ${site} and find it under Your videos on the home screen to watch it and share it on WhatsApp.\n\nQuick Invitations`);
+        }
+      }
       return json({ ok: true });
     }
     if (m === 'POST' && b === 'fail') {

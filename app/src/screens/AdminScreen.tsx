@@ -85,6 +85,9 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
         }
       />
       <View style={[s.column, { paddingHorizontal: 20 }]}>
+        <Text style={[s.small, { marginBottom: 8, color: data && (data.worker_silent_minutes == null || data.worker_silent_minutes > 40) ? C.maroon : C.muted }]}>
+          {!data ? '' : data.worker_silent_minutes == null ? 'Video PC: has not reported yet' : data.worker_silent_minutes > 40 ? `Video PC silent for ${data.worker_silent_minutes} minutes: check that it is on` : `Video PC reported ${data.worker_silent_minutes} min ago`}
+        </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }}>
           <Chip label={`Held videos${held.length ? ` (${held.length})` : ''}`} on={tab === 'held'} onPress={() => setTab('held')} />
           <Chip label={`Payments${data?.payments.length ? ` (${data.payments.length})` : ''}`} on={tab === 'payments'} onPress={() => setTab('payments')} />

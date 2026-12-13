@@ -148,7 +148,7 @@ export function upiLink(cfg: AppConfig, order: Order) {
 // ---------------------------------------------------------------- admin
 export const adminSignIn = (password: string) => call<{ token: string }>('/api/admin/login', { body: { password } });
 
-export type AdminSummary = { held?: Order[]; payments: Order[]; shops: ShopUser[]; promos: Promo[]; orders: Order[] };
+export type AdminSummary = { worker_silent_minutes?: number | null; held?: Order[]; payments: Order[]; shops: ShopUser[]; promos: Promo[]; orders: Order[] };
 export const adminSummary = async () => call<AdminSummary>('/api/admin/summary', { token: await getAdminToken() });
 export const adminPayment = async (id: string, approve: boolean, note?: string) =>
   call(`/api/admin/payments/${id}`, { body: { approve, note }, token: await getAdminToken() });

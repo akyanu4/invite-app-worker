@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminSignIn, googleSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
+import { API_URL, adminSignIn, googleSignIn, saveShopAd, signIn, signUp, uploadCard } from '../api';
 import { GoogleButton } from '../GoogleButton';
 import { Badge, Button, Chip, Field, Header } from '../components';
 import { notify } from '../platform/notify';
@@ -240,6 +240,14 @@ export function AccountScreen(props: {
                 <Text style={{ fontFamily: F.medium, fontSize: 13, color: C.faint, marginLeft: 5 }}>Admin</Text>
               </Pressable>
             )}
+          </View>
+          <View style={[s.row, { justifyContent: 'center', gap: 18, marginTop: 14 }]}>
+            <Pressable onPress={() => Linking.openURL(`${API_URL || ''}/privacy.html`)} hitSlop={8}>
+              <Text style={{ fontFamily: F.medium, fontSize: 12, color: C.faint }}>Privacy</Text>
+            </Pressable>
+            <Pressable onPress={() => Linking.openURL(`${API_URL || ''}/terms.html`)} hitSlop={8}>
+              <Text style={{ fontFamily: F.medium, fontSize: 12, color: C.faint }}>Terms</Text>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

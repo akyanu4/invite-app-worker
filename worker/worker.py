@@ -4020,7 +4020,7 @@ def api_post(path, data, timeout=60):
 _last_prune = [0.0]
 def prune_old_videos(base):
     try:
-        days = float(os.environ.get("INVITE_KEEP_DAYS", "30") or 0)
+        days = float(os.environ.get("INVITE_KEEP_DAYS", "14") or 0)
     except ValueError:
         days = 30.0
     if days <= 0 or time.time() - _last_prune[0] < 6 * 3600:

@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import { PreviewVideo } from './PreviewVideo';
 import { C, F } from './theme';
 import type { TemplateInfo } from './types';
 
@@ -50,9 +49,7 @@ export function TemplateGrid(props: {
                 borderColor: C.maroon,
               }}
             >
-              {t.preview_video_url ? (
-                <PreviewVideo uri={t.preview_video_url} poster={t.preview_url} style={{ width: '100%', height: '100%' }} />
-              ) : t.preview_url ? (
+              {t.preview_url ? (
                 <Image source={{ uri: t.preview_url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
               ) : null}
               {(t.featured || t.new) && (
