@@ -11,7 +11,7 @@ H[k] carries a point of the canonical frame (this clip's first frame, forward) t
     python tools/track_card.py <prefix> <out dir> <clip.mp4> x1,y1,x2,y2,... [preview.png]
 (the polygon is in 1080x1920 pixels of the first frame)
 """
-import json, subprocess, sys
+import json, os, subprocess, sys
 from pathlib import Path
 
 import cv2
@@ -36,12 +36,13 @@ gray = [cv2.createCLAHE(2.0, (8, 8)).apply(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)) 
 poly_src = poly / S  # polygon in the 720x1280 frames
 
 sift = cv2.SIFT_create(nfeatures=4000)
+REF = int(os.environ.get('REF', 0))  # the frame the polygon is drawn on (frames before it are not tracked)
 m0 = np.zeros(gray[0].shape, np.uint8)
 cv2.fillPoly(m0, [poly_src.astype(np.int32)], 255)
-k0, d0 = sift.detectAndCompute(gray[0], m0)
+k0, d0 = sift.detectAndCompute(gray[REF], m0)
 bf = cv2.BFMatcher()
-H = [np.eye(3)]
-for t in range(1, n):
+H = [np.eye(3)] * (REF + 1)
+for t in range(REF + 1, n):
     pred = cv2.perspectiveTransform(poly_src.reshape(-1, 1, 2), H[-1]).reshape(-1, 2)
     m = np.zeros(gray[t].shape, np.uint8)
     cv2.fillPoly(m, [pred.astype(np.int32)], 255)
