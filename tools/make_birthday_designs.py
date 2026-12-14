@@ -13,6 +13,7 @@ base = json.loads((ROOT / 'birthday_confetti' / 'template.json').read_text(encod
 
 ROSE = {'script': [176, 70, 100], 'caps': [112, 78, 58], 'serif': [104, 76, 60], 'art': [190, 140, 70]}
 PEONY = {'script': [150, 64, 92], 'caps': [118, 74, 62], 'serif': [108, 72, 64], 'art': [176, 130, 70]}
+LIGHT = {'script': [250, 236, 200], 'caps': [244, 232, 206], 'serif': [244, 232, 206], 'art': [236, 188, 96]}
 GOLD = {'script': [238, 204, 130], 'caps': [232, 196, 120], 'serif': [240, 228, 198], 'art': [232, 196, 120]}
 
 # name: (title, about, tags, fonts, ink, fit_box, width, music)
@@ -29,6 +30,10 @@ D = {
                      ['Adults', 'Dark', 'Gold', 'Animated'],
                      {'script': 'GreatVibes-Regular.ttf', 'caps': 'Cinzel-VF.ttf', 'serif': 'CormorantGaramond-VF.ttf'},
                      GOLD, (600, 1480), 600, 'festive'),
+    'bd_sports': ('Sports Stadium Birthday', 'A cartoon footballer dribbles under floodlights at dusk, with sparks rising and a fast stadium beat.',
+                  ['Kids', 'Dark', 'Sports', 'Animated'],
+                  {'script': 'Oswald-VF.ttf', 'caps': 'Oswald-VF.ttf', 'serif': 'Oswald-VF.ttf'},
+                  LIGHT, (230, 1020), 860, 'sports'),
 }
 
 for i, (name, (title, about, tags, fonts, ink, box, width, music)) in enumerate(D.items()):
@@ -40,6 +45,9 @@ for i, (name, (title, about, tags, fonts, ink, box, width, music)) in enumerate(
     tpl = {k: v for k, v in base.items() if k not in ('scenes', 'music', 'music_align')}
     tpl.update(name=name, title=title, description=about, tags=tags, order=-20.0 + i, category='birthday', fonts=fonts,
                ink_colors=ink, music_id=music, animated=True, opening='none', scenes=scenes)
+    if name == 'bd_sports':
+        tpl['font_set'] = dict(fonts)  # also honoured while a design waits for its review
+        tpl['lettering'] = 'own'  # keeps its condensed sports lettering (Oswald) instead of a style set
     out = ROOT / name
     (out / 'template.json').write_text(json.dumps(tpl, indent=2, ensure_ascii=False), encoding='utf-8')
     print('wrote', out / 'template.json')

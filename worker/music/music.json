@@ -34,6 +34,11 @@
       "id": "lullaby",
       "title": "Lullaby",
       "mood": "Gentle music box, for babies"
+    },
+    {
+      "id": "sports",
+      "title": "Sports",
+      "mood": "Fast stadium beat, for football and sports birthdays"
     }
   ]
 }
