@@ -38,15 +38,30 @@ if IS_VIDEO:
         return f * shade
     pr = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30000/1001', '-i', '-',
                            '-c:v', 'libx264', '-crf', '22', '-preset', 'veryfast', '-g', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
+    INTRO = len(sys.argv) > 5 and sys.argv[5] == 'intro'   # play the whole clip once, then loop its settled end part; wrap back to the start at the very end
+    allf = frames; asf = lambda tt: allf[min(len(allf) - 1, int(tt * sfps))]
     for i in range(int(DUR * FPS)):
-        tau = (i / FPS) % P
-        if tau < X:
-            w = tau / X
-            fr = cv2.addWeighted(at(P + tau).astype(np.float32), 1 - w, at(tau).astype(np.float32), w, 0)
+        t = i / FPS
+        if INTRO:
+            Ts = t1 - X                                    # moment the loop cycle takes over from real playback
+            if t < Ts:
+                fr = asf(t).astype(np.float32)
+            else:
+                tau = (t - Ts) % P
+                w = tau / X if tau < X else 1.0
+                fr = cv2.addWeighted(at(P + tau).astype(np.float32), 1 - w, at(tau).astype(np.float32), w, 0) if tau < X else at(tau).astype(np.float32)
+            if t > DUR - 1.0:                              # blend back into the first frame so the 40 s loop has no jump
+                wl = (t - (DUR - 1.0)) / 1.0
+                fr = cv2.addWeighted(fr, 1 - wl, asf(t - (DUR - 1.0)).astype(np.float32), wl, 0)
         else:
-            fr = at(tau).astype(np.float32)
+            tau = (i / FPS) % P
+            if tau < X:
+                w = tau / X
+                fr = cv2.addWeighted(at(P + tau).astype(np.float32), 1 - w, at(tau).astype(np.float32), w, 0)
+            else:
+                fr = at(tau).astype(np.float32)
         fr = cv2.resize(fr, (W, H), interpolation=cv2.INTER_CUBIC)
-        fr = cv2.warpAffine(fr, np.float32([[SC, 0, W / 2 * (1 - SC)], [0, SC, H * (1 - SC)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) * shade   # shrink toward the bottom so the player sits below the text
+        fr = cv2.warpAffine(fr, np.float32([[SC, 0, W / 2 * (1 - SC)], [0, SC, H * (1 - SC)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) * shade
         pr.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
     pr.stdin.close(); pr.wait()
     print('wrote', out, out.stat().st_size // 1024, 'KB'); sys.exit(0)
