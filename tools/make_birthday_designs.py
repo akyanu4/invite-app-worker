@@ -33,7 +33,7 @@ D = {
     'bd_sports': ('Sports Stadium Birthday', 'A cartoon footballer dribbles under floodlights at dusk, with sparks rising and a fast stadium beat.',
                   ['Kids', 'Dark', 'Sports', 'Animated'],
                   {'script': 'Oswald-VF.ttf', 'caps': 'Oswald-VF.ttf', 'serif': 'Oswald-VF.ttf'},
-                  LIGHT, (230, 1020), 860, 'sports'),
+                  LIGHT, (230, 900), 860, 'sports'),
 }
 
 for i, (name, (title, about, tags, fonts, ink, box, width, music)) in enumerate(D.items()):
