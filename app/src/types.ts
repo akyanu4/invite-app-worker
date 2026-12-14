@@ -167,3 +167,21 @@ export type TextStyle = {
   position: 'higher' | 'auto' | 'lower';
 };
 export const DEFAULT_TEXT_STYLE: TextStyle = { size: 'normal', position: 'auto' };
+
+/** A "make me a special invitation" request from the contact form. */
+export type CustomRequest = {
+  id: string;
+  kind: string;
+  name: string;
+  phone: string;
+  email: string;
+  contact_pref: string;
+  event_date: string;
+  city: string;
+  language: string;
+  details: string;
+  budget: string;
+  status: 'new' | 'contacted' | 'done';
+  note: string;
+  created_at: string;
+};

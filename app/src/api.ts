@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import bundled from './categories.json';
 import { photoPart } from './platform/files';
 import { deviceId, getAdminToken, getShopToken } from './storage';
-import type { AiQuality, AppConfig, Catalog, Category, Fields, InviteEvent, Order, Promo, ShopAd, ShopUser, TextStyle } from './types';
+import type { AiQuality, AppConfig, Catalog, Category, CustomRequest, Fields, InviteEvent, Order, Promo, ShopAd, ShopUser, TextStyle } from './types';
 
 /**
  * The app's server (Vercel). On the website it is the same address; the phone app needs
@@ -170,7 +170,7 @@ export const razorpayStart = (orderId: string) =>
 export const razorpayVerify = async (orderId: string, x: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
   (await call<{ order: Order }>(`/api/orders/${orderId}/razorpay/verify`, { body: x })).order;
 
-export type AdminSummary = { worker_silent_minutes?: number | null; held?: Order[]; payments: Order[]; shops: ShopUser[]; promos: Promo[]; orders: Order[] };
+export type AdminSummary = { worker_silent_minutes?: number | null; requests_new?: number; held?: Order[]; payments: Order[]; shops: ShopUser[]; promos: Promo[]; orders: Order[] };
 export const adminSummary = async () => call<AdminSummary>('/api/admin/summary', { token: await getAdminToken() });
 export const adminPayment = async (id: string, approve: boolean, note?: string) =>
   call(`/api/admin/payments/${id}`, { body: { approve, note }, token: await getAdminToken() });
@@ -183,3 +183,22 @@ export const adminSavePromo = async (x: { code: string; discount_pct: number; ma
   call('/api/admin/promos', { body: x, token: await getAdminToken() });
 export const adminPromoActive = async (code: string, active: boolean) =>
   call(`/api/admin/promos/${encodeURIComponent(code)}/active`, { body: { active }, token: await getAdminToken() });
+
+// ---------------------------------------------------------------- special invitation requests (contact form)
+export type RequestForm = {
+  kind: string;
+  name: string;
+  phone: string;
+  email: string;
+  contact_pref: string;
+  event_date: string;
+  city: string;
+  language: string;
+  budget: string;
+  details: string;
+  website?: string; // hidden box for robots; people leave it empty
+};
+export const sendRequest = async (x: RequestForm) => call<{ ok: boolean }>('/api/requests', { body: x, token: await getShopToken() });
+export const adminRequests = async () => (await call<{ items: CustomRequest[] }>('/api/admin/requests', { token: await getAdminToken() })).items;
+export const adminRequestStatus = async (id: string, status: CustomRequest['status']) =>
+  call(`/api/admin/requests/${id}`, { body: { status }, token: await getAdminToken() });

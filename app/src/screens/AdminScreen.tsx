@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminPromoActive, adminSavePromo, adminShop, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
 import { C, F, s } from '../theme';
-import type { Order } from '../types';
+import type { CustomRequest, Order } from '../types';
 
-type Tab = 'held' | 'payments' | 'shops' | 'promos' | 'orders' | 'setup' | 'numbers';
+type Tab = 'held' | 'payments' | 'shops' | 'promos' | 'orders' | 'requests' | 'setup' | 'numbers';
 
 const when = (d?: string | null) =>
   d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
@@ -26,7 +26,9 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [tab, setTab] = useState<Tab>('held');
   const [setup, setSetup] = useState<SetupItem[] | null>(null);
   const [funnel, setFunnel] = useState<Funnel | null>(null);
+  const [reqs, setReqs] = useState<CustomRequest[] | null>(null);
   useEffect(() => {
+    if (tab === 'requests') adminRequests().then(setReqs).catch(() => {});
     if (tab === 'setup') adminSetup().then((r) => setSetup(r.items)).catch(() => {});
     if (tab === 'numbers') adminFunnel().then(setFunnel).catch(() => {});
   }, [tab]);
@@ -98,6 +100,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
           <Chip label={`Held videos${held.length ? ` (${held.length})` : ''}`} on={tab === 'held'} onPress={() => setTab('held')} />
           <Chip label={`Payments${data?.payments.length ? ` (${data.payments.length})` : ''}`} on={tab === 'payments'} onPress={() => setTab('payments')} />
           <Chip label={`Shops${pendingShops ? ` (${pendingShops})` : ''}`} on={tab === 'shops'} onPress={() => setTab('shops')} />
+          <Chip label={`Requests${data?.requests_new ? ` (${data.requests_new})` : ''}`} on={tab === 'requests'} onPress={() => setTab('requests')} />
           <Chip label="Promo codes" on={tab === 'promos'} onPress={() => setTab('promos')} />
           <Chip label="Recent videos" on={tab === 'orders'} onPress={() => setTab('orders')} />
           <Chip label="Numbers" on={tab === 'numbers'} onPress={() => setTab('numbers')} />
@@ -325,6 +328,49 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                   </Pressable>
                 </Row>
               ))}
+            </View>
+          </>
+        ) : tab === 'requests' ? (
+          <>
+            <Text style={[s.small, { marginBottom: 10 }]}>Special invitation requests from the contact form, newest and unanswered first.</Text>
+            <View style={[s.panel, { paddingVertical: 0 }]}>
+              {(reqs ?? []).map((r, i) => (
+                <Row key={r.id} first={i === 0}>
+                  <View style={[s.row, { justifyContent: 'space-between' }]}>
+                    <Text style={[s.body, { fontFamily: F.semi, flex: 1, paddingRight: 8 }]}>{r.kind}: {r.name}</Text>
+                    <Badge label={r.status === 'new' ? 'New' : r.status === 'contacted' ? 'Contacted' : 'Done'} tone={r.status === 'new' ? 'gold' : r.status === 'done' ? 'green' : 'grey'} />
+                  </View>
+                  <Text style={s.small}>{when(r.created_at)}{r.contact_pref ? ` · prefers ${r.contact_pref}` : ''}</Text>
+                  <Text style={[s.small, { marginTop: 4 }]}>
+                    {[r.phone, r.email, r.city, r.language, r.event_date && `Date: ${r.event_date}`, r.budget && `Budget: ${r.budget}`].filter(Boolean).join(' · ')}
+                  </Text>
+                  <Text style={[s.body, { marginTop: 6 }]}>{r.details}</Text>
+                  <View style={[s.row, { marginTop: 10, flexWrap: 'wrap' }]}>
+                    {!!r.phone && (
+                      <View style={{ marginRight: 8, marginBottom: 6 }}>
+                        <Button
+                          title="WhatsApp"
+                          variant="whatsapp"
+                          icon="logo-whatsapp"
+                          onPress={() => Linking.openURL(`https://wa.me/${r.phone.replace(/\D/g, '')}`)}
+                        />
+                      </View>
+                    )}
+                    {r.status !== 'contacted' && (
+                      <View style={{ marginRight: 8, marginBottom: 6 }}>
+                        <Button title="Mark contacted" variant="secondary" onPress={async () => { await adminRequestStatus(r.id, 'contacted'); setReqs(await adminRequests()); load(); }} />
+                      </View>
+                    )}
+                    {r.status !== 'done' && (
+                      <View style={{ marginBottom: 6 }}>
+                        <Button title="Mark done" variant="secondary" onPress={async () => { await adminRequestStatus(r.id, 'done'); setReqs(await adminRequests()); load(); }} />
+                      </View>
+                    )}
+                  </View>
+                </Row>
+              ))}
+              {reqs && reqs.length === 0 && <Text style={[s.muted, { paddingVertical: 16 }]}>No requests yet.</Text>}
+              {!reqs && <Text style={[s.muted, { paddingVertical: 16 }]}>Loading…</Text>}
             </View>
           </>
         ) : tab === 'setup' ? (

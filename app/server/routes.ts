@@ -82,6 +82,7 @@ function publicUser(u: any) {
   };
 }
 
+export const REQUEST_KINDS = ['Wedding', 'Nikah', 'Engagement', 'Birthday', 'Baby shower', 'Anniversary', 'Housewarming', 'Business or event', 'Other'];
 const LOGO_URL = /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.*invites\/logos\//;
 const CARD_URL = /^https:\/\/res\.cloudinary\.com\//;
 
@@ -266,6 +267,40 @@ async function route(req: Request): Promise<Response> {
       200,
       'public, max-age=60, s-maxage=300, stale-while-revalidate=900'
     );
+  }
+
+  // ---- "Make me a special invitation": the contact form (no sign-in needed)
+  if (m === 'POST' && a === 'requests' && !b) {
+    const x = await body(req);
+    if (str(x.website, 100)) return json({ ok: true }); // a hidden box only robots fill in: pretend it worked
+    const kind = REQUEST_KINDS.includes(str(x.kind, 40)) ? str(x.kind, 40) : '';
+    const name = str(x.name, 80);
+    const phone = str(x.phone, 30);
+    const email = str(x.email, 120);
+    const details = str(x.details, 2000);
+    if (!kind) throw new HttpError(400, 'Choose the type of invitation.');
+    if (!name) throw new HttpError(400, 'Enter your name.');
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, 'Enter a mobile number or an email address so we can reach you.');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, 'That email address does not look right.');
+    if (details.length < 15) throw new HttpError(400, 'Tell us a little more about what you want (names, place, style, anything special).');
+    // not a mailbox flood: a few per contact per day and a ceiling for the whole site
+    const mine = await one("SELECT count(*)::int AS n FROM custom_requests WHERE created_at > now() - interval '1 day' AND ((phone <> '' AND phone = $1) OR (email <> '' AND lower(email) = lower($2)))", [phone, email]);
+    if ((mine?.n ?? 0) >= 3) throw new HttpError(429, 'We already have your requests. We will contact you soon.');
+    const all = await one("SELECT count(*)::int AS n FROM custom_requests WHERE created_at > now() - interval '1 hour'");
+    if ((all?.n ?? 0) >= 40) throw new HttpError(429, 'Many requests are coming in right now. Please try again in a little while.');
+    const u = await currentShop(req).catch(() => null);
+    const id = randomId('rq', 6);
+    const pref = ['WhatsApp', 'Call', 'Email'].includes(str(x.contact_pref, 20)) ? str(x.contact_pref, 20) : '';
+    await q(
+      'INSERT INTO custom_requests (id, kind, name, phone, email, contact_pref, event_date, city, language, details, budget, user_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
+      [id, kind, name, phone, email, pref, str(x.event_date, 60), str(x.city, 80), str(x.language, 40), details, str(x.budget, 60), u?.id ?? null]
+    );
+    await alertOwner(
+      `New custom invitation request: ${kind}\nFrom: ${name}${phone ? `, ${phone}` : ''}${email ? `, ${email}` : ''}${pref ? ` (prefers ${pref})` : ''}\n` +
+        `${x.event_date ? `Date: ${str(x.event_date, 60)}\n` : ''}${x.city ? `City: ${str(x.city, 80)}\n` : ''}${x.language ? `Language: ${str(x.language, 40)}\n` : ''}${x.budget ? `Budget: ${str(x.budget, 60)}\n` : ''}\n${details}`
+    ).catch(() => {});
+    return json({ ok: true });
   }
 
   // ---- simple counts for the funnel (no personal data: a random device id and a short name)
@@ -594,6 +629,15 @@ async function route(req: Request): Promise<Response> {
       await alertTelegram('Test from Quick Invitations: alerts for held videos reach this chat.');
       return json({ email: mail || 'sent', to: env('ADMIN_EMAIL', '') || env('GMAIL_USER', '') || '(none)' });
     }
+    if (m === 'GET' && b === 'requests') {
+      return json({ items: await q('SELECT * FROM custom_requests ORDER BY CASE status WHEN \'new\' THEN 0 ELSE 1 END, created_at DESC LIMIT 200') });
+    }
+    if (m === 'POST' && b === 'requests' && c) {
+      const x = await body(req);
+      const st = ['new', 'contacted', 'done'].includes(str(x.status, 12)) ? str(x.status, 12) : 'new';
+      await q('UPDATE custom_requests SET status = $2, note = COALESCE($3, note) WHERE id = $1', [c, st, typeof x.note === 'string' ? x.note.slice(0, 500) : null]);
+      return json({ ok: true });
+    }
     if (m === 'GET' && b === 'summary') {
       const [held, payments, shops, promos, orders] = await Promise.all([
         q("SELECT * FROM orders WHERE status = 'review' ORDER BY updated_at"),
@@ -605,6 +649,7 @@ async function route(req: Request): Promise<Response> {
       const view = (o: any) => ({ ...publicOrder({ ...o, pay_status: 'paid' }, true), pay_status: o.pay_status, user_id: o.user_id });
       return json({
         worker_silent_minutes: await workerAgeMinutes(),
+        requests_new: (await one("SELECT count(*)::int AS n FROM custom_requests WHERE status = 'new'"))?.n ?? 0,
         held: held.map(view),
         payments: payments.map(view),
         shops: shops.map(publicUser),

@@ -30,6 +30,7 @@ export function HomeScreen(props: {
   onDelete: (item: HistoryItem) => void;
   onAccount: () => void;
   onOrders: () => void;
+  onRequest: () => void;
 }) {
   const { history, templates, categories, category, config, shop } = props;
   const inst = useInstallPrompt();
@@ -134,6 +135,7 @@ export function HomeScreen(props: {
         brand
         right={
           <View style={s.row}>
+            <IconButton icon="sparkles-outline" label="Custom" onPress={props.onRequest} />
             {history.length > 0 && <IconButton icon="film-outline" label="My videos" onPress={props.onOrders} />}
             <IconButton icon={shop && !isCustomer ? 'storefront-outline' : 'person-circle-outline'} label="Account" onPress={props.onAccount} />
           </View>
@@ -340,6 +342,17 @@ export function HomeScreen(props: {
             <Ionicons name="chevron-forward" size={18} color={C.faint} />
           </Pressable>
         )}
+        <Pressable
+          onPress={props.onRequest}
+          accessibilityRole="button"
+          style={[s.panel, s.row, { marginTop: 16, justifyContent: 'space-between', borderColor: C.gold }]}
+        >
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Text style={{ fontFamily: F.semi, fontSize: 15, color: C.maroon }}>Want something special?</Text>
+            <Text style={[s.small, { marginTop: 2 }]}>Ask us to make a custom invitation for your wedding, birthday or event.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={C.faint} />
+        </Pressable>
         <Text style={{ fontFamily: F.body, fontSize: 12, color: C.faint, textAlign: 'center', marginTop: 22, marginBottom: 8 }}>
           AI-enabled: your invitation video is made with the help of AI.
         </Text>

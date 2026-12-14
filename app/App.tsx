@@ -18,6 +18,7 @@ import { DesignScreen } from './src/screens/DesignScreen';
 import { DetailsScreen } from './src/screens/DetailsScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
+import { RequestScreen } from './src/screens/RequestScreen';
 import { ProgressScreen, type Request } from './src/screens/ProgressScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
 import { TemplateScreen } from './src/screens/TemplateScreen';
@@ -30,6 +31,7 @@ type Route =
   | { name: 'home' }
   | { name: 'account' }
   | { name: 'orders' }
+  | { name: 'request' }
   | { name: 'admin' }
   | { name: 'template'; design: TemplateInfo }
   | { name: 'change'; design: TemplateInfo; fields: Fields; events: InviteEvent[]; music?: MusicChoice }
@@ -112,12 +114,16 @@ export default function App() {
           onOpen={(item) => setRoute({ name: 'result', item })}
           onDelete={async (item) => setHistory(await removeHistory(item.id))}
           onOrders={() => setRoute({ name: 'orders' })}
+          onRequest={() => setRoute({ name: 'request' })}
           onAccount={() => {
             refreshShop();
             setRoute({ name: 'account' });
           }}
         />
       );
+      break;
+    case 'request':
+      screen = <RequestScreen shop={shop} onBack={home} />;
       break;
     case 'orders':
       screen = (
