@@ -96,7 +96,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
         <Text style={[s.small, { marginBottom: 8, color: data && (data.worker_silent_minutes == null || data.worker_silent_minutes > 40) ? C.maroon : C.muted }]}>
           {!data ? '' : data.worker_silent_minutes == null ? 'Video PC: has not reported yet' : data.worker_silent_minutes > 40 ? `Video PC silent for ${data.worker_silent_minutes} minutes: check that it is on` : `Video PC reported ${data.worker_silent_minutes} min ago`}
         </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, paddingBottom: 12 }}>
           <Chip label={`Held videos${held.length ? ` (${held.length})` : ''}`} on={tab === 'held'} onPress={() => setTab('held')} />
           <Chip label={`Payments${data?.payments.length ? ` (${data.payments.length})` : ''}`} on={tab === 'payments'} onPress={() => setTab('payments')} />
           <Chip label={`Shops${pendingShops ? ` (${pendingShops})` : ''}`} on={tab === 'shops'} onPress={() => setTab('shops')} />
@@ -105,7 +105,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
           <Chip label="Recent videos" on={tab === 'orders'} onPress={() => setTab('orders')} />
           <Chip label="Numbers" on={tab === 'numbers'} onPress={() => setTab('numbers')} />
           <Chip label="Setup" on={tab === 'setup'} onPress={() => setTab('setup')} />
-        </ScrollView>
+        </View>
       </View>
       <ScrollView
         contentContainerStyle={[s.column, s.scroll, { paddingTop: 0 }]}
