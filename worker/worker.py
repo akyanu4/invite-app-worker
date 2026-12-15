@@ -3703,11 +3703,15 @@ def make_sample(name):
         render_job({"id": f"sample-{name}", "category": tpl.get("category"), "template": name,
                     "fields": fields, "events": events}, full, preview_path=wm)
         base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
-        up = cloudinary.uploader.upload_large(str(wm), resource_type="video", overwrite=True, invalidate=True,
-                                              public_id=f"{base}/templates/{name}_sample")
-        (odir / "sample.json").write_text(json.dumps({"fp": fp, "url": up["secure_url"]}), encoding="utf-8")
+        if r2_base():
+            url = r2_upload(wm, f"{base}/templates/{name}_sample.mp4")
+        else:
+            up = cloudinary.uploader.upload_large(str(wm), resource_type="video", overwrite=True, invalidate=True,
+                                                  public_id=f"{base}/templates/{name}_sample")
+            url = up["secure_url"]
+        (odir / "sample.json").write_text(json.dumps({"fp": fp, "url": url}), encoding="utf-8")
         log("sample video ready:", name)
-        return up["secure_url"]
+        return url
     finally:
         for f in (full, wm):
             f.unlink(missing_ok=True)
@@ -3777,13 +3781,43 @@ def style_codes():
     return codes
 
 
+# ── Cloudflare R2 for design previews, sample videos and music (owner, 2026-12-15) ──
+# Cloudinary's free plan ran out of credits because every visitor loads these files. When R2_ACCOUNT_ID,
+# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET and R2_PUBLIC_URL (the bucket's public https address) are in
+# .env, those files go to R2 instead (no download fees). Customers' own videos and card photos stay on Cloudinary.
+def r2_base():
+    """The bucket's public address when R2 is set up, else ''."""
+    need = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL")
+    if not all(os.environ.get(k) for k in need):
+        return ""
+    return os.environ["R2_PUBLIC_URL"].rstrip("/")
+
+
+def r2_upload(path, key):
+    """Uploads one file to the R2 bucket and returns its public address."""
+    import boto3, mimetypes
+    s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                      aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                      aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+    ctype = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+    s3.upload_file(str(path), os.environ["R2_BUCKET"], key,
+                   ExtraArgs={"ContentType": ctype, "CacheControl": "public, max-age=600"})
+    return f"{r2_base()}/{key}"
+
+
 def _upload_once(path, public_id, kind, seen):
     """Uploads a preview file unless the same file (same size and time) was uploaded before."""
-    import cloudinary.uploader
     st = path.stat()
     key, stamp = public_id, f"{st.st_size}:{int(st.st_mtime)}"
-    if seen.get(key, {}).get("stamp") == stamp:
-        return seen[key]["url"]
+    r2 = r2_base()
+    old = seen.get(key, {})
+    if old.get("stamp") == stamp and (not r2 or old.get("url", "").startswith(r2)):
+        return old["url"]
+    if r2:  # new home for these files; an older Cloudinary copy is simply no longer used
+        url = r2_upload(path, public_id + path.suffix.lower())
+        seen[key] = {"stamp": stamp, "url": url}
+        return url
+    import cloudinary.uploader
     up = cloudinary.uploader.upload(str(path), public_id=public_id, overwrite=True, invalidate=True,
                                     resource_type=kind)
     seen[key] = {"stamp": stamp, "url": up["secure_url"]}

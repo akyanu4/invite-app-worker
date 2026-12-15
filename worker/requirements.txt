@@ -4,3 +4,4 @@ Pillow
 python-dotenv
 cloudinary
 anthropic
+boto3
