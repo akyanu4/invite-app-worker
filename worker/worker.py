@@ -4107,7 +4107,7 @@ def mode_api(interval):
     # the database is awake anyway and more orders tend to follow.
     idle = max(1.0, float(os.environ.get("INVITE_IDLE_POLL_MINUTES", "15"))) * 60
     busy_until = time.time() + 300
-    samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "1") != "0" and not orders_only
+    samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "0") == "1" and not orders_only
     failed = set()
     new_previews = 0
 
@@ -4168,6 +4168,9 @@ def mode_api(interval):
                 except Exception:
                     traceback.print_exc()
                     first = None
+                if first and first[0] == "sample" and not samples_on:
+                    failed.add(first[1])  # sample videos are switched off: skip, previews carry on
+                    continue
                 if first:
                     what, fname = first
                     try:
