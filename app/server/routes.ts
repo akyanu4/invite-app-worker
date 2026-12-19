@@ -717,6 +717,16 @@ async function route(req: Request): Promise<Response> {
       );
       return json({ job: o ? o.job : null });
     }
+    if (m === 'POST' && b === 'relink') {
+      // only swaps the video addresses of an existing order (e.g. after moving the files to another storage);
+      // the order's status is not touched and no e-mail is sent
+      const x = await body(req);
+      await q(
+        'UPDATE orders SET preview_url = COALESCE($2, preview_url), final_url = COALESCE($3, final_url) WHERE id = $1',
+        [str(x.id, 64), x.preview_url ? str(x.preview_url, 500) : null, x.final_url ? str(x.final_url, 500) : null]
+      );
+      return json({ ok: true });
+    }
     if (m === 'POST' && b === 'complete') {
       const x = await body(req);
       // hold: the quality check found something it could not fix (words on flowers, overlapping lines...);
