@@ -703,6 +703,24 @@ async function route(req: Request): Promise<Response> {
       }
       return json({ ok: true });
     }
+    if (m === 'POST' && b === 'shops' && c && d === 'ad') {
+      // the owner corrects a shop's end card (name, line about them, phone, address); the logo and on/off stay as the shop set them
+      const x = await body(req);
+      const u = await one('SELECT * FROM users WHERE id = $1', [c]);
+      if (!u || u.kind === 'customer') throw new HttpError(404, 'Shop not found.');
+      const old = u.ad || {};
+      const ad = cleanAd({
+        ...old,
+        name: x.name ?? old.name,
+        tagline: x.tagline ?? old.tagline,
+        phone: x.phone ?? old.phone,
+        address: x.address ?? old.address,
+        enabled: typeof x.enabled === 'boolean' ? x.enabled : old.enabled,
+      });
+      if (ad.enabled && !ad.name) throw new HttpError(400, 'Enter the name to show at the end of the videos.');
+      await q('UPDATE users SET ad = $2 WHERE id = $1', [c, JSON.stringify(ad)]);
+      return json({ ok: true });
+    }
     if (m === 'POST' && b === 'shops' && c) {
       const x = await body(req);
       await q('UPDATE users SET status = $2 WHERE id = $1', [c, x.approve ? 'approved' : 'rejected']);

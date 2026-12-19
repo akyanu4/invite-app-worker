@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
@@ -40,6 +40,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [expires, setExpires] = useState('');
   const [note, setNote] = useState('');
   const [remakeFor, setRemakeFor] = useState<string | null>(null);
+  const [cardFor, setCardFor] = useState<string | null>(null);
+  const [card, setCard] = useState({ name: '', tagline: '', phone: '', address: '' });
   const [remakeNote, setRemakeNote] = useState('');
   const startRemake = (id: string) => {
     setRemakeFor(id);
@@ -277,6 +279,45 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                   {u.name} · {u.phone}
                   {u.city ? ` · ${u.city}` : ''}
                 </Text>
+                {u.kind !== 'customer' && (
+                  <Pressable
+                    hitSlop={6}
+                    style={{ marginTop: 8 }}
+                    onPress={() => {
+                      setCardFor(cardFor === u.id ? null : u.id);
+                      setCard({ name: u.ad?.name ?? '', tagline: u.ad?.tagline ?? '', phone: u.ad?.phone ?? '', address: u.ad?.address ?? '' });
+                    }}
+                  >
+                    <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>
+                      {cardFor === u.id ? 'Close shop card' : 'Edit shop card (end of videos)'}
+                    </Text>
+                  </Pressable>
+                )}
+                {cardFor === u.id && (
+                  <View style={{ marginTop: 10 }}>
+                    <Field label="Name shown" value={card.name} onChange={(v) => setCard((c) => ({ ...c, name: v }))} />
+                    <Field label="A line about the shop" value={card.tagline} onChange={(v) => setCard((c) => ({ ...c, tagline: v }))} autoCap="sentences" note="Up to 160 characters; long lines wrap onto more lines." />
+                    <Field label="Phone / WhatsApp" value={card.phone} onChange={(v) => setCard((c) => ({ ...c, phone: v }))} keyboard="phone-pad" />
+                    <Field label="Address" value={card.address} onChange={(v) => setCard((c) => ({ ...c, address: v }))} autoCap="sentences" />
+                    <View style={[s.row, { gap: 10 }]}>
+                      <Button
+                        title="Save shop card"
+                        busy={busy === `c-${u.id}`}
+                        disabled={!!busy}
+                        style={{ flex: 1, height: 44 }}
+                        onPress={() => {
+                          const id = u.id;
+                          act(`c-${id}`, async () => {
+                            await adminShopCard(id, card);
+                            setCardFor(null);
+                          });
+                        }}
+                      />
+                      <Button title="Cancel" variant="secondary" style={{ flex: 1, height: 44 }} onPress={() => setCardFor(null)} />
+                    </View>
+                    <Text style={[s.small, { marginTop: 6 }]}>New and re-made videos use these details. Videos already made keep the old ones.</Text>
+                  </View>
+                )}
                 <View style={[s.row, { marginTop: 10 }]}>
                   {u.status !== 'approved' && (
                     <Button
