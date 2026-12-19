@@ -4275,8 +4275,9 @@ def mode_api(interval):
                         log("could not make the sample video for", name, ":", e)
                         failed.add(name)  # skip this design until the worker restarts; carry on with the rest
                     continue
-            if time.time() >= busy_until and r2_base():
-                # idle: move the already-made sample videos from Cloudinary to R2, one at a time
+            if time.time() >= busy_until and r2_base() and os.environ.get("INVITE_MOVE_SAMPLES") == "1":
+                # idle: move the already-made sample videos from Cloudinary to R2, one at a time (off unless
+                # INVITE_MOVE_SAMPLES=1: it downloads each video from Cloudinary, which uses Cloudinary bandwidth)
                 try:
                     if migrate_one_sample_to_r2(failed_move):
                         pending[0] = True
