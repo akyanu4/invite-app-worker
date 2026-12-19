@@ -431,6 +431,20 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                   {o.promo_code ? ` · promo ${o.promo_code}` : ''}
                   {o.error ? ` · ${o.error}` : ''}
                 </Text>
+                {(!!o.preview_url || !!o.final_url) && (
+                  <View style={[s.row, { marginTop: 6, gap: 16 }]}>
+                    {!!o.preview_url && (
+                      <Pressable onPress={() => Linking.openURL(o.preview_url!)} hitSlop={6}>
+                        <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Watch preview</Text>
+                      </Pressable>
+                    )}
+                    {!!o.final_url && (
+                      <Pressable onPress={() => Linking.openURL(o.final_url!)} hitSlop={6}>
+                        <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Watch full video</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
               </Row>
             ))}
           </View>
