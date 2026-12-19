@@ -4148,6 +4148,23 @@ def prune_old_videos(base):
         for i in range(0, len(old), 100):
             cloudinary.api.delete_resources(old[i:i + 100], resource_type="video", invalidate=True)
         gone += len(old)
+    if r2_base():  # the same keep-days rule for customers' videos stored in R2
+        try:
+            import boto3
+            s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                              aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                              aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+            for folder in (f"{base}/final/", f"{base}/previews/"):
+                old = []
+                for page in s3.get_paginator("list_objects_v2").paginate(Bucket=os.environ["R2_BUCKET"], Prefix=folder):
+                    for o in page.get("Contents", []):
+                        if o["LastModified"] < cutoff and o["Key"].startswith(folder):
+                            old.append({"Key": o["Key"]})
+                for i in range(0, len(old), 500):
+                    s3.delete_objects(Bucket=os.environ["R2_BUCKET"], Delete={"Objects": old[i:i + 500]})
+                gone += len(old)
+        except Exception as e:
+            log("could not tidy old R2 videos:", e)
     if gone:
         log(f"storage: deleted {gone} videos and previews older than {days:g} days")
 
@@ -4308,12 +4325,17 @@ def mode_api(interval):
         out, prev = OUTPUT / f"{jid}.mp4", OUTPUT / f"{jid}_preview.mp4"
         try:
             render_job(job, out, preview_path=prev)
-            upp = cloudinary.uploader.upload_large(str(prev), resource_type="video",
-                                                   public_id=f"{base}/previews/{jid}", overwrite=True)
-            upf = cloudinary.uploader.upload_large(str(out), resource_type="video", overwrite=True,
-                                                   public_id=f"{base}/final/{jid}-{secrets.token_hex(12)}")
+            if r2_base():  # customers' videos go to R2 too (no Cloudinary credits used)
+                pu = r2_upload(prev, f"{base}/previews/{jid}.mp4")
+                fu = r2_upload(out, f"{base}/final/{jid}-{secrets.token_hex(12)}.mp4")
+            else:
+                upp = cloudinary.uploader.upload_large(str(prev), resource_type="video",
+                                                       public_id=f"{base}/previews/{jid}", overwrite=True)
+                upf = cloudinary.uploader.upload_large(str(out), resource_type="video", overwrite=True,
+                                                       public_id=f"{base}/final/{jid}-{secrets.token_hex(12)}")
+                pu, fu = upp["secure_url"], upf["secure_url"]
             crit = (job.get("quality") or {}).get("critical") or []
-            done = {"id": job["id"], "preview_url": upp["secure_url"], "final_url": upf["secure_url"],
+            done = {"id": job["id"], "preview_url": pu, "final_url": fu,
                     "extracted": job.get("extracted_from_card")}
             if crit and os.environ.get("INVITE_HOLD_ON_CRITICAL", "1") != "0":
                 # the quality check found something it could not fix: the video waits for a look in the
