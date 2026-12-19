@@ -3674,6 +3674,8 @@ def sample_is_fresh(name, tpl=None):
     info = sample_info(name)
     if not info.get("url"):
         return False
+    if r2_base() and not info["url"].startswith(r2_base()):
+        return False  # still on Cloudinary: make it again; it is uploaded to R2 (no Cloudinary credits)
     tpl2, adir, odir = load_design(name)
     tpl = tpl or tpl2
     fp = design_fingerprint(name, tpl, adir, "sample")
@@ -3753,11 +3755,16 @@ def next_missing_sample(skip=()):
     """The next design whose full sample video is missing or out of date: designs with no sample at all
     first, then those whose sample is older than the design (in the app's order)."""
     # designs of their own before colour variations (mixes), then in the app's order
-    todo = [(bool(sample_info(name).get("url")), not (TEMPLATES / name / "template.json").exists(),
+    def _story(name, tpl):
+        try:
+            return "story" in name or design_theme(name, tpl) == "Stories"
+        except Exception:
+            return "story" in name
+    todo = [(not _story(name, tpl), bool(sample_info(name).get("url")), not (TEMPLATES / name / "template.json").exists(),
              tpl.get("order", 100), name)
             for name, tpl in list_templates() if name not in skip and not sample_is_fresh(name, tpl)
             and not (on_hold(name) and sample_info(name).get("url"))]
-    return min(todo)[3] if todo else None
+    return min(todo)[4] if todo else None
 
 
 def style_codes():
@@ -4167,7 +4174,7 @@ def mode_api(interval):
     # the database is awake anyway and more orders tend to follow.
     idle = max(1.0, float(os.environ.get("INVITE_IDLE_POLL_MINUTES", "15"))) * 60
     busy_until = time.time() + 300
-    samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "0") == "1" and not orders_only
+    samples_on = (os.environ.get("INVITE_SAMPLE_VIDEOS", "0") == "1" or bool(r2_base())) and not orders_only
     failed = set()
     failed_move = set()  # sample videos that could not be moved to R2 (tried again after a restart)
     new_previews = 0
