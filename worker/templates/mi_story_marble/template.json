@@ -525,6 +525,9 @@
     {
       "id": "event",
       "repeat": "events",
+      "look": {
+        "max_text_width": 640
+      },
       "start_frame": 660,
       "end_frame": 960,
       "transition_in": "fade",
