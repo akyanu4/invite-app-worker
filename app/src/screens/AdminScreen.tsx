@@ -431,8 +431,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                   {o.promo_code ? ` · promo ${o.promo_code}` : ''}
                   {o.error ? ` · ${o.error}` : ''}
                 </Text>
-                {(!!o.preview_url || !!o.final_url) && (
-                  <View style={[s.row, { marginTop: 6, gap: 16 }]}>
+                {(!!o.preview_url || !!o.final_url || o.status === 'ready' || o.status === 'failed') && (
+                  <View style={[s.row, { marginTop: 6, gap: 16, flexWrap: 'wrap' }]}>
                     {!!o.preview_url && (
                       <Pressable onPress={() => Linking.openURL(o.preview_url!)} hitSlop={6}>
                         <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Watch preview</Text>
@@ -441,6 +441,20 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                     {!!o.final_url && (
                       <Pressable onPress={() => Linking.openURL(o.final_url!)} hitSlop={6}>
                         <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>Watch full video</Text>
+                      </Pressable>
+                    )}
+                    {(o.status === 'ready' || o.status === 'failed') && (
+                      <Pressable
+                        disabled={!!busy}
+                        hitSlop={6}
+                        onPress={async () => {
+                          if (await confirm('Make this video again?', 'The current video stops working and a new one is made with the latest designs. If the customer signed in with Google, they get the "video is ready" email again when it finishes.'))
+                            act(`re-${o.id}`, () => adminOrder(o.id, 'remake'));
+                        }}
+                      >
+                        <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>
+                          {busy === `re-${o.id}` ? 'Queuing…' : 'Make again'}
+                        </Text>
                       </Pressable>
                     )}
                   </View>
