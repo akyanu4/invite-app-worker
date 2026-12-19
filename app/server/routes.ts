@@ -92,9 +92,9 @@ function cleanAd(x: any) {
   return {
     enabled: x?.enabled === true,
     name: str(x?.name, 60),
-    tagline: str(x?.tagline, 80),
+    tagline: str(x?.tagline, 160),
     phone: str(x?.phone, 40),
-    address: str(x?.address, 100),
+    address: str(x?.address, 160),
     logo_url: LOGO_URL.test(logo) ? logo : '',
   };
 }
