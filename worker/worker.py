@@ -3922,6 +3922,36 @@ def design_is_animated(tpl):
     return any(x.get("type") == "clip" for sc in tpl.get("scenes", []) for x in sc.get("slots", []))
 
 
+def migrate_one_sample_to_r2(skip):
+    """When R2 is set up: moves ONE already-made full sample video from Cloudinary to R2 (downloads it once, uploads it,
+    points sample.json at the new address). Returns the design's name, or None when none are left. A failed one is
+    added to `skip` so the rest carry on. The Cloudinary copy is not deleted."""
+    r2 = r2_base()
+    if not r2:
+        return None
+    base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
+    for name, _tpl in list_templates():
+        if name in skip:
+            continue
+        info = sample_info(name)
+        url = info.get("url", "")
+        if not url or url.startswith(r2):
+            continue
+        tmp = OUTPUT / f"sample_{name}_move.mp4"
+        try:
+            urllib.request.urlretrieve(url, str(tmp))
+            new = r2_upload(tmp, f"{base}/templates/{name}_sample.mp4")
+            (load_design(name)[2] / "sample.json").write_text(json.dumps({**info, "url": new}), encoding="utf-8")
+            log("sample video moved to R2:", name)
+        except Exception as e:
+            skip.add(name)
+            log("could not move the sample video of", name, "to R2:", str(e)[:120])
+        finally:
+            tmp.unlink(missing_ok=True)
+        return name
+    return None
+
+
 _R2_MIGRATED = [False]
 
 
@@ -4139,6 +4169,7 @@ def mode_api(interval):
     busy_until = time.time() + 300
     samples_on = os.environ.get("INVITE_SAMPLE_VIDEOS", "0") == "1" and not orders_only
     failed = set()
+    failed_move = set()  # sample videos that could not be moved to R2 (tried again after a restart)
     new_previews = 0
 
     code_files = [Path(__file__).resolve(), Path(__file__).resolve().parent / "openings.py"]
@@ -4244,6 +4275,15 @@ def mode_api(interval):
                         log("could not make the sample video for", name, ":", e)
                         failed.add(name)  # skip this design until the worker restarts; carry on with the rest
                     continue
+            if time.time() >= busy_until and r2_base():
+                # idle: move the already-made sample videos from Cloudinary to R2, one at a time
+                try:
+                    if migrate_one_sample_to_r2(failed_move):
+                        pending[0] = True
+                        _publish_quietly()
+                        continue
+                except Exception:
+                    traceback.print_exc()
             if pending[0]:  # nothing more to make: send what the last batch added
                 _publish_quietly(now=True)
             if not orders_only:  # idle: the storage rule (one machine looks after it)
