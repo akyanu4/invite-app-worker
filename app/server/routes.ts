@@ -111,6 +111,20 @@ async function alertEmail(text: string): Promise<string> {
   return sendMail(env('ADMIN_EMAIL', '') || env('GMAIL_USER', ''), text.split('\n')[0].slice(0, 120), text);
 }
 
+/** Tells a signed-in customer that their video is ready (or made again, with the owner's note) and uses the note up. */
+async function mailOrderReady(id: string) {
+  const o = await one('SELECT u.email, u.name, o.remake_note FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = $1', [id]).catch(() => null);
+  if (!o?.email) return;
+  const site = env('PUBLIC_URL', 'https://quickinvitations.vercel.app');
+  const note = String(o.remake_note || '').trim();
+  const where = `Open ${site} and find it under Your videos on the home screen to watch it and share it on WhatsApp.`;
+  const text = note
+    ? `Assalamu alaikum ${o.name || ''},\n\n${note}\n\n${where}\n\nQuick Invitations`
+    : `Assalamu alaikum ${o.name || ''},\n\nYour invitation video is ready. ${where}\n\nQuick Invitations`;
+  await sendMail(o.email, note ? 'Your invitation video was made again' : 'Your invitation video is ready', text).catch(() => null);
+  if (note) await q('UPDATE orders SET remake_note = NULL WHERE id = $1', [id]).catch(() => null);
+}
+
 async function sendMail(to: string, subject: string, text: string): Promise<string> {
   const user = env('GMAIL_USER', '');
   const pass = env('GMAIL_APP_PASSWORD', '').replace(/\s+/g, '');
@@ -669,13 +683,17 @@ async function route(req: Request): Promise<Response> {
     }
     if (m === 'POST' && b === 'orders' && c && (d === 'release' || d === 'remake')) {
       // a held video: send it to the customer as it is, or make it again (e.g. after a fix on the PC)
-      if (d === 'release')
-        await q("UPDATE orders SET status = 'ready', error = NULL, updated_at = now() WHERE id = $1 AND status = 'review'", [c]);
-      else
+      if (d === 'release') {
+        const r = await q("UPDATE orders SET status = 'ready', error = NULL, updated_at = now() WHERE id = $1 AND status = 'review' RETURNING id", [c]);
+        if (r.length) await mailOrderReady(c);
+      } else {
+        const x = await body(req).catch(() => ({} as any));
+        const note = str(x?.note, 400).trim();
         await q(
-          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
-          [c]
+          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
+          [c, note || null]
         );
+      }
       return json({ ok: true });
     }
     if (m === 'POST' && b === 'shops' && c) {
@@ -744,12 +762,8 @@ async function route(req: Request): Promise<Response> {
       );
       if (x.hold) await alertOrder('held', str(x.id, 64), str(x.review_note, 500) || 'Held for a quality look');
       else {
-        // the customer signed in with Google: tell them the video is ready
-        const who = await one('SELECT u.email, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = $1', [str(x.id, 64)]).catch(() => null);
-        if (who?.email) {
-          const site = env('PUBLIC_URL', 'https://quickinvitations.vercel.app');
-          await sendMail(who.email, 'Your invitation video is ready', `Assalamu alaikum ${who.name || ''},\n\nYour invitation video is ready. Open ${site} and find it under Your videos on the home screen to watch it and share it on WhatsApp.\n\nQuick Invitations`);
-        }
+        // the customer signed in with Google: tell them the video is ready (with the owner's note if it was made again)
+        await mailOrderReady(str(x.id, 64));
       }
       return json({ ok: true });
     }

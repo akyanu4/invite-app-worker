@@ -64,6 +64,8 @@ const SCHEMA = [
      note TEXT NOT NULL DEFAULT '',
      created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   // a shop's own card at the end of its videos ("Video invitation by ..."): name, line, phone, address, logo
+  // a note from the owner to the customer when a video is made again; it goes out in the "ready" e-mail
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS remake_note TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS ad JSONB`,
   // customers sign up too (kind 'customer'): their first video is free during the launch offer (free_used)
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'shop'`,

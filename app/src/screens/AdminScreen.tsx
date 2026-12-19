@@ -39,6 +39,39 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [maxUses, setMaxUses] = useState('');
   const [expires, setExpires] = useState('');
   const [note, setNote] = useState('');
+  const [remakeFor, setRemakeFor] = useState<string | null>(null);
+  const [remakeNote, setRemakeNote] = useState('');
+  const startRemake = (id: string) => {
+    setRemakeFor(id);
+    setRemakeNote('We made your invitation video even better. Please use this new version. Apologies for any trouble.');
+  };
+  const remakeBox = (o: { id: string }) =>
+    remakeFor === o.id ? (
+      <View style={{ marginTop: 12 }}>
+        <Field
+          label="Message to the customer"
+          value={remakeNote}
+          onChange={setRemakeNote}
+          autoCap="sentences"
+          note="Emailed with the new video when it is ready, if the customer signed in with Google. Clear it to send the usual ready email."
+        />
+        <View style={[s.row, { marginTop: 8, gap: 10 }]}>
+          <Button
+            title="Make again"
+            icon="refresh"
+            busy={busy === `re-${o.id}`}
+            disabled={!!busy}
+            style={{ flex: 1, height: 44 }}
+            onPress={() => {
+              const n = remakeNote;
+              setRemakeFor(null);
+              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n));
+            }}
+          />
+          <Button title="Cancel" variant="secondary" style={{ flex: 1, height: 44 }} onPress={() => setRemakeFor(null)} />
+        </View>
+      </View>
+    ) : null;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -173,12 +206,10 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                       disabled={!!busy}
                       style={{ flex: 1, height: 44 }}
                       busy={busy === `re-${o.id}`}
-                      onPress={async () => {
-                        if (await confirm('Make this video again?', 'It goes back in the queue and is made with the latest designs.'))
-                          act(`re-${o.id}`, () => adminOrder(o.id, 'remake'));
-                      }}
+                      onPress={() => startRemake(o.id)}
                     />
                   </View>
+                  {remakeBox(o)}
                 </Row>
               ))}
             </View>
@@ -447,10 +478,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                       <Pressable
                         disabled={!!busy}
                         hitSlop={6}
-                        onPress={async () => {
-                          if (await confirm('Make this video again?', 'The current video stops working and a new one is made with the latest designs. If the customer signed in with Google, they get the "video is ready" email again when it finishes.'))
-                            act(`re-${o.id}`, () => adminOrder(o.id, 'remake'));
-                        }}
+                        onPress={() => startRemake(o.id)}
                       >
                         <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>
                           {busy === `re-${o.id}` ? 'Queuing…' : 'Make again'}
@@ -459,6 +487,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                     )}
                   </View>
                 )}
+                {remakeBox(o)}
               </Row>
             ))}
           </View>
