@@ -3922,10 +3922,40 @@ def design_is_animated(tpl):
     return any(x.get("type") == "clip" for sc in tpl.get("scenes", []) for x in sc.get("slots", []))
 
 
+_R2_MIGRATED = [False]
+
+
+def _migrate_previews_to_r2():
+    """Once per run, when R2 is set up: copies each design's existing preview picture and clip from this PC to R2
+    (previews that did not change were never re-uploaded, so they would stay on Cloudinary). Nothing is deleted."""
+    if _R2_MIGRATED[0] or not r2_base():
+        return
+    _R2_MIGRATED[0] = True
+    base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
+    r2, seen, n = r2_base(), _seen(), 0
+    for name, _tpl in list_templates():
+        odir = load_design(name)[2]
+        for key, fname, kind in ((f"{base}/templates/{name}", "preview.jpg", "image"),
+                                 (f"{base}/templates/{name}_preview", "preview.mp4", "video")):
+            f = odir / fname
+            if seen.get(key, {}).get("url", "").startswith(r2) or not f.exists():
+                continue
+            try:
+                _upload_once(f, key, kind, seen)
+                n += 1
+            except Exception as e:
+                log("could not move", key, "to R2:", str(e)[:120])
+            if n and n % 25 == 0:
+                _save_seen(seen)
+    _save_seen(seen)
+    log(f"R2: moved {n} preview file(s) from this PC to the R2 bucket")
+
+
 def publish_catalog():
     """Sends the design list to the app straight away, with every preview uploaded so far. Draws nothing:
     designs whose preview isn't ready yet join the list when it is (see refresh_one_preview)."""
     import cloudinary.uploader
+    _migrate_previews_to_r2()
     codes = style_codes()
     seen = _seen()
     base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
