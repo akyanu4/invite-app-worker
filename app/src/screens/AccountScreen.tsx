@@ -295,7 +295,8 @@ function ShopAdForm(props: { shop: ShopUser; onSaved: (u: ShopUser) => void }) {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) return notify('Permission needed', 'Allow photo access to choose your logo.');
     }
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    // quality 1 keeps the file as it is: any lower value turns a transparent PNG into a JPEG with a white box
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     if (!res.canceled && res.assets?.[0]) setLogo({ uri: res.assets[0].uri, mimeType: res.assets[0].mimeType });
   }
 

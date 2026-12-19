@@ -2987,6 +2987,28 @@ def save_the_date_from_events(fields, events):
     return f
 
 
+def _clear_white_box(img):
+    """A logo saved without transparency usually sits in a white (or near-white) box: the white that touches the
+    picture's edge is made transparent, so the logo sits straight on the card. Logos that already have
+    transparency, or that have no white border, are left as they are."""
+    a = np.asarray(img)
+    if a[..., 3].min() < 250:
+        return img
+    rgb = a[..., :3].astype(np.int16)
+    near_white = (rgb.min(axis=2) >= 236).astype(np.uint8)
+    h, w = near_white.shape
+    border = np.concatenate([near_white[0], near_white[-1], near_white[:, 0], near_white[:, -1]])
+    if border.mean() < 0.9:  # the edge is not white: nothing to remove
+        return img
+    n, lab = cv2.connectedComponents(near_white, connectivity=4)
+    edge_labels = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    box = np.isin(lab, list(edge_labels)).astype(np.uint8)
+    alpha = (1 - cv2.GaussianBlur(box.astype(np.float32), (0, 0), 1.0)) * 255
+    out = a.copy()
+    out[..., 3] = np.minimum(out[..., 3], alpha.astype(np.uint8))
+    return Image.fromarray(out, "RGBA")
+
+
 def shop_end_card(ad, tpl, tname, last, work, seconds=4.0):
     """The videographer's or shop's own card at the very end ("Video invitation by ..."): their name, a line about
     them, phone, address and logo, on the same moving background as the invitation's last card, with a soft panel
@@ -3026,7 +3048,7 @@ def shop_end_card(ad, tpl, tname, last, work, seconds=4.0):
             else:
                 with urllib.request.urlopen(src, timeout=20) as fh:
                     path.write_bytes(fh.read())
-            logo = Image.open(path).convert("RGBA")
+            logo = _clear_white_box(Image.open(path).convert("RGBA"))
             logo.thumbnail((360, 300), Image.LANCZOS)
         except Exception as e:
             log("could not use the shop logo:", e)
@@ -3041,12 +3063,41 @@ def shop_end_card(ad, tpl, tname, last, work, seconds=4.0):
             rows.append(((("Call / WhatsApp  " + v) if key == "phone" else v), kind, size,
                          "name" if key == "phone" else "small", 30))
 
-    def fitted(text, kind, size, max_w=900):
+    def fitted(text, kind, size, max_w=780):
         while size > 26 and font(kind, size).getbbox(text)[2] - font(kind, size).getbbox(text)[0] > max_w:
             size -= 4
         return size
 
-    rows = [(t, k, fitted(t, k, z) if t != "__logo__" else z, c, g) for t, k, z, c, g in rows]
+    def wrapped(text, kind, size, max_w=780):
+        """A long line is broken into several lines (greedy, by words) instead of running off the card."""
+        w = lambda t: font(kind, size).getbbox(t)[2] - font(kind, size).getbbox(t)[0]
+        if w(text) <= max_w:
+            return [text]
+        lines, cur = [], ""
+        for word in text.split():
+            trial = (cur + " " + word).strip()
+            if cur and w(trial) > max_w:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = trial
+        if cur:
+            lines.append(cur)
+        return lines
+
+    # a little shrinking first (names and phone numbers stay on one line when they can), then new lines
+    min_size = {"script": 76, "caps": 44, "serif": 40}
+    out_rows = []
+    for t, k, z, c, g in rows:
+        if t == "__logo__":
+            out_rows.append((t, k, z, c, g))
+            continue
+        z = fitted(t, k, z)
+        z = max(z, min_size.get(k, 40)) if k != "caps" or t.startswith("Call") else z
+        parts = wrapped(t, k, z)
+        for i, part in enumerate(parts):
+            out_rows.append((part, k, z, c, g if i == len(parts) - 1 else 16))
+    rows = out_rows
     heights = []
     for text, kind, size, _, gap in rows:
         if text == "__logo__":
