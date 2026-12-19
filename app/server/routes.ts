@@ -689,9 +689,16 @@ async function route(req: Request): Promise<Response> {
       } else {
         const x = await body(req).catch(() => ({} as any));
         const note = str(x?.note, 400).trim();
+        // the shop's end card as it is saved now (a corrected tagline, a new logo), not as it was when the order was placed
+        let freshJob: string | null = null;
+        const row = await one('SELECT o.job, u.kind, u.status, u.ad FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.id = $1', [c]).catch(() => null);
+        if (row?.job && row.kind && row.kind !== 'customer' && row.status !== 'rejected' && row.ad?.enabled && row.ad?.name) {
+          const ad = cleanAd(row.ad);
+          freshJob = JSON.stringify({ ...row.job, shop_ad: { name: ad.name, tagline: ad.tagline, phone: ad.phone, address: ad.address, logo_url: ad.logo_url } });
+        }
         await q(
-          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
-          [c, note || null]
+          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, job = COALESCE($3::jsonb, job), created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
+          [c, note || null, freshJob]
         );
       }
       return json({ ok: true });
