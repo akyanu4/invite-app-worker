@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, uploadCard, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
@@ -41,7 +42,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [note, setNote] = useState('');
   const [remakeFor, setRemakeFor] = useState<string | null>(null);
   const [cardFor, setCardFor] = useState<string | null>(null);
-  const [card, setCard] = useState({ name: '', tagline: '', phone: '', address: '' });
+  const [card, setCard] = useState({ name: '', tagline: '', phone: '', address: '', logo_url: '', enabled: true });
+  const [newLogo, setNewLogo] = useState<{ uri: string; mimeType?: string | null } | null>(null);
   const [remakeNote, setRemakeNote] = useState('');
   const startRemake = (id: string) => {
     setRemakeFor(id);
@@ -285,7 +287,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                     style={{ marginTop: 8 }}
                     onPress={() => {
                       setCardFor(cardFor === u.id ? null : u.id);
-                      setCard({ name: u.ad?.name ?? '', tagline: u.ad?.tagline ?? '', phone: u.ad?.phone ?? '', address: u.ad?.address ?? '' });
+                      setNewLogo(null);
+                      setCard({ name: u.ad?.name ?? '', tagline: u.ad?.tagline ?? '', phone: u.ad?.phone ?? '', address: u.ad?.address ?? '', logo_url: u.ad?.logo_url ?? '', enabled: u.ad?.enabled ?? true });
                     }}
                   >
                     <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>
@@ -299,6 +302,31 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                     <Field label="A line about the shop" value={card.tagline} onChange={(v) => setCard((c) => ({ ...c, tagline: v }))} autoCap="sentences" note="Up to 160 characters; long lines wrap onto more lines." />
                     <Field label="Phone / WhatsApp" value={card.phone} onChange={(v) => setCard((c) => ({ ...c, phone: v }))} keyboard="phone-pad" />
                     <Field label="Address" value={card.address} onChange={(v) => setCard((c) => ({ ...c, address: v }))} autoCap="sentences" />
+                    <View style={[s.row, { marginBottom: 12 }]}>
+                      {(newLogo?.uri || card.logo_url) ? (
+                        <Image source={{ uri: newLogo?.uri || card.logo_url }} style={{ width: 56, height: 56, borderRadius: 10, marginRight: 12, backgroundColor: C.surface }} resizeMode="contain" />
+                      ) : null}
+                      <Button
+                        title={newLogo || card.logo_url ? 'Change logo' : 'Add logo'}
+                        icon="image-outline"
+                        variant="secondary"
+                        style={{ flex: 1, height: 44 }}
+                        onPress={async () => {
+                          if (Platform.OS !== 'web') {
+                            const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+                            if (!perm.granted) return notify('Permission needed', 'Allow photo access to choose the logo.');
+                          }
+                          // quality 1 keeps a transparent PNG as it is
+                          const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+                          if (!res.canceled && res.assets?.[0]) setNewLogo({ uri: res.assets[0].uri, mimeType: res.assets[0].mimeType });
+                        }}
+                      />
+                    </View>
+                    <Pressable hitSlop={6} style={{ marginBottom: 12 }} onPress={() => setCard((c) => ({ ...c, enabled: !c.enabled }))}>
+                      <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>
+                        {card.enabled ? '☑ Show this card at the end of videos' : '☐ Show this card at the end of videos'}
+                      </Text>
+                    </Pressable>
                     <View style={[s.row, { gap: 10 }]}>
                       <Button
                         title="Save shop card"
@@ -308,7 +336,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                         onPress={() => {
                           const id = u.id;
                           act(`c-${id}`, async () => {
-                            await adminShopCard(id, card);
+                            const logo_url = newLogo ? await uploadCard(newLogo.uri, newLogo.mimeType, 'logo') : card.logo_url;
+                            await adminShopCard(id, { ...card, logo_url });
                             setCardFor(null);
                           });
                         }}
