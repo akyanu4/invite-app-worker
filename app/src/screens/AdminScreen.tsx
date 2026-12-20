@@ -49,6 +49,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   // another design or song for the same details: left alone, the order keeps its own
   const [pickDesign, setPickDesign] = useState<string | null>(null);
   const [pickSong, setPickSong] = useState<string | null>(null);
+  const [reread, setReread] = useState(false);
   // details corrected by hand before making again (the card photo is then not read again)
   const [edit, setEdit] = useState<{ fields: Record<string, string>; events: Record<string, string>[] } | null>(null);
   const SECOND = ['c2_bride_name', 'c2_bride_short', 'c2_bride_father', 'c2_bride_relation', 'c2_groom_name', 'c2_groom_short', 'c2_groom_father', 'c2_groom_relation'];
@@ -63,6 +64,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
     setEdit(null);
     setPickDesign(null);
     setPickSong(null);
+    setReread(false);
     if (!catalog) getCatalog().then(setCatalog).catch(() => null);
     setRemakeNote('We made your invitation video even better. Please use this new version. Apologies for any trouble.');
   };
@@ -104,6 +106,13 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
             </ScrollView>
           </View>
         )}
+        {o.extracted?.fields && !edit ? (
+          <Pressable hitSlop={6} style={{ marginTop: 6 }} onPress={() => setReread(!reread)}>
+            <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>
+              {reread ? '☑ Read the card photo again' : '☐ Read the card photo again (otherwise the details read before are reused)'}
+            </Text>
+          </Pressable>
+        ) : null}
         {o.extracted?.fields ? (
           <Pressable hitSlop={6} style={{ marginTop: 6, marginBottom: 4 }} onPress={() => (edit ? setEdit(null) : openEdit(o))}>
             <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>{edit ? 'Use the details as read' : 'Correct the details first (names, parents, dates)'}</Text>
@@ -139,7 +148,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
               setEdit(null);
               const pd = pickDesign;
               const ps = pickSong;
-              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n, { ...(ed ?? {}), ...(pd ? { template: pd } : {}), ...(ps !== null ? { music_id: ps } : {}) }));
+              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n, { ...(ed ?? {}), ...(reread ? { reread: true } : {}), ...(pd ? { template: pd } : {}), ...(ps !== null ? { music_id: ps } : {}) }));
             }}
           />
           <Button title="Cancel" variant="secondary" style={{ flex: 1, height: 44 }} onPress={() => setRemakeFor(null)} />

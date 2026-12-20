@@ -690,7 +690,7 @@ async function route(req: Request): Promise<Response> {
         const x = await body(req).catch(() => ({} as any));
         const note = str(x?.note, 400).trim();
         // the shop's end card as it is saved now (a corrected tagline, a new logo), not as it was when the order was placed
-        const row = await one('SELECT o.job, u.kind, u.status, u.ad FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.id = $1', [c]).catch(() => null);
+        const row = await one('SELECT o.job, o.extracted, u.kind, u.status, u.ad FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.id = $1', [c]).catch(() => null);
         let job: any = row?.job ?? null;
         if (job && row.kind && row.kind !== 'customer' && row.status !== 'rejected' && row.ad?.enabled && row.ad?.name) {
           const ad = cleanAd(row.ad);
@@ -705,6 +705,14 @@ async function route(req: Request): Promise<Response> {
             : job.events;
           job = { ...job, fields, events, skip_card_reading: true };
         }
+        // the card photo is read once: a later make (another design or song, a corrected end card) reuses what was
+        // read, unless the admin asks for a new reading
+        let keepExtracted: string | null = null;
+        if (job && !(x?.fields && typeof x.fields === 'object') && x?.reread !== true && row?.extracted?.fields) {
+          job = { ...job, fields: row.extracted.fields, events: row.extracted.events ?? job.events, skip_card_reading: true };
+        } else if (job && x?.fields && typeof x.fields === 'object') {
+          keepExtracted = JSON.stringify({ fields: job.fields, events: job.events }); // the corrected details are the details from now on
+        }
         // another design or song for the same details
         let template: string | null = null;
         if (job && /^[a-z0-9_]{1,60}$/.test(str(x?.template, 60))) {
@@ -718,8 +726,8 @@ async function route(req: Request): Promise<Response> {
         }
         const freshJob: string | null = job ? JSON.stringify(job) : null;
         await q(
-          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, job = COALESCE($3::jsonb, job), template = COALESCE($4, template), created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
-          [c, note || null, freshJob, template]
+          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, job = COALESCE($3::jsonb, job), template = COALESCE($4, template), extracted = COALESCE($5::jsonb, extracted), created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
+          [c, note || null, freshJob, template, keepExtracted]
         );
       }
       return json({ ok: true });
@@ -816,7 +824,7 @@ async function route(req: Request): Promise<Response> {
       // hold: the quality check found something it could not fix (words on flowers, overlapping lines...);
       // the video waits in the admin's "Held videos" with the reasons until it is released or made again
       await q(
-        "UPDATE orders SET status = $5, preview_url = $2, final_url = $3, extracted = $4, error = $6, updated_at = now() WHERE id = $1",
+        "UPDATE orders SET status = $5, preview_url = $2, final_url = $3, extracted = COALESCE($4::jsonb, extracted), error = $6, updated_at = now() WHERE id = $1",
         [
           str(x.id, 64),
           str(x.preview_url, 500),
