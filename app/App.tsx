@@ -58,6 +58,8 @@ export default function App() {
   const [hasAdmin, setHasAdmin] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [route, setRoute] = useState<Route>({ name: 'home' });
+  // only this account's videos (entries from before accounts were tagged show to whoever is signed in)
+  const mine = shop ? history.filter((h) => !h.owner || h.owner === shop.id) : [];
 
   const refreshShop = useCallback(async () => {
     if (!(await getShopToken())) return setShop(null);
@@ -107,7 +109,7 @@ export default function App() {
           templates={templates}
           category={category}
           onCategory={setCategory}
-          history={shop ? history : []}
+          history={mine}
           config={config}
           shop={shop}
           onPickTemplate={(design) => setRoute({ name: 'template', design })}
@@ -128,7 +130,7 @@ export default function App() {
     case 'orders':
       screen = (
         <OrdersScreen
-          history={shop ? history : []}
+          history={mine}
           templates={templates}
           categories={categories}
           onBack={home}
@@ -250,6 +252,7 @@ export default function App() {
         fields,
         events,
         fromCard: request.kind === 'card',
+        owner: shop?.id,
         music: request.music.kind === 'upload' ? { kind: 'design' } : request.music,
       });
       screen = (

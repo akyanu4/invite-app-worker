@@ -152,6 +152,8 @@ export type HistoryItem = {
   fields: Fields;
   events: InviteEvent[];
   fromCard?: boolean;
+  /** The account that made it; entries saved before this was kept have none. */
+  owner?: string;
   /** Design or library music (an uploaded song is not kept on the phone). */
   music?: MusicChoice;
 };
