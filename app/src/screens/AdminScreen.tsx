@@ -45,11 +45,21 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [card, setCard] = useState({ name: '', tagline: '', phone: '', address: '', logo_url: '', enabled: true });
   const [newLogo, setNewLogo] = useState<{ uri: string; mimeType?: string | null } | null>(null);
   const [remakeNote, setRemakeNote] = useState('');
+  // details corrected by hand before making again (the card photo is then not read again)
+  const [edit, setEdit] = useState<{ fields: Record<string, string>; events: Record<string, string>[] } | null>(null);
+  const SECOND = ['c2_bride_name', 'c2_bride_short', 'c2_bride_father', 'c2_bride_relation', 'c2_groom_name', 'c2_groom_short', 'c2_groom_father', 'c2_groom_relation'];
+  const openEdit = (o: { extracted?: { fields?: any; events?: any[] } | null }) => {
+    const f: Record<string, string> = {};
+    for (const [k, v] of Object.entries(o.extracted?.fields ?? {})) f[k] = String(v ?? '');
+    for (const k of SECOND) if (!(k in f)) f[k] = '';
+    setEdit({ fields: f, events: (o.extracted?.events ?? []).map((e: any) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, String(v ?? '')]))) });
+  };
   const startRemake = (id: string) => {
     setRemakeFor(id);
+    setEdit(null);
     setRemakeNote('We made your invitation video even better. Please use this new version. Apologies for any trouble.');
   };
-  const remakeBox = (o: { id: string }) =>
+  const remakeBox = (o: { id: string; extracted?: { fields?: any; events?: any[] } | null }) =>
     remakeFor === o.id ? (
       <View style={{ marginTop: 12 }}>
         <Field
@@ -59,6 +69,27 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
           autoCap="sentences"
           note="Emailed with the new video when it is ready, if the customer signed in with Google. Clear it to send the usual ready email."
         />
+        {o.extracted?.fields ? (
+          <Pressable hitSlop={6} style={{ marginTop: 6, marginBottom: 4 }} onPress={() => (edit ? setEdit(null) : openEdit(o))}>
+            <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>{edit ? 'Use the details as read' : 'Correct the details first (names, parents, dates)'}</Text>
+          </Pressable>
+        ) : null}
+        {edit && (
+          <View style={{ marginTop: 6 }}>
+            <Text style={s.small}>The card photo is not read again; these details are used as they are. Keys starting c2_ are the second couple.</Text>
+            {Object.keys(edit.fields).map((k) => (
+              <Field key={k} label={k} value={edit.fields[k]} autoCap="none" onChange={(v) => setEdit((e) => (e ? { ...e, fields: { ...e.fields, [k]: v } } : e))} />
+            ))}
+            {edit.events.map((ev, i) => (
+              <View key={i} style={{ marginTop: 8 }}>
+                <Text style={[s.small, { fontFamily: F.semi }]}>Event {i + 1}</Text>
+                {Object.keys(ev).map((k) => (
+                  <Field key={k} label={k} value={ev[k]} autoCap="none" onChange={(v) => setEdit((e) => (e ? { ...e, events: e.events.map((x, j) => (j === i ? { ...x, [k]: v } : x)) } : e))} />
+                ))}
+              </View>
+            ))}
+          </View>
+        )}
         <View style={[s.row, { marginTop: 8, gap: 10 }]}>
           <Button
             title="Make again"
@@ -68,8 +99,10 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
             style={{ flex: 1, height: 44 }}
             onPress={() => {
               const n = remakeNote;
+              const ed = edit;
               setRemakeFor(null);
-              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n));
+              setEdit(null);
+              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n, ed ?? undefined));
             }}
           />
           <Button title="Cancel" variant="secondary" style={{ flex: 1, height: 44 }} onPress={() => setRemakeFor(null)} />

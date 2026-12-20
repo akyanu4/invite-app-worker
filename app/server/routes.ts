@@ -690,12 +690,22 @@ async function route(req: Request): Promise<Response> {
         const x = await body(req).catch(() => ({} as any));
         const note = str(x?.note, 400).trim();
         // the shop's end card as it is saved now (a corrected tagline, a new logo), not as it was when the order was placed
-        let freshJob: string | null = null;
         const row = await one('SELECT o.job, u.kind, u.status, u.ad FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.id = $1', [c]).catch(() => null);
-        if (row?.job && row.kind && row.kind !== 'customer' && row.status !== 'rejected' && row.ad?.enabled && row.ad?.name) {
+        let job: any = row?.job ?? null;
+        if (job && row.kind && row.kind !== 'customer' && row.status !== 'rejected' && row.ad?.enabled && row.ad?.name) {
           const ad = cleanAd(row.ad);
-          freshJob = JSON.stringify({ ...row.job, shop_ad: { name: ad.name, tagline: ad.tagline, phone: ad.phone, address: ad.address, logo_url: ad.logo_url } });
+          job = { ...job, shop_ad: { name: ad.name, tagline: ad.tagline, phone: ad.phone, address: ad.address, logo_url: ad.logo_url } };
         }
+        // details corrected by the admin: used as they are, the card photo is not read again
+        if (job && x?.fields && typeof x.fields === 'object') {
+          const fields: Record<string, string> = {};
+          for (const [k, v] of Object.entries(x.fields as Record<string, unknown>)) if (typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(k)) fields[k] = str(v, 400);
+          const events = Array.isArray(x.events)
+            ? (x.events as any[]).slice(0, 8).map((e) => Object.fromEntries(Object.entries(e || {}).filter(([k, v]) => typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(k)).map(([k, v]) => [k, str(v, 200)])))
+            : job.events;
+          job = { ...job, fields, events, skip_card_reading: true };
+        }
+        const freshJob: string | null = job ? JSON.stringify(job) : null;
         await q(
           "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, job = COALESCE($3::jsonb, job), created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
           [c, note || null, freshJob]
