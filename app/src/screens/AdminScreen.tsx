@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, uploadCard, getCatalog, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, uploadCard, uploadSong, getCatalog, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
@@ -50,6 +51,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [pickDesign, setPickDesign] = useState<string | null>(null);
   const [pickSong, setPickSong] = useState<string | null>(null);
   const [reread, setReread] = useState(false);
+  const [ownSong, setOwnSong] = useState<{ uri: string; name: string; mimeType?: string | null } | null>(null);
   // details corrected by hand before making again (the card photo is then not read again)
   const [edit, setEdit] = useState<{ fields: Record<string, string>; events: Record<string, string>[] } | null>(null);
   const SECOND = ['c2_bride_name', 'c2_bride_short', 'c2_bride_father', 'c2_bride_relation', 'c2_groom_name', 'c2_groom_short', 'c2_groom_father', 'c2_groom_relation'];
@@ -65,6 +67,7 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
     setPickDesign(null);
     setPickSong(null);
     setReread(false);
+    setOwnSong(null);
     if (!catalog) getCatalog().then(setCatalog).catch(() => null);
     setRemakeNote('We made your invitation video even better. Please use this new version. Apologies for any trouble.');
   };
@@ -93,14 +96,28 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
             <Text style={[s.small, { fontFamily: F.semi, marginTop: 8, marginBottom: 4 }]}>Song {pickSong === null ? '(unchanged)' : ''}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View style={{ marginRight: 6 }}>
-                <Chip label="Keep as it is" on={pickSong === null} onPress={() => setPickSong(null)} />
+                <Chip label="Keep as it is" on={pickSong === null && !ownSong} onPress={() => { setPickSong(null); setOwnSong(null); }} />
               </View>
               <View style={{ marginRight: 6 }}>
-                <Chip label="Design's own" on={pickSong === ''} onPress={() => setPickSong('')} />
+                <Chip label="Design's own" on={pickSong === ''} onPress={() => { setPickSong(''); setOwnSong(null); }} />
+              </View>
+              <View style={{ marginRight: 6 }}>
+                <Chip
+                  label={ownSong ? `Own song: ${ownSong.name.slice(0, 24)}` : 'Choose our own song…'}
+                  icon="musical-notes-outline"
+                  on={!!ownSong}
+                  onPress={async () => {
+                    const r = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true, multiple: false });
+                    if (!r.canceled && r.assets?.[0]) {
+                      setOwnSong({ uri: r.assets[0].uri, name: r.assets[0].name, mimeType: r.assets[0].mimeType });
+                      setPickSong(null);
+                    }
+                  }}
+                />
               </View>
               {catalog.music.map((m) => (
                 <View key={m.id} style={{ marginRight: 6 }}>
-                  <Chip label={m.title} on={pickSong === m.id} onPress={() => setPickSong(m.id)} />
+                  <Chip label={m.title} on={pickSong === m.id} onPress={() => { setPickSong(m.id); setOwnSong(null); }} />
                 </View>
               ))}
             </ScrollView>
@@ -148,7 +165,8 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
               setEdit(null);
               const pd = pickDesign;
               const ps = pickSong;
-              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n, { ...(ed ?? {}), ...(reread ? { reread: true } : {}), ...(pd ? { template: pd } : {}), ...(ps !== null ? { music_id: ps } : {}) }));
+              const own = ownSong;
+              act(`re-${o.id}`, async () => adminOrder(o.id, 'remake', n, { ...(ed ?? {}), ...(reread ? { reread: true } : {}), ...(pd ? { template: pd } : {}), ...(own ? { music_url: await uploadSong(own.uri, own.name, own.mimeType) } : ps !== null ? { music_id: ps } : {}) }));
             }}
           />
           <Button title="Cancel" variant="secondary" style={{ flex: 1, height: 44 }} onPress={() => setRemakeFor(null)} />

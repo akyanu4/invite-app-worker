@@ -719,7 +719,11 @@ async function route(req: Request): Promise<Response> {
           template = str(x.template, 60);
           job = { ...job, template };
         }
-        if (job && typeof x?.music_id === 'string') {
+        if (job && typeof x?.music_url === 'string' && x.music_url) {
+          const u = str(x.music_url, 500);
+          if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/.*invites\/songs\//.test(u)) throw new HttpError(400, 'Songs must be uploaded through the app.');
+          job = { ...job, music_url: u, music_id: undefined };
+        } else if (job && typeof x?.music_id === 'string') {
           const m = str(x.music_id, 40);
           // '' = the design's own music; an uploaded song of the customer is dropped when another track is chosen
           job = { ...job, music_id: /^[a-z0-9_-]{1,40}$/.test(m) ? m : undefined, music_url: undefined };

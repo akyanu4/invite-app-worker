@@ -175,7 +175,7 @@ export const adminSummary = async () => call<AdminSummary>('/api/admin/summary',
 export const adminPayment = async (id: string, approve: boolean, note?: string) =>
   call(`/api/admin/payments/${id}`, { body: { approve, note }, token: await getAdminToken() });
 export const adminTestAlert = async () => call<{ email: string; to: string }>('/api/admin/test-alert', { body: {}, token: await getAdminToken() });
-export const adminOrder = async (id: string, action: 'release' | 'remake', note?: string, edit?: { fields?: Record<string, string>; events?: Record<string, string>[]; template?: string; music_id?: string; reread?: boolean }) =>
+export const adminOrder = async (id: string, action: 'release' | 'remake', note?: string, edit?: { fields?: Record<string, string>; events?: Record<string, string>[]; template?: string; music_id?: string; music_url?: string; reread?: boolean }) =>
   call(`/api/admin/orders/${id}/${action}`, { body: { ...(note ? { note } : {}), ...(edit ?? {}) }, token: await getAdminToken() });
 export const adminShopCard = async (id: string, x: { name: string; tagline: string; phone: string; address: string; logo_url?: string; enabled?: boolean }) =>
   call(`/api/admin/shops/${id}/ad`, { body: x, token: await getAdminToken() });
