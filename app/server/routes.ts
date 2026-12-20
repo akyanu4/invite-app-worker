@@ -703,6 +703,14 @@ async function route(req: Request): Promise<Response> {
       }
       return json({ ok: true });
     }
+    if (m === 'POST' && b === 'orders' && c && d === 'move') {
+      // an order placed under the wrong account: give it to the right shop (its end card follows on Make again)
+      const x = await body(req);
+      const shop = await one('SELECT id, kind FROM users WHERE id = $1', [str(x?.shop_id, 40)]);
+      if (!shop || shop.kind === 'customer') throw new HttpError(404, 'Shop not found.');
+      await q('UPDATE orders SET user_id = $2, updated_at = now() WHERE id = $1', [c, shop.id]);
+      return json({ ok: true });
+    }
     if (m === 'POST' && b === 'shops' && c && d === 'ad') {
       // the owner corrects a shop's end card (name, line about them, phone, address); the logo and on/off stay as the shop set them
       const x = await body(req);
