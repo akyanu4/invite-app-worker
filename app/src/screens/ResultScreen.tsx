@@ -85,6 +85,8 @@ export function ResultScreen(props: {
   onAccount?: () => void;
   onHome: () => void;
   onEdit: (read?: { fields: Fields; events: InviteEvent[] }) => void;
+  /** The same details in another design, or with another song: no card photo is read again. */
+  onAnother: (read?: { fields: Fields; events: InviteEvent[] }) => void;
 }) {
   const { item, config } = props;
   const [order, setOrder] = useState<Order | null>(null);
@@ -96,6 +98,12 @@ export function ResultScreen(props: {
 
   // a card read once is kept with the order: if this list entry was saved before the reading finished, take the
   // details from the order, so another design never needs the card read again
+  const another = () =>
+    props.onAnother(
+      item.fromCard && item.events.length === 0 && order?.extracted?.fields
+        ? { fields: order.extracted.fields as Fields, events: order.extracted.events ?? [] }
+        : undefined
+    );
   const edit = () =>
     props.onEdit(
       item.fromCard && item.events.length === 0 && order?.extracted?.fields
@@ -407,7 +415,10 @@ export function ResultScreen(props: {
           )}
 
           {!paid && (
-            <Button title="Edit details" icon="create-outline" variant="quiet" onPress={edit} style={{ marginTop: 8 }} />
+            <>
+              <Button title="Edit details" icon="create-outline" variant="quiet" onPress={edit} style={{ marginTop: 8 }} />
+              <Button title="Try another design or song" icon="color-palette-outline" variant="quiet" onPress={another} style={{ marginTop: 4 }} />
+            </>
           )}
         </ScrollView>
         {paid && (
@@ -426,6 +437,7 @@ export function ResultScreen(props: {
                 />
                 <Button title="Edit details" icon="create-outline" variant="secondary" onPress={edit} style={{ flex: 1 }} />
               </View>
+              <Button title="Try another design or song" icon="color-palette-outline" variant="quiet" onPress={another} style={{ marginTop: 6 }} />
             </View>
           </SafeAreaView>
         )}
