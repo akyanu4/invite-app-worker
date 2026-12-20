@@ -446,12 +446,24 @@ def card_prompt(cat):
             "leave those names out entirely. "
             "If a person's name isn't printed (often the bride's), leave that name and its short form empty: "
             "never put words such as 'Daughter of' or 'D/O' in a name field.\n"
+            "If the card announces TWO couples (for example two sisters' engagements or weddings together), put the "
+            "FIRST couple in fields (bride_name, bride_short, groom_name, groom_short and their parents) and the "
+            "SECOND couple's own names and parents in second_couple, so each bride stays paired with HER groom, "
+            "in the order the card lists them. Never join two people's names with '&' inside one name field. When "
+            "both brides (or both grooms) have the same parents, put those parents in both couples. The shared "
+            "wording ('our beloved daughters') stays in the invitation lines.\n"
             "If one function is held in two DIFFERENT places (for example the Nikah at a masjid and the dinner or "
             "lunch at a function hall), add two events: one for each place, each with its own place, address and "
             "time, the first with the function's name (e.g. 'Nikah') and the second named as the card says (e.g. "
             "'Nikah Dinner'), or the same name if it does not say. If the dinner or lunch is at the SAME place "
             "(e.g. 'Nikah after Isha, dinner follows'), keep ONE event and put both in its time "
             "(e.g. 'AFTER ISHA, DINNER FOLLOWS').")
+
+
+# a card for TWO couples (for example two sisters' engagements on one card): the second couple's own names and
+# parents are kept as c2_<key> next to the first couple's usual keys
+COUPLE_KEYS = ("bride_name", "bride_short", "bride_father", "bride_relation", "groom_name", "groom_short",
+               "groom_father", "groom_relation", "groom_nickname")
 
 
 def card_tool(cat):
@@ -468,6 +480,9 @@ def card_tool(cat):
             "properties": {
                 "fields": {"type": "object", "properties": props(field_defs)},
                 "events": {"type": "array", "items": {"type": "object", "properties": props(event_defs)}},
+                "second_couple": {"type": "object", "properties": {k: {"type": "string"} for k in COUPLE_KEYS},
+                                  "description": "Only when the card announces TWO couples: the second couple's own "
+                                                 "names and parents. Leave out for an ordinary one-couple card."},
                 "host_side": {"type": "string", "enum": ["groom", "bride", ""],
                               "description": "Whose family sends this card: 'bride' when the bride is named first "
                                              "or her parents invite (e.g. 'marriage of our daughter'), else 'groom'."},
@@ -484,6 +499,11 @@ def _clean_card(got):
     fields = {k: str(v) for k, v in (got.get("fields") or {}).items() if isinstance(v, (str, int, float))}
     if got.get("host_side") in ("bride", "groom"):
         fields["host_side"] = got["host_side"]
+    sc = got.get("second_couple")
+    if isinstance(sc, dict):
+        for k in COUPLE_KEYS:
+            if isinstance(sc.get(k), (str, int, float)) and str(sc[k]).strip():
+                fields["c2_" + k] = str(sc[k])
     events = [{k: str(v) for k, v in e.items() if isinstance(v, (str, int, float))}
               for e in (got.get("events") or []) if isinstance(e, dict)]
     return {"fields": fields, "events": events}
@@ -2780,6 +2800,54 @@ def _bride_first(sc):
     return {**sc, "slots": slots}
 
 
+def second_couple_fields(job_fields):
+    """The fields for the second couple of a two-couple card, or None for an ordinary card."""
+    f = dict(job_fields)
+    if not any(str(f.get("c2_" + k) or "").strip() for k in ("bride_name", "bride_short", "groom_name", "groom_short")):
+        return None
+    for k in COUPLE_KEYS:
+        v = str(f.get("c2_" + k) or "").strip()
+        if v:
+            f[k] = v
+        elif k.endswith(("_relation",)):
+            pass  # "D/O", "S/O": the same wording
+        else:
+            f[k] = ""  # his own father, her own name: never the first couple's
+    return tidy_fields(f)
+
+
+def _join_names(a, b):
+    a, b = str(a or "").strip(), str(b or "").strip()
+    return f"{a} & {b}" if a and b else a or b
+
+
+def expand_couples(scenes, job_fields):
+    """[(scene, fields or None)]. A two-couple card shows each couple's names scene and each groom's parents; the
+    brides' parents once when they are the same people."""
+    f2 = second_couple_fields(job_fields)
+    if not f2:
+        return [(sc, None) for sc in scenes]
+    f1 = dict(job_fields)
+    same_bride_parents = (str(f1.get("bride_father") or "").strip() == str(f2.get("bride_father") or "").strip()
+                          or not str(f2.get("bride_father") or "").strip())
+    out = []
+    for sc in scenes:
+        sid = sc.get("id")
+        if sid in ("couple", "groom"):
+            out += [(sc, f1), (sc, f2)]
+        elif sid == "bride":
+            if same_bride_parents:
+                both = dict(f1)
+                both["bride_name"] = _join_names(f1.get("bride_name"), f2.get("bride_name"))
+                both["bride_short"] = _join_names(f1.get("bride_short"), f2.get("bride_short"))
+                out.append((sc, both))
+            else:
+                out += [(sc, f1), (sc, f2)]
+        else:
+            out.append((sc, None))
+    return out
+
+
 def build_scene_list(tpl, job_fields, events):
     """Expands repeating scenes. Returns [(scene, fields, transition_in)]."""
     items = []
@@ -2792,20 +2860,24 @@ def build_scene_list(tpl, job_fields, events):
             if g < b:
                 scenes[g], scenes[b] = scenes[b], scenes[g]
         scenes = [_bride_first(sc) if sc.get("id") == "couple" else sc for sc in scenes]
-    for sc in scenes:
+    seen_ids = set()
+    for sc, fo in expand_couples(scenes, job_fields):
+        jf = fo or job_fields
         keys = sc.get("skip_if_empty")
-        if keys and not any(str(job_fields.get(k) or "").strip() for k in keys):
+        if keys and not any(str(jf.get(k) or "").strip() for k in keys):
             continue  # e.g. no hosts typed -> no "Invited by" scene
-        if sc.get("repeat") != "events" and _scene_is_empty(sc, job_fields):
+        if sc.get("repeat") != "events" and _scene_is_empty(sc, jf):
             continue  # nothing of this card was given (e.g. no save-the-date on the printed card)
+        again = sc.get("id") in seen_ids and fo is not None  # the second couple's copy of a scene
+        seen_ids.add(sc.get("id"))
         if sc.get("repeat") == "events":
             for i, ev in enumerate(events):
-                f = dict(job_fields)
+                f = dict(jf)
                 f.update({k: v for k, v in ev.items() if v is not None})
                 tr = sc.get("transition_in", "cut") if i == 0 else sc.get("transition_between", "fadewhite")
                 items.append((event_scene(sc, f.get("title", "")), f, tr))
         else:
-            items.append((sc, job_fields, sc.get("transition_in", "cut")))
+            items.append((sc, jf, "fade" if again else sc.get("transition_in", "cut")))
     return items
 
 
