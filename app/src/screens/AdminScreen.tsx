@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, uploadCard, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, uploadCard, getCatalog, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
 import { C, F, s } from '../theme';
-import type { CustomRequest, Order } from '../types';
+import type { Catalog, CustomRequest, Order } from '../types';
 
 type Tab = 'held' | 'payments' | 'shops' | 'promos' | 'orders' | 'requests' | 'setup' | 'numbers';
 
@@ -45,6 +45,10 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const [card, setCard] = useState({ name: '', tagline: '', phone: '', address: '', logo_url: '', enabled: true });
   const [newLogo, setNewLogo] = useState<{ uri: string; mimeType?: string | null } | null>(null);
   const [remakeNote, setRemakeNote] = useState('');
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  // another design or song for the same details: left alone, the order keeps its own
+  const [pickDesign, setPickDesign] = useState<string | null>(null);
+  const [pickSong, setPickSong] = useState<string | null>(null);
   // details corrected by hand before making again (the card photo is then not read again)
   const [edit, setEdit] = useState<{ fields: Record<string, string>; events: Record<string, string>[] } | null>(null);
   const SECOND = ['c2_bride_name', 'c2_bride_short', 'c2_bride_father', 'c2_bride_relation', 'c2_groom_name', 'c2_groom_short', 'c2_groom_father', 'c2_groom_relation'];
@@ -57,9 +61,12 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
   const startRemake = (id: string) => {
     setRemakeFor(id);
     setEdit(null);
+    setPickDesign(null);
+    setPickSong(null);
+    if (!catalog) getCatalog().then(setCatalog).catch(() => null);
     setRemakeNote('We made your invitation video even better. Please use this new version. Apologies for any trouble.');
   };
-  const remakeBox = (o: { id: string; extracted?: { fields?: any; events?: any[] } | null }) =>
+  const remakeBox = (o: { id: string; category?: string; template?: string; extracted?: { fields?: any; events?: any[] } | null }) =>
     remakeFor === o.id ? (
       <View style={{ marginTop: 12 }}>
         <Field
@@ -69,6 +76,34 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
           autoCap="sentences"
           note="Emailed with the new video when it is ready, if the customer signed in with Google. Clear it to send the usual ready email."
         />
+        {catalog && (
+          <View style={{ marginTop: 6 }}>
+            <Text style={[s.small, { fontFamily: F.semi, marginBottom: 4 }]}>Design (now: {pickDesign ?? o.template})</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {catalog.templates
+                .filter((t) => (t.category ?? 'marriage') === (o.category ?? 'marriage'))
+                .map((t) => (
+                  <View key={t.id} style={{ marginRight: 6 }}>
+                    <Chip label={t.code ? `${t.code} ${t.id}` : t.id} on={(pickDesign ?? o.template) === t.id} onPress={() => setPickDesign(t.id === o.template ? null : t.id)} />
+                  </View>
+                ))}
+            </ScrollView>
+            <Text style={[s.small, { fontFamily: F.semi, marginTop: 8, marginBottom: 4 }]}>Song {pickSong === null ? '(unchanged)' : ''}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ marginRight: 6 }}>
+                <Chip label="Keep as it is" on={pickSong === null} onPress={() => setPickSong(null)} />
+              </View>
+              <View style={{ marginRight: 6 }}>
+                <Chip label="Design's own" on={pickSong === ''} onPress={() => setPickSong('')} />
+              </View>
+              {catalog.music.map((m) => (
+                <View key={m.id} style={{ marginRight: 6 }}>
+                  <Chip label={m.title} on={pickSong === m.id} onPress={() => setPickSong(m.id)} />
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+        )}
         {o.extracted?.fields ? (
           <Pressable hitSlop={6} style={{ marginTop: 6, marginBottom: 4 }} onPress={() => (edit ? setEdit(null) : openEdit(o))}>
             <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.maroon }}>{edit ? 'Use the details as read' : 'Correct the details first (names, parents, dates)'}</Text>
@@ -102,7 +137,9 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
               const ed = edit;
               setRemakeFor(null);
               setEdit(null);
-              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n, ed ?? undefined));
+              const pd = pickDesign;
+              const ps = pickSong;
+              act(`re-${o.id}`, () => adminOrder(o.id, 'remake', n, { ...(ed ?? {}), ...(pd ? { template: pd } : {}), ...(ps !== null ? { music_id: ps } : {}) }));
             }}
           />
           <Button title="Cancel" variant="secondary" style={{ flex: 1, height: 44 }} onPress={() => setRemakeFor(null)} />

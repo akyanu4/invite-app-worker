@@ -705,10 +705,21 @@ async function route(req: Request): Promise<Response> {
             : job.events;
           job = { ...job, fields, events, skip_card_reading: true };
         }
+        // another design or song for the same details
+        let template: string | null = null;
+        if (job && /^[a-z0-9_]{1,60}$/.test(str(x?.template, 60))) {
+          template = str(x.template, 60);
+          job = { ...job, template };
+        }
+        if (job && typeof x?.music_id === 'string') {
+          const m = str(x.music_id, 40);
+          // '' = the design's own music; an uploaded song of the customer is dropped when another track is chosen
+          job = { ...job, music_id: /^[a-z0-9_-]{1,40}$/.test(m) ? m : undefined, music_url: undefined };
+        }
         const freshJob: string | null = job ? JSON.stringify(job) : null;
         await q(
-          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, job = COALESCE($3::jsonb, job), created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
-          [c, note || null, freshJob]
+          "UPDATE orders SET status = 'queued', preview_url = NULL, final_url = NULL, error = NULL, remake_note = $2, job = COALESCE($3::jsonb, job), template = COALESCE($4, template), created_at = now(), updated_at = now() WHERE id = $1 AND status IN ('review', 'failed', 'ready')",
+          [c, note || null, freshJob, template]
         );
       }
       return json({ ok: true });
