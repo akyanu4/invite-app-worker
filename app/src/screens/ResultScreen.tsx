@@ -10,7 +10,7 @@ import { notify } from '../platform/notify';
 import { queueText } from './ProgressScreen';
 import { SAVE_LABEL, saveVideo, shareVideo } from '../platform/video';
 import { C, F, s } from '../theme';
-import type { AppConfig, HistoryItem, Order, ShopUser } from '../types';
+import type { AppConfig, Fields, HistoryItem, InviteEvent, Order, ShopUser } from '../types';
 
 /**
  * Plays the video. An unpaid preview gets our own play and sound buttons instead of the browser's
@@ -84,7 +84,7 @@ export function ResultScreen(props: {
   shop?: ShopUser | null;
   onAccount?: () => void;
   onHome: () => void;
-  onEdit: () => void;
+  onEdit: (read?: { fields: Fields; events: InviteEvent[] }) => void;
 }) {
   const { item, config } = props;
   const [order, setOrder] = useState<Order | null>(null);
@@ -93,6 +93,15 @@ export function ResultScreen(props: {
   const [utr, setUtr] = useState('');
   const [promo, setPromo] = useState('');
   const [showPromo, setShowPromo] = useState(false);
+
+  // a card read once is kept with the order: if this list entry was saved before the reading finished, take the
+  // details from the order, so another design never needs the card read again
+  const edit = () =>
+    props.onEdit(
+      item.fromCard && item.events.length === 0 && order?.extracted?.fields
+        ? { fields: order.extracted.fields as Fields, events: order.extracted.events ?? [] }
+        : undefined
+    );
 
   const refresh = useCallback(async () => {
     try {
@@ -222,7 +231,7 @@ export function ResultScreen(props: {
               ? order.error || 'Something went wrong.'
               : `${queueText(order, Date.now() - new Date(order.created_at).getTime() > 45 * 60_000)} You can close the app and come back; this page updates by itself.`}
           </Text>
-          <Button title="Edit details" icon="create-outline" variant="secondary" onPress={props.onEdit} style={{ marginTop: 22, alignSelf: 'stretch' }} />
+          <Button title="Edit details" icon="create-outline" variant="secondary" onPress={edit} style={{ marginTop: 22, alignSelf: 'stretch' }} />
         </View>
       </SafeAreaView>
     );
@@ -398,7 +407,7 @@ export function ResultScreen(props: {
           )}
 
           {!paid && (
-            <Button title="Edit details" icon="create-outline" variant="quiet" onPress={props.onEdit} style={{ marginTop: 8 }} />
+            <Button title="Edit details" icon="create-outline" variant="quiet" onPress={edit} style={{ marginTop: 8 }} />
           )}
         </ScrollView>
         {paid && (
@@ -415,7 +424,7 @@ export function ResultScreen(props: {
                   disabled={!!busy}
                   style={{ flex: 1, marginRight: 10 }}
                 />
-                <Button title="Edit details" icon="create-outline" variant="secondary" onPress={props.onEdit} style={{ flex: 1 }} />
+                <Button title="Edit details" icon="create-outline" variant="secondary" onPress={edit} style={{ flex: 1 }} />
               </View>
             </View>
           </SafeAreaView>

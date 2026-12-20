@@ -297,7 +297,7 @@ export default function App() {
             setRoute({ name: 'account' });
           }}
           onHome={home}
-          onEdit={() => setRoute({ name: 'details', design: { category: item.category, ...designById(item.template) }, fields: item.fields, events: item.events, music: item.music })}
+          onEdit={(read) => setRoute({ name: 'details', design: { category: item.category, ...designById(item.template) }, fields: read ? { ...item.fields, ...read.fields } : item.fields, events: read ? read.events : item.events, music: item.music })}
         />
       );
       break;
