@@ -107,7 +107,7 @@ export default function App() {
           templates={templates}
           category={category}
           onCategory={setCategory}
-          history={history}
+          history={shop ? history : []}
           config={config}
           shop={shop}
           onPickTemplate={(design) => setRoute({ name: 'template', design })}
@@ -128,7 +128,7 @@ export default function App() {
     case 'orders':
       screen = (
         <OrdersScreen
-          history={history}
+          history={shop ? history : []}
           templates={templates}
           categories={categories}
           onBack={home}
