@@ -179,6 +179,8 @@ export const adminOrder = async (id: string, action: 'release' | 'remake', note?
   call(`/api/admin/orders/${id}/${action}`, { body: note ? { note } : {}, token: await getAdminToken() });
 export const adminShopCard = async (id: string, x: { name: string; tagline: string; phone: string; address: string }) =>
   call(`/api/admin/shops/${id}/ad`, { body: x, token: await getAdminToken() });
+export const adminDeleteShop = async (id: string) =>
+  call(`/api/admin/shops/${id}/delete`, { body: {}, token: await getAdminToken() });
 export const adminShop = async (id: string, approve: boolean) =>
   call(`/api/admin/shops/${id}`, { body: { approve }, token: await getAdminToken() });
 export const adminSavePromo = async (x: { code: string; discount_pct: number; max_uses?: number | null; expires_at?: string; note?: string }) =>

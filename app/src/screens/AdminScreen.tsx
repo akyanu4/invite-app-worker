@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
+import { adminOrder, adminPayment, adminRequests, adminRequestStatus, adminPromoActive, adminSavePromo, adminShop, adminShopCard, adminDeleteShop, adminFunnel, adminSetup, adminSummary, adminTestAlert, type Funnel, type SetupItem, type AdminSummary } from '../api';
 import { Badge, Button, Chip, Field, Header, IconButton } from '../components';
 import { confirm, notify } from '../platform/notify';
 import { setAdminToken } from '../storage';
@@ -340,6 +340,19 @@ export function AdminScreen(props: { onBack: () => void; onSignedOut: () => void
                     />
                   )}
                 </View>
+                {u.kind !== 'customer' && (
+                  <Pressable
+                    hitSlop={6}
+                    disabled={!!busy}
+                    style={{ marginTop: 10 }}
+                    onPress={async () => {
+                      if (await confirm(`Delete ${u.shop_name || 'this shop'}?`, 'The shop and all its finished orders are removed for good. A shop with an order in progress or held cannot be deleted.', 'Delete shop'))
+                        act(`d-${u.id}`, () => adminDeleteShop(u.id));
+                    }}
+                  >
+                    <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.danger }}>{busy === `d-${u.id}` ? 'Deleting…' : 'Delete shop'}</Text>
+                  </Pressable>
+                )}
               </Row>
             ))}
           </View>

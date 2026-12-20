@@ -711,6 +711,17 @@ async function route(req: Request): Promise<Response> {
       await q('UPDATE orders SET user_id = $2, updated_at = now() WHERE id = $1', [c, shop.id]);
       return json({ ok: true });
     }
+    if (m === 'POST' && b === 'shops' && c && d === 'delete') {
+      // remove a shop we do not need, with its finished orders; never while one of its orders is being made or waits for release
+      const u = await one('SELECT id, kind FROM users WHERE id = $1', [c]);
+      if (!u || u.kind === 'customer') throw new HttpError(404, 'Shop not found.');
+      const busy = await one("SELECT count(*)::int AS n FROM orders WHERE user_id = $1 AND status IN ('queued','rendering','review')", [c]);
+      if (busy?.n) throw new HttpError(409, `This shop has ${busy.n} order(s) in progress or held. Wait until they are done, then delete it.`);
+      await q('DELETE FROM orders WHERE user_id = $1', [c]);
+      await q('UPDATE custom_requests SET user_id = NULL WHERE user_id = $1', [c]).catch(() => null);
+      await q('DELETE FROM users WHERE id = $1', [c]);
+      return json({ ok: true });
+    }
     if (m === 'POST' && b === 'shops' && c && d === 'ad') {
       // the owner corrects a shop's end card (name, line about them, phone, address); the logo and on/off stay as the shop set them
       const x = await body(req);
