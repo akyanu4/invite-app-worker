@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getOrder } from '../api';
 import { Badge, Header } from '../components';
-import { confirm } from '../platform/notify';
+import { confirm, notify } from '../platform/notify';
 import { C, F, s } from '../theme';
 import type { Category, HistoryItem, Order, TemplateInfo } from '../types';
 
@@ -29,12 +29,18 @@ export function OrdersScreen(props: {
 }) {
   const { history, templates, categories } = props;
   const [orders, setOrders] = useState<Record<string, Order>>({});
+  const [gone, setGone] = useState<string[]>([]);
   const ids = history.slice(0, 40).map((h) => h.id).join(',');
   useEffect(() => {
     if (!ids) return;
     let live = true;
-    Promise.all(ids.split(',').map((id) => getOrder(id).catch(() => null))).then((list) => {
-      if (live) setOrders(Object.fromEntries(list.filter((o): o is Order => !!o).map((o) => [o.id, o])));
+    // an order the server no longer has (old videos are cleared after a while) answers "not found"; a bad network
+    // answers something else and must not remove anything
+    Promise.all(ids.split(',').map((id) => getOrder(id).catch((e) => (/not found/i.test(String(e?.message ?? e)) ? ('gone' as const) : null)))).then((list) => {
+      if (!live) return;
+      const idList = ids.split(',');
+      setOrders(Object.fromEntries(list.map((o, i) => [idList[i], o]).filter((x): x is [string, Order] => !!x[1] && x[1] !== 'gone')));
+      setGone(idList.filter((_, i) => list[i] === 'gone'));
     });
     return () => {
       live = false;
@@ -54,7 +60,7 @@ export function OrdersScreen(props: {
               {history.map((h, i) => (
                 <Pressable
                   key={h.id}
-                  onPress={() => props.onOpen(h)}
+                  onPress={() => (gone.includes(h.id) ? notify('This video is no longer stored', 'Old videos are cleared after a while. Press and hold it to remove it from this list, or make it again from the home page.') : props.onOpen(h))}
                   onLongPress={async () => {
                     if (await confirm('Remove from this list?', h.title, 'Remove')) props.onDelete(h);
                   }}
@@ -77,6 +83,7 @@ export function OrdersScreen(props: {
                       {new Date(h.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                     </Text>
                     {!!orders[h.id] && <View style={{ marginTop: 4 }}>{statusBadge(orders[h.id])}</View>}
+                    {gone.includes(h.id) && <View style={{ marginTop: 4 }}><Badge label="No longer stored" tone="grey" /></View>}
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={C.faint} />
                 </Pressable>
