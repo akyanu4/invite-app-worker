@@ -3194,6 +3194,9 @@ def shop_end_card(ad, tpl, tname, last, work, seconds=4.0):
         panel_rgb = tuple(int(min(255, c * 0.25 + 255 * 0.75)) for c in tone)
         ink = {"small": tuple(look.get("caps") or look.get("serif") or (70, 50, 30)),
                "name": tuple(look.get("script") or look.get("caps") or (120, 80, 30))}
+        # a design whose lettering is cream (made for dark pictures) over a light panel: dark ink instead
+        if any(float(np.array(c[:3]) @ np.array([0.299, 0.587, 0.114])) > 150 for c in ink.values()):
+            ink = {"small": (72, 46, 30), "name": (128, 62, 26)}
         shadow = None
     else:
         panel_rgb = tuple(int(c * 0.35) for c in tone)
@@ -3816,6 +3819,11 @@ def sample_is_fresh(name, tpl=None):
     return False
 
 
+# Quick Invitations' own card at the end of every design's sample video (what customers watch before ordering)
+BRAND_AD = {"name": "Quick Invitations", "tagline": "Make your own video invitation in minutes",
+            "address": "quickinvitations.vercel.app", "logo_url": str(ROOT / "brand_logo.png")}
+
+
 def make_sample(name):
     """Renders the whole invitation with the occasion's example details, watermarks it, uploads it and
     remembers its address in sample.json. Customers watch it before ordering."""
@@ -3830,7 +3838,7 @@ def make_sample(name):
     full, wm = OUTPUT / f"sample_{name}.mp4", OUTPUT / f"sample_{name}_wm.mp4"
     try:
         render_job({"id": f"sample-{name}", "category": tpl.get("category"), "template": name,
-                    "fields": fields, "events": events}, full, preview_path=wm)
+                    "fields": fields, "events": events, "shop_ad": BRAND_AD}, full, preview_path=wm)
         base = os.environ.get("INVITE_CLOUDINARY_FOLDER", "invites").strip("/")
         if r2_base():
             url = r2_upload(wm, f"{base}/templates/{name}_sample.mp4")
