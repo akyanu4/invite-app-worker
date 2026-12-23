@@ -3754,7 +3754,7 @@ def make_preview(name, force=False):
         clip, dur = render_scene(tpl, tdir, scene, merged, work, 0, name=name)
         at = dur * tpl.get("preview_at", 0.7)
         run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(clip), "-frames:v", "1",
-             "-vf", "scale=540:-2", "-q:v", "3", str(out)])
+             "-vf", "scale=540:-2", "-strict", "unofficial", "-q:v", "3", str(out)])
         # small looping clip: whole preview scene, 360x640, no sound (~0.5-1 MB)
         # skip the scene's opening flash/fade and stop before its fade-out, so every loop shows the design
         c0, c1 = min(0.9, dur * 0.12), max(dur - 0.8, dur * 0.6)
@@ -3782,7 +3782,7 @@ def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work, name
              "-vf", "scale=360:-2,fps=24", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", str(part)])
         if i == 0:
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * 0.7:.3f}", "-i", str(clip), "-frames:v", "1",
-                 "-vf", "scale=540:-2", "-q:v", "3", str(out)])
+                 "-vf", "scale=540:-2", "-strict", "unofficial", "-q:v", "3", str(out)])
         parts.append(part)
     (work / "list.txt").write_text("".join(f"file '{p.as_posix()}'\n" for p in parts))
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"), "-c", "copy",
@@ -4528,7 +4528,7 @@ def mode_qa(names, out_dir=None):
                 reports.append(q)
                 shot = work / f"shot_{i:02d}.jpg"
                 run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * 0.86:.2f}", "-i", str(clip), "-frames:v", "1",
-                     "-vf", "scale=270:480", str(shot)])
+                     "-strict", "unofficial", "-vf", "scale=270:480", str(shot)])
                 shots.append(shot)
         except Exception as e:
             log("qa:", name, "failed:", e)
