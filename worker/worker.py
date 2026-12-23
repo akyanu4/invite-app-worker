@@ -3727,6 +3727,18 @@ def sample_fields(category=None):
     return job.get("fields", {}), job.get("events", [])
 
 
+def _still_jpg(clip, at, out, work):
+    """One frame of a clip as a 540-px-wide JPEG. Goes through a PNG so videos tagged as limited-range YUV
+    (which some ffmpeg builds refuse to write straight to JPEG) work too."""
+    from PIL import Image
+    png = Path(work) / "_still.png"
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(clip), "-frames:v", "1",
+         "-vf", "scale=540:-2", str(png)])
+    Image.open(png).convert("RGB").save(out, "JPEG", quality=90)
+    if not Path(out).exists():
+        raise RuntimeError(f"could not write {out}")
+
+
 def make_preview(name, force=False):
     """Renders the template's preview scene with the sample details and saves
     preview.jpg (still) and preview.mp4 (short muted loop for the design picker)."""
@@ -3753,8 +3765,7 @@ def make_preview(name, force=False):
     try:
         clip, dur = render_scene(tpl, tdir, scene, merged, work, 0, name=name)
         at = dur * tpl.get("preview_at", 0.7)
-        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(clip), "-frames:v", "1",
-             "-vf", "scale=540:-2", "-strict", "unofficial", "-q:v", "3", str(out)])
+        _still_jpg(clip, at, out, work)
         # small looping clip: whole preview scene, 360x640, no sound (~0.5-1 MB)
         # skip the scene's opening flash/fade and stop before its fade-out, so every loop shows the design
         c0, c1 = min(0.9, dur * 0.12), max(dur - 0.8, dur * 0.6)
@@ -3781,8 +3792,7 @@ def _preview_montage(tpl, tdir, scene, merged, events, out, clip_out, work, name
         run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * 0.45:.2f}", "-t", "2.2", "-i", str(clip), "-an",
              "-vf", "scale=360:-2,fps=24", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", str(part)])
         if i == 0:
-            run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * 0.7:.3f}", "-i", str(clip), "-frames:v", "1",
-                 "-vf", "scale=540:-2", "-strict", "unofficial", "-q:v", "3", str(out)])
+            _still_jpg(clip, dur * 0.7, out, work)
         parts.append(part)
     (work / "list.txt").write_text("".join(f"file '{p.as_posix()}'\n" for p in parts))
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"), "-c", "copy",
