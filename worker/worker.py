@@ -3732,6 +3732,7 @@ def _still_jpg(clip, at, out, work):
     (which some ffmpeg builds refuse to write straight to JPEG) work too."""
     from PIL import Image
     png = Path(work) / "_still.png"
+    at = max(0.0, min(float(at), probe_duration(clip) - 0.25))  # a time past the end gives no picture at all
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(clip), "-frames:v", "1",
          "-vf", "scale=540:-2", str(png)])
     Image.open(png).convert("RGB").save(out, "JPEG", quality=90)

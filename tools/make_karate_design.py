@@ -33,7 +33,7 @@ for sid, bg, a, b, tr, box, width in PLAN:
 tpl = {k: v for k, v in base.items() if k != 'scenes'}
 tpl.update(name='bd_karate', title='Karate Champion Birthday',
            description='A cartoon karate story in a sunlit dojo: the bow and stance, a kick that splits the board, the family lifts the champion on their shoulders in golden confetti.',
-           tags=['Kids', 'Sports', 'Story', 'Animated'], order=-15.0, text_panel=1.0, background='bg_intro.mp4', preview_scene='intro', preview_at=1.0,
+           tags=['Kids', 'Sports', 'Story', 'Animated'], order=-15.0, text_panel=1.0, background='bg_intro.mp4', preview_scene='intro', preview_at=0.65,
            scenes=scenes)
 out = ROOT / 'bd_karate'
 (out / 'template.json').write_text(json.dumps(tpl, indent=2, ensure_ascii=False), encoding='utf-8')
