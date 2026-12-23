@@ -1,6 +1,6 @@
 """Backgrounds for the karate birthday story (bd_karate) from three Gemini clips.
 
-    python tools/make_karate_story.py intro.mp4 board.mp4 family.mp4
+    python tools/make_karate_story.py intro.mp4 board.mp4 family.mp4 [medal.mp4]
 
 intro: the boy bows and takes his stance (name card); board: the kick splits the board (no words, also the closing card from 5 s);
 family: the family lifts him on their shoulders (host card). Clips lose their own sound. A soft dark scrim keeps lettering readable.
@@ -28,7 +28,7 @@ def run(args):
 
 def build(clips):
     OUT.mkdir(parents=True, exist_ok=True)
-    c1, c2, c3 = clips; c4 = c2
+    c1, c2, c3 = clips[:3]; c4 = clips[3] if len(clips) > 3 else c2  # optional 4th: the medal clip (closing card)
     tmp = Path(tempfile.mkdtemp())
     sc = tmp / 'scrim.png'
     scrim(sc)
@@ -37,7 +37,7 @@ def build(clips):
         out = OUT / f'{name}.mp4'
         part = out.with_suffix('.part.mp4')
         if dark:
-            ss = ['-ss', '5'] if name == 'bg_close' else (['-ss', '1'] if name == 'bg_family' else [])
+            ss = (['-ss', '0.5'] if len(clips) > 3 else ['-ss', '5']) if name == 'bg_close' else (['-ss', '1'] if name == 'bg_family' else [])
             run(ss + ['-i', src, '-i', str(sc), '-t', str(secs), '-filter_complex', f'[0:v]{base}[v];[v][1:v]overlay,format=yuv420p[o]', '-map', '[o]'] + ENC + ['-f', 'mp4', str(part)])
         else:  # the kick clip (10 s): the run-up, the strike and the board splitting
             run(['-ss', '0.5', '-i', src, '-t', str(secs), '-vf', base + ',format=yuv420p'] + ENC + ['-f', 'mp4', str(part)])
@@ -56,4 +56,4 @@ def build(clips):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1:4])
+    build(sys.argv[1:5])
