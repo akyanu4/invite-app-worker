@@ -4177,8 +4177,13 @@ def publish_catalog():
     tmp = OUTPUT / "_catalog.json"
     tmp.write_text(json.dumps({"templates": catalog, "updated": time.strftime("%Y-%m-%dT%H:%M:%S")},
                               indent=2, ensure_ascii=False), encoding="utf-8")
-    cloudinary.uploader.upload(str(tmp), resource_type="raw", public_id=f"{base}/templates/catalog.json",
-                               overwrite=True, invalidate=True)
+    try:
+        cloudinary.uploader.upload(str(tmp), resource_type="raw", public_id=f"{base}/templates/catalog.json",
+                                   overwrite=True, invalidate=True)
+    except Exception as e:  # Cloudinary is retired/disabled: the app takes the list from the site API below
+        if not getattr(publish_catalog, "warned", False):
+            log("catalog.json not sent to Cloudinary (skipped):", str(e)[:120])
+            publish_catalog.warned = True
     if api_enabled():
         cats = [c for c in load_categories().values()]
         try:
