@@ -67,7 +67,7 @@ def build(clips):
     out = OUT / 'bg_event.mp4'
     part = out.with_suffix('.part.mp4')
     run(['-loop', '1', '-framerate', '30', '-i', str(still), '-t', '9',
-         '-vf', f'scale=1296:2304:flags=lanczos,gblur=sigma=70,eq=brightness=-0.24:saturation=0.85,'
+         '-vf', f'scale=1296:2304:flags=lanczos,gblur=sigma=260:steps=3,eq=contrast=0.5:brightness=-0.22,'
                 f"zoompan=z='1+0.045*on/270':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=1080x1920:fps=30,fps={FPS},format=yuv420p"] + ENC + ['-f', 'mp4', str(part)])
     part.rename(out)
     print('wrote', out.name, out.stat().st_size // 1024, 'KB')
